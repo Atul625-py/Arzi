@@ -1,0 +1,645 @@
+"""Service layer: everything that touches the database. The API is a thin wrapper around this class."""
+from __future__ import annotations
+
+import json
+import threading
+import uuid
+from datetime import datetime, timedelta
+
+from sqlalchemy import func, select
+
+from .cluster import attach, detach, find_best, issue_priority
+from .config import DATA_DIR, Settings, settings as default_settings
+from .pii import mask
+from .pipeline import Engine
+from .prompts import PROMPT_VERSION
+from .schemas import ProcessedComplaint
+from .store import (AuditLog, Complaint, Example, Issue, IssueUpdate, Item, Message, ReviewEvent, VaultEntry, audit,
+                    make_session_factory, now, verify_audit_chain)
+from .triage import ORDER, VULNERABLE_HI
+
+ACTIVE_ISSUE = ('open', 'assigned', 'in_progress')
+
+
+class NotFound(Exception):
+    pass
+
+
+class Conflict(Exception):
+    pass
+
+
+def _iso(d: datetime | None) -> str | None:
+    return d.isoformat(timespec='seconds') if d else None
+
+
+class ArziService:
+    def __init__(self, settings: Settings = default_settings, llm_client=None):
+        self.s = settings
+        self.engine = Engine(settings, llm_client)
+        self.lex = self.engine.lex
+        self.router = self.engine.router
+        self.Session, self.db = make_session_factory(settings.db_url)
+        self.fernet = self._vault()
+        self.lock = threading.RLock()
+        with self.Session() as db:
+            if not db.scalar(select(func.count(Example.id))):
+                for line in (DATA_DIR / 'seed_examples.jsonl').read_text(encoding='utf-8').splitlines():
+                    if line.strip():
+                        e = json.loads(line)
+                        db.add(Example(text=e['text'], category=e['category'], subcategory=e.get('subcategory'),
+                                       office_id=e.get('office_id'), area_type=e.get('area_type'), source='seed'))
+                db.commit()
+            examples = [e.as_dict() for e in db.scalars(select(Example).where(Example.active))]
+        self.engine.memory.load(examples)
+
+    # ================================================================ helpers
+    def _vault(self):
+        from cryptography.fernet import Fernet
+        key = self.s.vault_key
+        if not key:
+            p = self.s.cache_dir / 'vault.key'     # development only; set ARZI_VAULT_KEY in any real deployment
+            p.parent.mkdir(parents=True, exist_ok=True)
+            if not p.exists():
+                p.write_text(Fernet.generate_key().decode())
+            key = p.read_text().strip()
+        return Fernet(key.encode())
+
+    def _label(self, cat: str | None, sub: str | None = None, hindi=False) -> str:
+        c = self.lex.categories.get(cat) if cat else None
+        if not c:
+            return 'समस्या स्पष्ट नहीं' if hindi else 'Problem not clear'
+        s = c.sub(sub) if sub else None
+        if s:
+            return s.label_hi if hindi else s.label_en
+        return c.label_hi if hindi else c.label_en
+
+    def _office(self, oid: str | None) -> dict | None:
+        if not oid or oid not in self.router.offices:
+            return None
+        o = self.router.office(oid)
+        return {'office_id': oid, 'name_en': o.office_name, 'name_hi': o.office_name_hi, 'short_en': o.office_short,
+                'department': o.department,
+                'helpline': o.helpline, 'verified': o.verified, 'sla_days': o.sla_days}
+
+    def _track_url(self, ticket: str) -> str:
+        return f"{self.s.public_base_url.rstrip('/')}/t/{ticket}"
+
+    def _get_complaint(self, db, draft_id=None, ticket=None) -> Complaint:
+        q = select(Complaint).where(Complaint.draft_id == draft_id) if draft_id else select(Complaint).where(Complaint.ticket_no == ticket)
+        c = db.scalar(q)
+        if not c:
+            raise NotFound('complaint not found')
+        return c
+
+    def _msg(self, db, c: Complaint, kind: str, text: str, channel='sms-simulated') -> None:
+        db.add(Message(complaint_id=c.id, ticket_no=c.ticket_no, kind=kind, channel=channel, text=text))
+
+    # ================================================================ citizen: drafts and read-back
+    def transcribe(self, audio: bytes, filename: str) -> str:
+        return self.engine.llm.transcribe(audio, filename)
+
+    def read_image(self, image: bytes, mime: str) -> str:
+        return self.engine.llm.read_handwriting(image, mime or 'image/jpeg')
+
+    def _readback(self, pc: ProcessedComplaint) -> dict:
+        items, said = [], []
+        for p in pc.issues:
+            x = p.extraction
+            office = p.route.chosen
+            if office is None and p.triage.lane == 'emergency' and p.route.top3:
+                office = p.route.top3[0]   # same office confirm_draft files an emergency with
+            d = x.duration_days
+            it = {'problem_hi': self._label(x.category, x.subcategory, True), 'problem_en': self._label(x.category, x.subcategory),
+                  'place_hi': p.place.name_hi, 'place_en': p.place.name, 'duration_days': d,
+                  'vulnerable': x.vulnerable, 'vulnerable_hi': [VULNERABLE_HI.get(v, v) for v in x.vulnerable],
+                  'office_en': office.office_name if office else None, 'office_hi': office.office_name_hi if office else None,
+                  'office_note_en': None if office else 'An officer will check it and send it to the right office',
+                  'office_note_hi': None if office else 'अधिकारी जाँच करके इसे सही विभाग को भेजेंगे',
+                  'lane': p.triage.lane, 'priority': p.triage.priority}
+            items.append(it)
+            part = f"{it['place_hi'] + ' में ' if it['place_hi'] else ''}{it['problem_hi']}"
+            if d and d >= 1:
+                part += f', {d:g} दिन से'
+            said.append(part)
+        offices = [i['office_hi'] for i in items if i['office_hi']]
+        speak = 'हमने समझा: ' + '; '.join(said) + '। '
+        speak += (f"शिकायत {', '.join(offices)} को भेजी जाएगी। " if offices and len(offices) == len(items)
+                  else 'अधिकारी जाँच करके सही विभाग को भेजेंगे। ')
+        return {'items': items, 'speak_hi': speak + 'क्या यह सही है?'}
+
+    def _emergency_info(self, pc: ProcessedComplaint) -> dict | None:
+        for p in pc.issues:
+            if p.triage.lane == 'emergency':
+                contacts = [{'number': n, **self.lex.contacts.get(n, {})} for n in p.triage.contacts]
+                nums = ' या '.join(p.triage.contacts)
+                return {'type': p.triage.emergency_type, 'contacts': contacts, 'needs_confirmation': p.triage.needs_confirmation,
+                        'reasons': p.triage.reasons,
+                        'message_hi': f'यह आपात स्थिति लगती है। अभी {nums} पर कॉल करें। ड्यूटी अधिकारी को सूचना दी जा रही है।',
+                        'message_en': f'This looks like an emergency. Call {" or ".join(p.triage.contacts)} now. The duty officer is being alerted.'}
+        return None
+
+    def _draft_response(self, c: Complaint) -> dict:
+        pc = ProcessedComplaint.model_validate(c.payload)
+        followup = next((p.triage.followup for p in pc.issues if p.triage.followup), None)
+        redirect = next((p.triage.redirect for p in pc.issues if p.triage.redirect), None)
+        return {'draft_id': c.draft_id, 'ticket_no': c.ticket_no, 'status': c.status, 'lane': pc.lane,
+                'priority': c.priority, 'language': pc.language, 'extraction_source': pc.extraction_source,
+                'text_masked': pc.text_masked, 'pii': pc.pii, 'readback': self._readback(pc),
+                'emergency': self._emergency_info(pc), 'followup': followup, 'redirect': redirect,
+                'complaint': pc.model_dump(), 'notes': c.notes}
+
+    def _save_vault(self, db, c: Complaint, items: list[dict]) -> None:
+        for it in items:
+            db.add(VaultEntry(complaint_id=c.id, token=it['token'], type=it['type'],
+                              value_enc=self.fernet.encrypt(it['value'].encode()).decode()))
+
+    def create_draft(self, text: str, channel: str = 'web', lat: float | None = None, lon: float | None = None,
+                     synthetic: bool = False, at: datetime | None = None) -> dict:
+        text = (text or '').strip()
+        if not text:
+            raise ValueError('empty complaint')
+        a = self.engine.analyse(text, channel, lat, lon)
+        pc = a.complaint
+        with self.lock, self.Session() as db:
+            c = Complaint(draft_id=str(uuid.uuid4()), status='draft', lane=pc.lane, priority=Engine.top_priority(pc),
+                          channel=channel, language=pc.language, case_type=pc.case_type,
+                          extraction_source=pc.extraction_source, text_masked=pc.text_masked, district=self.s.district,
+                          payload={**pc.model_dump(), 'knn_texts': a.knn_texts}, notes=a.notes, synthetic=synthetic,
+                          created_at=at or now())
+            db.add(c)
+            db.flush()
+            self._save_vault(db, c, a.mask.items)
+            audit(db, 'citizen', 'draft_created', 'complaint', c.draft_id,
+                  {'lane': pc.lane, 'extractor': pc.extraction_source, 'pii_masked': len(a.mask.items),
+                   'model': self.s.llm_model if pc.extraction_source == 'llm' else 'rules', 'prompt': PROMPT_VERSION,
+                   'embedder': self.engine.embedder.name})
+            db.commit()
+            draft_id = c.draft_id
+        if pc.lane == 'emergency':       # never wait for a read-back in an emergency
+            self.confirm_draft(draft_id, auto=True, at=at)
+        with self.Session() as db:
+            return self._draft_response(self._get_complaint(db, draft_id=draft_id))
+
+    def answer_draft(self, draft_id: str, field: str, answer: str) -> dict:
+        """The citizen answers the one follow-up question (usually the place). Re-analyse with the answer."""
+        answer = (answer or '').strip()
+        if not answer:
+            raise ValueError('empty answer')
+        with self.lock, self.Session() as db:
+            c = self._get_complaint(db, draft_id=draft_id)
+            if c.ticket_no:
+                raise Conflict('already filed')
+            m = mask(answer)
+            used = {}
+            for p in c.payload.get('pii', []):
+                used[p['type']] = used.get(p['type'], 0) + 1
+            masked_answer, items = m.text, []
+            for it in m.items:
+                used[it['type']] = used.get(it['type'], 0) + 1
+                new_tok = f"[{it['type']}_{used[it['type']]}]"
+                masked_answer = masked_answer.replace(it['token'], new_tok, 1)
+                items.append({**it, 'token': new_tok})
+            label = {'place': 'जगह', 'problem': 'समस्या'}.get(field, 'जानकारी')
+            new_text = f'{c.text_masked}\n{label}: {masked_answer}'
+            a = self.engine.analyse(new_text, c.channel)
+            pc = a.complaint
+            pc.pii = c.payload.get('pii', []) + [{'token': i['token'], 'type': i['type']} for i in items]
+            c.text_masked, c.lane, c.priority, c.case_type = pc.text_masked, pc.lane, Engine.top_priority(pc), pc.case_type
+            c.extraction_source, c.language = pc.extraction_source, pc.language
+            c.payload = {**pc.model_dump(), 'knn_texts': a.knn_texts}
+            c.notes = (c.notes or []) + a.notes + [f'citizen answered: {field}']
+            self._save_vault(db, c, items)
+            audit(db, 'citizen', 'draft_answered', 'complaint', draft_id, {'field': field, 'lane': pc.lane})
+            db.commit()
+        if pc.lane == 'emergency':
+            self.confirm_draft(draft_id, auto=True)
+        with self.Session() as db:
+            return self._draft_response(self._get_complaint(db, draft_id=draft_id))
+
+    def _next_ticket(self, db, t: datetime) -> str:
+        prefix = f'ARZ-{self.s.district_code}-{t.strftime("%y")}-'
+        last = db.scalar(select(func.max(Complaint.ticket_no)).where(Complaint.ticket_no.like(prefix + '%')))
+        n = int(last.rsplit('-', 1)[1]) + 1 if last else 1
+        return f'{prefix}{n:04d}'
+
+    def confirm_draft(self, draft_id: str, insist: bool = False, auto: bool = False, at: datetime | None = None) -> dict:
+        """File the complaint: ticket number, one item per problem, clustering, messages, audit."""
+        with self.lock, self.Session() as db:
+            c = self._get_complaint(db, draft_id=draft_id)
+            if c.ticket_no:
+                return self._ack(db, c)
+            pc = ProcessedComplaint.model_validate(c.payload)
+            if pc.lane == 'redirect' and not insist:
+                raise Conflict('This request belongs to another channel. Confirm with insist=true to file it anyway.')
+            knn_texts = c.payload.get('knn_texts') or [pc.text_masked] * len(pc.issues)
+            t = at or now()
+            c.ticket_no, c.filed_at = self._next_ticket(db, t), t
+            emb = self.engine.embedder
+            for idx, p in enumerate(pc.issues):
+                lane, route = p.triage.lane, p.route
+                office_id = route.chosen.office_id if route.chosen else None
+                if lane == 'emergency':
+                    status = 'emergency'
+                    office_id = office_id or (route.top3[0].office_id if route.top3 else None)
+                elif lane == 'route' and office_id:
+                    status = 'routed'
+                else:
+                    status = 'needs_review'
+                x = p.extraction
+                it = Item(complaint_id=c.id, idx=idx, status=status, lane=lane, priority=p.triage.priority,
+                          category=x.category, subcategory=x.subcategory, place_name=p.place.name,
+                          area_type=p.place.area_type, lat=p.place.lat, lon=p.place.lon, office_id=office_id,
+                          summary_en=x.summary_en, summary_hi=x.summary_hi, knn_text=knn_texts[idx],
+                          extraction=x.model_dump(), place=p.place.model_dump(), triage=p.triage.model_dump(),
+                          route=route.model_dump(), created_at=t)
+                db.add(it)
+                db.flush()
+                vec = emb.embed_one(it.summary_en or it.knn_text)
+                it.embedding = [round(float(v), 5) for v in vec]
+                if status in ('routed', 'emergency'):
+                    office = self._office(office_id)
+                    iss, action, sim = attach(db, it, vec, self.s, emb.name, office['sla_days'] if office else 15,
+                                              self.s.district_code, at=t)
+                    if iss and not iss.office_id:
+                        iss.office_id = office_id
+                    p.issue_id, p.cluster_action, p.similarity = it.issue_id, action, sim
+                else:
+                    best, sim = find_best(db, it, vec, self.s, emb.name)
+                    if best is not None and sim >= self.s.cluster_thresholds.get(emb.name, (0.8, 0.7))[1]:
+                        it.suggested_issue_id, it.similarity = best.id, round(sim, 3)
+                audit(db, 'system', 'item_filed', 'item', it.id,
+                      {'ticket': c.ticket_no, 'status': status, 'office': office_id, 'issue': it.issue_id,
+                       'confidence': route.confidence, 'auto': route.auto})
+                if status == 'emergency':
+                    audit(db, 'system', 'duty_officer_alerted', 'item', it.id,
+                          {'type': p.triage.emergency_type, 'contacts': p.triage.contacts})
+                    self._msg(db, c, 'duty_alert', f'Emergency {c.ticket_no}: {x.summary_en}. Confirm and act.',
+                              channel='duty-desk-simulated')
+            statuses = {i.status for i in c.items}
+            c.status = 'emergency' if 'emergency' in statuses else ('needs_review' if statuses == {'needs_review'} else 'filed')
+            pc.ticket_no = c.ticket_no
+            c.payload = {**pc.model_dump(), 'knn_texts': knn_texts}
+            db.flush()
+            self._msg(db, c, 'ack', self._ack_text(db, c))
+            audit(db, 'citizen' if not auto else 'system', 'complaint_filed', 'complaint', c.ticket_no,
+                  {'items': len(pc.issues), 'insist': insist})
+            db.commit()
+            return self._ack(db, c)
+
+    def _ack_text(self, db, c: Complaint) -> str:
+        url = self._track_url(c.ticket_no)
+        if c.status == 'emergency':
+            em = next((i for i in c.items if i.status == 'emergency'), None)
+            nums = ' या '.join((em.triage or {}).get('contacts', ['112'])) if em else '112'
+            return f'Arzi: आपात शिकायत {c.ticket_no} दर्ज। अभी {nums} पर कॉल करें। ड्यूटी अधिकारी को सूचना दे दी गई है।'
+        parts = [f'Arzi: आपकी शिकायत {c.ticket_no} दर्ज हो गई।']
+        for it in c.items:
+            o = self._office(it.office_id) if it.status == 'routed' else None
+            parts.append(f"विभाग: {o['name_hi']}।" if o else 'अधिकारी जाँच करके सही विभाग को भेजेंगे।')
+            if it.issue and it.issue.member_count > 1:
+                parts.append(f'आपके इलाके से {it.issue.member_count - 1} और लोगों ने यही समस्या बताई है।')
+        parts.append(f'स्थिति देखें: {url}')
+        return ' '.join(parts)
+
+    def _ack(self, db, c: Complaint) -> dict:
+        items = []
+        for it in c.items:
+            o = self._office(it.office_id)
+            items.append({'item_id': it.id, 'idx': it.idx, 'status': it.status, 'priority': it.priority,
+                          'problem_en': self._label(it.category, it.subcategory),
+                          'problem_hi': self._label(it.category, it.subcategory, True), 'place': it.place_name,
+                          'office': o, 'issue_id': it.issue_id,
+                          'others_reported': (it.issue.member_count - 1) if it.issue else 0})
+        msg = db.scalar(select(Message).where(Message.complaint_id == c.id, Message.kind == 'ack').order_by(Message.id.desc()))
+        return {'ticket_no': c.ticket_no, 'status': c.status, 'items': items, 'track_url': self._track_url(c.ticket_no),
+                'message_hi': msg.text if msg else None}
+
+    # ================================================================ citizen: tracking
+    def track(self, ticket: str) -> dict:
+        with self.Session() as db:
+            c = self._get_complaint(db, ticket=ticket)
+            events = [{'at': _iso(c.filed_at), 'en': 'Complaint filed', 'hi': 'शिकायत दर्ज हुई', 'kind': 'filed'}]
+            items = []
+            for it in c.items:
+                o = self._office(it.office_id)
+                if it.status == 'emergency':
+                    events.append({'at': _iso(c.filed_at), 'en': 'Emergency: duty officer alerted', 'hi': 'आपात स्थिति: ड्यूटी अधिकारी को सूचना', 'kind': 'emergency'})
+                if o and it.status in ('routed', 'emergency', 'resolved'):
+                    events.append({'at': _iso(c.filed_at), 'en': f"Sent to {o['name_en']}", 'hi': f"{o['name_hi']} को भेजी गई", 'kind': 'routed'})
+                if it.status == 'needs_review':
+                    events.append({'at': _iso(c.filed_at), 'en': 'An officer is choosing the right office', 'hi': 'अधिकारी सही विभाग चुन रहे हैं', 'kind': 'review'})
+                if it.issue:
+                    iss = it.issue
+                    events.append({'at': _iso(iss.last_seen), 'en': f'{iss.member_count} complaints linked as one issue ({iss.id})',
+                                   'hi': f'{iss.member_count} शिकायतें एक मुद्दे में जुड़ीं ({iss.id})', 'kind': 'linked'})
+                    for u in db.scalars(select(IssueUpdate).where(IssueUpdate.issue_id == iss.id).order_by(IssueUpdate.id)):
+                        events.append({'at': _iso(u.created_at), 'en': u.text, 'hi': u.text, 'kind': u.status_after})
+                items.append({'idx': it.idx, 'status': it.status, 'problem_en': self._label(it.category, it.subcategory),
+                              'problem_hi': self._label(it.category, it.subcategory, True), 'place': it.place_name,
+                              'office': o, 'issue_id': it.issue_id})
+            msgs = [{'at': _iso(m.created_at), 'kind': m.kind, 'channel': m.channel, 'text': m.text}
+                    for m in db.scalars(select(Message).where(Message.complaint_id == c.id, Message.channel == 'sms-simulated').order_by(Message.id))]
+            events.sort(key=lambda e: e['at'] or '')
+            return {'ticket_no': c.ticket_no, 'status': c.status, 'text_masked': c.text_masked, 'items': items,
+                    'events': events, 'messages': msgs}
+
+    # ================================================================ officers: queue, issues, map
+    def _issue_row(self, iss: Issue, t: datetime) -> dict:
+        o = self._office(iss.office_id)
+        confs = [(m.route or {}).get('confidence', 0) for m in iss.items]
+        top = max(iss.items, key=lambda m: ORDER.index(m.priority), default=None)
+        sla_left = (iss.sla_due - t).total_seconds() / 3600 if iss.sla_due else None
+        return {'id': iss.id, 'category': iss.category, 'category_label': self._label(iss.category),
+                'subcategory': iss.subcategory, 'label': self._label(iss.category, iss.subcategory),
+                'label_hi': self._label(iss.category, iss.subcategory, True), 'place_name': iss.place_name,
+                'area_type': iss.area_type, 'lat': iss.lat, 'lon': iss.lon, 'priority': iss.priority,
+                'status': iss.status, 'member_count': iss.member_count, 'vulnerable_count': iss.vulnerable_count,
+                'office': o, 'created_at': _iso(iss.created_at), 'last_seen': _iso(iss.last_seen),
+                'age_hours': round((t - iss.created_at).total_seconds() / 3600, 1),
+                'sla_due': _iso(iss.sla_due), 'sla_hours_left': round(sla_left, 1) if sla_left is not None else None,
+                'route_confidence': round(sum(confs) / len(confs), 2) if confs else None,
+                'why': (top.triage or {}).get('reasons', []) if top else [],
+                'summary_en': iss.summary_en, 'summary_hi': iss.summary_hi,
+                'emergency': any(m.status == 'emergency' for m in iss.items)}
+
+    def queue(self, limit: int = 100) -> dict:
+        t = now()
+        with self.Session() as db:
+            issues = db.scalars(select(Issue).where(Issue.status.in_(ACTIVE_ISSUE))).all()
+            issues.sort(key=lambda i: (-ORDER.index(i.priority), -i.member_count, -i.vulnerable_count, i.created_at))
+            unplaced = db.scalars(select(Item).where(Item.status == 'emergency', Item.issue_id.is_(None))).all()
+            return {'issues': [self._issue_row(i, t) for i in issues[:limit]],
+                    'emergencies_without_place': [{'item_id': i.id, 'ticket_no': i.complaint.ticket_no,
+                                                   'summary_en': i.summary_en, 'priority': i.priority} for i in unplaced],
+                    'stats': self._stats(db, t), 'order_rule': 'Safety first, then people affected, vulnerable people and time open.'}
+
+    def _stats(self, db, t: datetime) -> dict:
+        day = t - timedelta(hours=24)
+        today = db.scalar(select(func.count(Complaint.id)).where(Complaint.filed_at >= day)) or 0
+        open_issues = db.scalar(select(func.count(Issue.id)).where(Issue.status.in_(ACTIVE_ISSUE))) or 0
+        clustered = db.scalar(select(func.count(Item.id)).where(Item.issue_id.is_not(None))) or 0
+        joined = sum(max(0, i.member_count - 1) for i in db.scalars(select(Issue).where(Issue.status != 'merged')))
+        review = db.scalar(select(func.count(Item.id)).where(Item.status == 'needs_review')) or 0
+        near = 0
+        for iss in db.scalars(select(Issue).where(Issue.status.in_(ACTIVE_ISSUE))):
+            if iss.sla_due and (iss.sla_due - t) < timedelta(days=2):
+                near += 1
+        filed_items = db.scalar(select(func.count(Item.id))) or 0
+        auto = db.scalar(select(func.count(Item.id)).where(Item.status.in_(('routed', 'resolved')))) or 0
+        return {'complaints_24h': today, 'open_issues': open_issues,
+                'joined_existing_share': round(joined / clustered, 2) if clustered else 0.0,
+                'awaiting_review': review, 'near_sla': near, 'items_total': filed_items, 'items_routed': auto}
+
+    def issue_detail(self, issue_id: str) -> dict:
+        t = now()
+        with self.Session() as db:
+            iss = db.get(Issue, issue_id)
+            if not iss:
+                raise NotFound('issue not found')
+            members = sorted(iss.items, key=lambda m: m.created_at)
+            row = self._issue_row(iss, t)
+            mem = [{'item_id': m.id, 'ticket_no': m.complaint.ticket_no, 'language': m.complaint.language,
+                    'channel': m.complaint.channel, 'text_masked': m.complaint.text_masked, 'summary_en': m.summary_en,
+                    'place_name': m.place_name, 'created_at': _iso(m.created_at), 'similarity': m.similarity,
+                    'priority': m.priority, 'vulnerable': (m.extraction or {}).get('vulnerable', [])} for m in members]
+            # complaints per 4 hours since the first report (for the issue chart)
+            start = members[0].created_at if members else iss.created_at
+            buckets = max(1, int((t - start).total_seconds() // (4 * 3600)) + 1)
+            series = [0] * min(buckets, 60)
+            for m in members:
+                b = int((m.created_at - start).total_seconds() // (4 * 3600))
+                series[min(b, len(series) - 1)] += 1
+            sims = [m.similarity for m in members if m.similarity is not None]
+            dists = []
+            from .places import haversine_km
+            for m in members:
+                if m.lat is not None and iss.lat is not None:
+                    dists.append(haversine_km(m.lat, m.lon, iss.lat, iss.lon))
+            span_h = (members[-1].created_at - members[0].created_at).total_seconds() / 3600 if len(members) > 1 else 0
+            apart = [{'id': o.id, 'label': self._label(o.category, o.subcategory), 'member_count': o.member_count}
+                     for o in db.scalars(select(Issue).where(Issue.category == iss.category, Issue.id != iss.id,
+                                                             Issue.status.in_(ACTIVE_ISSUE)))
+                     if o.place_name == iss.place_name or (o.lat and iss.lat and haversine_km(o.lat, o.lon, iss.lat, iss.lon) < 2)]
+            why = {'category': f"{self._label(iss.category)}: {self._label(iss.category, iss.subcategory).lower()} (all {iss.member_count})",
+                   'place': f'Within {max(dists):.1f} km of the issue centre' if dists else (iss.place_name or ''),
+                   'meaning': f'Similarity {min(sims):.2f} to {max(sims):.2f}' if sims else 'First complaint of this issue',
+                   'time': f'All within {span_h:.0f} hours' if span_h else 'Single report so far',
+                   'kept_apart': apart}
+            updates = [{'at': _iso(u.created_at), 'officer': u.officer, 'text': u.text, 'status': u.status_after}
+                       for u in db.scalars(select(IssueUpdate).where(IssueUpdate.issue_id == iss.id).order_by(IssueUpdate.id))]
+            return {**row, 'members': mem, 'series_4h': series, 'why_linked': why, 'updates': updates}
+
+    def post_update(self, issue_id: str, officer: str, text: str, status: str) -> dict:
+        if status not in ('assigned', 'in_progress', 'resolved'):
+            raise ValueError('status must be assigned, in_progress or resolved')
+        with self.lock, self.Session() as db:
+            iss = db.get(Issue, issue_id)
+            if not iss:
+                raise NotFound('issue not found')
+            db.add(IssueUpdate(issue_id=iss.id, officer=officer, text=text, status_after=status))
+            iss.status = status
+            if status == 'resolved':
+                iss.resolved_at = now()
+            notified = set()
+            for m in iss.items:
+                if status == 'resolved':
+                    m.status = 'resolved'
+                c = m.complaint
+                if c.id in notified or not c.ticket_no:
+                    continue
+                notified.add(c.id)
+                if status == 'resolved':
+                    self._msg(db, c, 'resolved', f'Arzi: आपकी शिकायत {c.ticket_no} हल हो गई है ({text})। बताएँ कि काम ठीक हुआ या नहीं: {self._track_url(c.ticket_no)}')
+                else:
+                    self._msg(db, c, 'update', f'Arzi: शिकायत {c.ticket_no} पर अपडेट: {text}')
+            audit(db, officer, 'issue_update', 'issue', iss.id, {'status': status, 'notified': len(notified)})
+            db.commit()
+            return {'issue_id': iss.id, 'status': iss.status, 'notified_citizens': len(notified)}
+
+    def map_data(self, days: float = 7) -> dict:
+        t = now()
+        since = t - timedelta(days=days)
+        with self.Session() as db:
+            issues = db.scalars(select(Issue).where(Issue.last_seen >= since, Issue.status.in_(ACTIVE_ISSUE))).all()
+            points = [{'lat': i.lat, 'lon': i.lon, 'category': i.category}
+                      for i in db.scalars(select(Item).where(Item.created_at >= since, Item.lat.is_not(None)))]
+            return {'issues': [self._issue_row(i, t) for i in issues if i.lat is not None], 'points': points}
+
+    # ================================================================ officers: human review and learning
+    def review_queue(self) -> list[dict]:
+        with self.Session() as db:
+            items = db.scalars(select(Item).where(Item.status == 'needs_review')).all()
+            items.sort(key=lambda i: (-ORDER.index(i.priority), i.created_at))
+            out = []
+            for it in items:
+                route, tri = it.route or {}, it.triage or {}
+                similar = [n for n in self.engine.memory.vote(it.knn_text, self.s.knn_k, self.s.knn_min_sim,
+                                                               self.s.knn_power).get('neighbours', [])
+                           if n.get('source') in ('review', 'reroute')]
+                out.append({'item_id': it.id, 'ticket_no': it.complaint.ticket_no, 'created_at': _iso(it.created_at),
+                            'priority': it.priority, 'lane': it.lane, 'channel': it.complaint.channel,
+                            'language': it.complaint.language, 'text_masked': it.complaint.text_masked,
+                            'category': it.category, 'subcategory': it.subcategory,
+                            'label': self._label(it.category, it.subcategory), 'place': it.place,
+                            'extraction': it.extraction, 'reason': route.get('reason'), 'signals': route.get('signals'),
+                            'confidence': route.get('confidence'),
+                            'top3': route.get('top3', []), 'triage_reasons': tri.get('reasons', []),
+                            'followup': tri.get('followup'), 'redirect': tri.get('redirect'),
+                            'suggested_issue_id': it.suggested_issue_id, 'similarity': it.similarity,
+                            'similar_decisions': similar})
+            return out
+
+    def _learn(self, db, it: Item, category: str, subcategory: str | None, office_id: str, reviewer: str, source: str):
+        ex = Example(text=it.knn_text or it.complaint.text_masked, category=category, subcategory=subcategory,
+                     office_id=office_id, area_type=it.area_type, source=source, reviewer=reviewer, item_id=it.id)
+        db.add(ex)
+        db.flush()
+        self.engine.memory.add(ex.as_dict())
+
+    def _route_item(self, db, it: Item, category: str, subcategory: str | None, office_id: str, reviewer: str) -> None:
+        cat_changed = (category, subcategory) != (it.category, it.subcategory)
+        it.category, it.subcategory, it.office_id = category, subcategory, office_id
+        if it.status != 'emergency':
+            it.status = 'routed'
+        it.route = {**(it.route or {}), 'manual': True, 'reviewer': reviewer,
+                    'chosen': self.router.office(office_id).model_dump()}
+        if cat_changed:
+            detach(db, it)
+        if it.issue_id is None and category and it.area_type in ('urban', 'rural'):
+            label = self._label(category, subcategory)
+            it.summary_en = f'{label} in {it.place_name}' if it.place_name else label
+            vec = self.engine.embedder.embed_one(it.summary_en)
+            iss, _a, _s = attach(db, it, vec, self.s, self.engine.embedder.name,
+                                 (self._office(office_id) or {}).get('sla_days', 15), self.s.district_code)
+            if iss and not iss.office_id:
+                iss.office_id = office_id
+        elif it.issue:
+            it.issue.office_id = it.issue.office_id or office_id
+
+    def review_decision(self, item_id: int, action: str, reviewer: str, office_id: str | None = None,
+                        category: str | None = None, subcategory: str | None = None, splits: list[dict] | None = None,
+                        reason: str = '', question: str | None = None) -> dict:
+        with self.lock, self.Session() as db:
+            it = db.get(Item, item_id)
+            if not it:
+                raise NotFound('item not found')
+            if it.status not in ('needs_review', 'routed', 'emergency'):
+                raise Conflict(f'item is {it.status}')
+            was = it.status
+            c = it.complaint
+            category = category or it.category
+            if category and category not in self.lex.categories:
+                raise ValueError('unknown category')
+            if category and (subcategory is None or self.lex.categories[category].sub(subcategory) is None):
+                subcategory = it.subcategory if category == it.category and it.subcategory else self.lex.categories[category].default_sub.id
+            suggested = (it.route or {}).get('top3', [])
+            if action in ('route', 'reroute'):
+                if not office_id or office_id not in self.router.offices:
+                    raise ValueError('valid office_id required')
+                if not category:
+                    raise ValueError('category required')
+                self._route_item(db, it, category, subcategory, office_id, reviewer)
+                self._learn(db, it, category, subcategory, office_id, reviewer, 'reroute' if was == 'routed' else 'review')
+                o = self._office(office_id)
+                self._msg(db, c, 'routed', f"Arzi: शिकायत {c.ticket_no} {o['name_hi']} को भेज दी गई है।")
+            elif action == 'split':
+                if not splits or len(splits) < 2:
+                    raise ValueError('split needs at least two parts')
+                next_idx = max(i.idx for i in c.items) + 1
+                for k, part in enumerate(splits):
+                    pc_, oid = part.get('category'), part.get('office_id')
+                    if pc_ not in self.lex.categories or oid not in self.router.offices:
+                        raise ValueError('each part needs a valid category and office_id')
+                    ps = part.get('subcategory')
+                    if ps is None or self.lex.categories[pc_].sub(ps) is None:
+                        ps = self.lex.categories[pc_].default_sub.id
+                    new = Item(complaint_id=c.id, idx=next_idx + k, status='needs_review', lane='review',
+                               priority=it.priority, category=None, subcategory=None, place_name=it.place_name,
+                               area_type=it.area_type, lat=it.lat, lon=it.lon, summary_en='', summary_hi='',
+                               knn_text=part.get('text') or it.knn_text, extraction=it.extraction, place=it.place,
+                               triage=it.triage, route={**(it.route or {}), 'split_from': it.id}, created_at=it.created_at)
+                    db.add(new)
+                    db.flush()
+                    self._route_item(db, new, pc_, ps, oid, reviewer)
+                    self._learn(db, new, pc_, ps, oid, reviewer, 'review')
+                it.status = 'split'
+                detach(db, it)
+                self._msg(db, c, 'routed', f'Arzi: शिकायत {c.ticket_no} के हिस्से अलग-अलग विभागों को भेजे गए हैं।')
+            elif action == 'ask':
+                if not question:
+                    raise ValueError('question required')
+                it.route = {**(it.route or {}), 'asked': question}
+                self._msg(db, c, 'question', f'Arzi: शिकायत {c.ticket_no} के बारे में एक सवाल: {question}')
+            else:
+                raise ValueError('action must be route, reroute, split or ask')
+            db.add(ReviewEvent(item_id=it.id, action=action, chosen_office_id=office_id, chosen_category=category,
+                               reviewer=reviewer, reason=reason, suggested=suggested))
+            audit(db, reviewer, f'review_{action}', 'item', it.id,
+                  {'office': office_id, 'category': category, 'was': was, 'reason': reason})
+            db.commit()
+            return {'item_id': it.id, 'status': it.status, 'office_id': it.office_id, 'issue_id': it.issue_id,
+                    'examples_in_memory': len(self.engine.memory.items)}
+
+    # ================================================================ privacy: sealed contact details
+    def open_contact(self, item_id: int, officer: str, reason: str) -> dict:
+        if len((reason or '').strip()) < 5:
+            raise ValueError('a reason is required to see contact details')
+        with self.lock, self.Session() as db:
+            it = db.get(Item, item_id)
+            if not it:
+                raise NotFound('item not found')
+            rows = db.scalars(select(VaultEntry).where(VaultEntry.complaint_id == it.complaint_id,
+                                                       VaultEntry.type == 'PHONE')).all()
+            phones = [self.fernet.decrypt(r.value_enc.encode()).decode() for r in rows]
+            audit(db, officer, 'pii_viewed', 'item', it.id, {'reason': reason, 'fields': ['PHONE'] * len(phones)})
+            db.commit()
+            return {'item_id': it.id, 'phones': phones, 'logged': True}
+
+    # ================================================================ misc
+    def offices(self) -> list[dict]:
+        return [self._office(oid) for oid in self.router.offices]
+
+    def categories(self) -> list[dict]:
+        return [{'id': cid, 'label_en': c.label_en, 'label_hi': c.label_hi, 'offices': self.router.offices_for(cid),
+                 'subcategories': [{'id': s.id, 'label_en': s.label_en, 'label_hi': s.label_hi} for s in c.subcategories]}
+                for cid, c in self.lex.categories.items()]
+
+    def audit_tail(self, n: int = 50) -> dict:
+        with self.Session() as db:
+            rows = db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(n)).all()
+            return {'chain_ok': verify_audit_chain(db),
+                    'entries': [{'id': r.id, 'ts': _iso(r.ts), 'actor': r.actor, 'action': r.action,
+                                 'object': f'{r.object_type}:{r.object_id}', 'details': r.details} for r in rows]}
+
+    def health(self) -> dict:
+        with self.Session() as db:
+            counts = {'complaints': db.scalar(select(func.count(Complaint.id))) or 0,
+                      'issues': db.scalar(select(func.count(Issue.id))) or 0,
+                      'examples': db.scalar(select(func.count(Example.id))) or 0}
+        return {'ok': True, 'llm': self.engine.llm.available, 'llm_model': self.s.llm_model if self.engine.llm.available else None,
+                'embedder': self.engine.embedder.name, 'district': self.s.district, 'counts': counts,
+                'llm_stats': self.engine.llm.stats}
+
+    def reset(self) -> None:
+        from .store import Base
+        with self.lock:
+            Base.metadata.drop_all(self.db)
+            Base.metadata.create_all(self.db)
+        self.__init__(self.s, self.engine.llm.client)
+
+    def seed_demo(self) -> dict:
+        """File the synthetic demo complaints through the real pipeline, backdated so the dashboard has history."""
+        rows = [r for r in json.loads((DATA_DIR / 'demo_complaints.json').read_text(encoding='utf-8')) if 'text' in r]
+        filed, t = [], now()
+        for r in sorted(rows, key=lambda r: -r.get('hours_ago', 0)):
+            at = t - timedelta(hours=r.get('hours_ago', 0))
+            d = self.create_draft(r['text'], channel=r.get('channel', 'web'), synthetic=True, at=at,
+                                  lat=r.get('lat'), lon=r.get('lon'))
+            if not d.get('ticket_no'):
+                try:
+                    self.confirm_draft(d['draft_id'], insist=r.get('insist', False), at=at)
+                except Conflict:
+                    continue
+            filed.append(d['draft_id'])
+        return {'filed': len(filed)}

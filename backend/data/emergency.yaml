@@ -1,0 +1,71 @@
+# Safety rules. These run before any AI model and set the priority floor.
+# P0 types put the complaint in the emergency lane: the citizen sees the contacts at once,
+# a duty officer is alerted, and the complaint is still routed to the department for follow-up.
+# Every P0 is confirmed by a person.
+# Helpline numbers are national or state numbers; re-check before any pilot.
+
+contacts:
+  '112': {label_en: 'Emergency (police, fire, ambulance)', label_hi: आपातकालीन सेवा}
+  '108': {label_en: Ambulance, label_hi: एम्बुलेंस}
+  '101': {label_en: Fire service, label_hi: अग्निशमन}
+  '1912': {label_en: Electricity emergency (UPPCL), label_hi: बिजली आपात सेवा}
+  '1098': {label_en: Childline, label_hi: चाइल्डलाइन}
+  '1906': {label_en: LPG emergency, label_hi: एलपीजी आपात सेवा}
+
+p0:
+  electric_hazard:
+    label_en: Live electrical hazard
+    label_hi: बिजली का ख़तरा
+    contacts: ['112', '1912']
+    category_hint: electricity
+    phrases: ["taar gir*", "tar gir*", "तार गिर*", "wire gir*", "live wire", "naked wire", "nanga taar", "नंगा तार", "current lag*", "करंट लग*", "current aa rah*", "करंट आ रह*", "khambe mein current", "खंभे में करंट", "spark*", chingari, चिंगारी, electrocut*, "transformer mein aag", "ट्रांसफार्मर में आग"]
+  fire:
+    label_en: Fire
+    label_hi: आग
+    contacts: ['112', '101']
+    phrases: [aag, आग, fire, blast, visfot, विस्फोट]
+  medical:
+    label_en: Medical emergency
+    label_hi: चिकित्सा आपात स्थिति
+    contacts: ['108', '112']
+    phrases: [behosh, बेहोश, unconscious, "saans nahi", "सांस नहीं", "साँस नहीं", "heart attack", "dil ka daura", "दिल का दौरा", "khoon beh*", "खून बह*", "bleeding", ghayal, घायल, injured, zehar, ज़हर, जहर, poison*]
+  missing_child:
+    label_en: Missing child
+    label_hi: बच्चा लापता
+    contacts: ['112', '1098']
+    phrases: ["bachcha laapata", "bachcha lapata", "बच्चा लापता", "bachchi laapata", "बच्ची लापता", "bachcha kho gaya", "बच्चा खो गया", "बच्ची खो गई", "beta laapata", "बेटा लापता", "beti laapata", "बेटी लापता", "child missing", "missing child", "child is missing"]
+  gas_leak:
+    label_en: Gas leak
+    label_hi: गैस लीक
+    contacts: ['112', '1906']
+    phrases: ["gas leak", "गैस लीक", "cylinder phat*", "सिलेंडर फट*", "gas ki badbu", "गैस की बदबू"]
+  collapse:
+    label_en: Structure collapse
+    label_hi: इमारत गिरी
+    contacts: ['112']
+    phrases: ["building gir*", "इमारत गिर*", "makaan gir*", "मकान गिर*", "chhat gir*", "छत गिर*", "deewar gir*", "दीवार गिर*", collapse*, "dhah gay*", "ढह गय*"]
+  violence:
+    label_en: Violence or crime in progress
+    label_hi: हिंसा या अपराध
+    contacts: ['112']
+    phrases: ["maar rah*", "मार रह*", hamla, हमला, attack*, goli, गोली, chaku, चाकू, apharan, अपहरण, kidnap*]
+  drowning:
+    label_en: Person fallen or drowning
+    label_hi: डूबना या गिरना
+    contacts: ['112', '108']
+    phrases: ["doob rah*", "डूब रह*", drown*, "manhole mein gir*", "मैनहोल में गिर*", "naale mein gir*", "नाले में गिर*"]
+
+# Hazards are urgent but not life-threatening right now: they raise the floor to P1.
+p1_hazards:
+  open_manhole:
+    label_en: Open manhole
+    phrases: ["khula manhole", "खुला मैनहोल", "open manhole", "manhole khula", "मैनहोल खुला", "dhakkan nahi", "ढक्कन नहीं", "dhakkan toot*", "ढक्कन टूट*"]
+  leaning_pole:
+    label_en: Damaged pole or fallen tree
+    phrases: ["khamba jhuk*", "खंभा झुक*", "pole tilt*", "khamba toot*", "खंभा टूट*", "ped gir*", "पेड़ गिर*", "पेड गिर*"]
+  accident_risk:
+    label_en: Accident risk
+    phrases: [accident, एक्सीडेंट, durghatna, दुर्घटना, haadsa, हादसा, khatarnak, ख़तरनाक, खतरनाक, dangerous]
+  unsafe_building:
+    label_en: Unsafe structure
+    phrases: [jarjar, जर्जर, "girne wal*", "गिरने वाल*"]

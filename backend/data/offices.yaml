@@ -1,0 +1,191 @@
+# Offices Arzi can route to in Lucknow district (MVP). short_en is the label used in the officer console.
+# verified: true only where a public source confirms the office handles this work.
+# Everything else is a reasonable default that the district grievance cell must confirm.
+# sla_days are placeholders until confirmed (15 days is the most common IGRS limit).
+
+jalkal_lko:
+  name_en: Jal Kal Vibhag, Lucknow Nagar Nigam
+  name_hi: जलकल विभाग, नगर निगम लखनऊ
+  short_en: Jal Kal Vibhag
+  department: Nagar Nigam (Urban Development)
+  officer_role: Executive Engineer, Jal Kal
+  sla_days: 15
+  helpline: null
+  verified: true
+  source: "NGT OA 403/2024, reply filed by Jalkal Vibhag, Nagar Nigam Lucknow; Allahabad High Court order (Utkarsh Lok Sewa Sansthan v. State of UP) noting Jal Kal supplies Lucknow's drinking water"
+
+jjm_lko:
+  name_en: Jal Jeevan Mission (rural drinking water), Lucknow
+  name_hi: जल जीवन मिशन (ग्रामीण पेयजल), लखनऊ
+  short_en: Jal Jeevan Mission
+  department: Namami Gange and Rural Water Supply
+  officer_role: District unit, State Water and Sanitation Mission
+  sla_days: 15
+  helpline: '18001212164'
+  verified: true
+  source: "jjm.up.gov.in/Districtdashboard/Lucknow: complaint line 18001212164 and jalsamadhan.in"
+
+mvvnl_lko:
+  name_en: Madhyanchal Vidyut Vitaran Nigam (MVVNL), Lucknow
+  name_hi: मध्यांचल विद्युत वितरण निगम (MVVNL), लखनऊ
+  short_en: MVVNL
+  department: Energy (UPPCL)
+  officer_role: Executive Engineer, distribution division
+  sla_days: 15
+  helpline: '1912'
+  verified: true
+  source: "mvvnl.in, with 1912 as the complaint line"
+
+nn_lko_streetlight:
+  name_en: Lucknow Nagar Nigam, street lighting
+  name_hi: नगर निगम लखनऊ, मार्ग प्रकाश
+  short_en: Nagar Nigam, lighting
+  department: Nagar Nigam (Urban Development)
+  officer_role: Zonal engineer, street lighting
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+nn_lko_sanitation:
+  name_en: Lucknow Nagar Nigam, sanitation
+  name_hi: नगर निगम लखनऊ, सफ़ाई
+  short_en: Nagar Nigam, sanitation
+  department: Nagar Nigam (Urban Development)
+  officer_role: Zonal sanitation officer
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+nn_lko_engineering:
+  name_en: Lucknow Nagar Nigam, engineering (roads and drains)
+  name_hi: नगर निगम लखनऊ, अभियंत्रण (सड़क और नाली)
+  short_en: Nagar Nigam, engineering
+  department: Nagar Nigam (Urban Development)
+  officer_role: Zonal executive engineer
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+pwd_lko:
+  name_en: Lok Nirman Vibhag (PWD), Lucknow
+  name_hi: लोक निर्माण विभाग, लखनऊ
+  short_en: PWD
+  department: Public Works
+  officer_role: Executive Engineer, provincial division
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+gp_rural:
+  name_en: Gram Panchayat, through the Block Development Office
+  name_hi: ग्राम पंचायत, खंड विकास कार्यालय के माध्यम से
+  short_en: Gram Panchayat
+  department: Panchayati Raj
+  officer_role: Gram Panchayat secretary; Assistant Development Officer (Panchayat)
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+dso_lko:
+  name_en: District Supply Office, Lucknow
+  name_hi: ज़िला पूर्ति कार्यालय, लखनऊ
+  short_en: District Supply Office
+  department: Food and Civil Supplies
+  officer_role: District Supply Officer
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+dswo_lko:
+  name_en: District Social Welfare Office, Lucknow
+  name_hi: ज़िला समाज कल्याण कार्यालय, लखनऊ
+  short_en: Social Welfare
+  department: Social Welfare
+  officer_role: District Social Welfare Officer
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+dpo_lko:
+  name_en: District Probation Office (women welfare), Lucknow
+  name_hi: ज़िला प्रोबेशन कार्यालय (महिला कल्याण), लखनऊ
+  short_en: Women Welfare
+  department: Women Welfare
+  officer_role: District Probation Officer
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+ddeo_lko:
+  name_en: District Divyangjan Empowerment Office, Lucknow
+  name_hi: ज़िला दिव्यांगजन सशक्तिकरण कार्यालय, लखनऊ
+  short_en: Divyangjan Office
+  department: Divyangjan Empowerment
+  officer_role: District Divyangjan Empowerment Officer
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+tehsil_lko:
+  name_en: Tehsil office (revenue), Lucknow district
+  name_hi: तहसील कार्यालय (राजस्व), लखनऊ
+  short_en: Tehsil
+  department: Revenue
+  officer_role: Tehsildar
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+cmo_lko:
+  name_en: Chief Medical Officer, Lucknow
+  name_hi: मुख्य चिकित्सा अधिकारी, लखनऊ
+  short_en: CMO
+  department: Medical Health and Family Welfare
+  officer_role: Chief Medical Officer
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+dmo_lko:
+  name_en: District Malaria Officer, Lucknow
+  name_hi: ज़िला मलेरिया अधिकारी, लखनऊ
+  short_en: District Malaria Officer
+  department: Medical Health and Family Welfare
+  officer_role: District Malaria Officer
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+bsa_lko:
+  name_en: Basic Shiksha Adhikari (school premises), Lucknow
+  name_hi: बेसिक शिक्षा अधिकारी (विद्यालय परिसर), लखनऊ
+  short_en: Basic Shiksha
+  department: Basic Education
+  officer_role: Basic Shiksha Adhikari
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null
+
+dgc_lko:
+  name_en: District grievance cell, Lucknow
+  name_hi: ज़िला शिकायत प्रकोष्ठ, लखनऊ
+  short_en: District grievance cell
+  department: District administration
+  officer_role: Nodal officer
+  sla_days: 15
+  helpline: null
+  verified: false
+  source: null

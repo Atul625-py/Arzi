@@ -1,0 +1,449 @@
+# Service categories for the MVP: keywords, subcategories and priority hints.
+# Matching is token-based after folding (aa->a, ee->i, nukta removed, long vowels shortened).
+# A trailing * on a word means "starts with" (gir* matches gira, giri, gire).
+# weight: how strongly a phrase points to this category (default 1).
+
+water_supply:
+  label_en: Water supply
+  label_hi: पानी की सप्लाई
+  essential: true
+  long_after_days: 2
+  keywords:
+    - [paani, 1]
+    - [pani, 1]
+    - [पानी, 1]
+    - [jal, 1]
+    - [water, 1]
+    - [nal, 1]
+    - [नल, 1]
+    - [tanki, 1]
+    - [टंकी, 1]
+    - [pipeline, 1]
+    - [पाइपलाइन, 1]
+    - [tap, 1]
+    - [handpump, 2]
+    - [hand pump, 2]
+    - [हैंडपंप, 2]
+    - [tubewell, 1]
+    - [tanker, 1]
+    - [टैंकर, 1]
+    - [water supply, 2]
+    - [paani ki supply, 2]
+    - [पानी की सप्लाई, 2]
+    - [supply, 1]
+    - [सप्लाई, 1]
+    - [no water, 2]
+  subcategories:
+    quality:
+      label_en: Dirty or contaminated water
+      label_hi: गंदा पानी
+      ask_en: Supply clean water
+      ask_hi: साफ़ पानी की सप्लाई करें
+      phrases: [ganda, gandaa, गंदा, dirty, badbu, बदबू, smell*, matmaila, मटमैला, contaminat*, peela, पीला, kaala, काला, keede, कीड़े]
+    low_pressure:
+      label_en: Low water pressure
+      label_hi: पानी का प्रेशर कम
+      ask_en: Fix water pressure
+      ask_hi: पानी का प्रेशर ठीक करें
+      phrases: [pressure, प्रेशर, dheere, धीरे, "bahut kam", "बहुत कम"]
+    leakage:
+      label_en: Pipeline leakage
+      label_hi: पाइपलाइन लीक
+      ask_en: Repair the leaking pipeline
+      ask_hi: लीक हो रही पाइपलाइन ठीक करें
+      phrases: [leak*, लीक, "pipe toot*", "पाइप टूट*", "pipeline toot*", "पाइपलाइन टूट*", burst]
+    handpump:
+      label_en: Hand pump not working
+      label_hi: हैंडपंप ख़राब
+      ask_en: Repair the hand pump
+      ask_hi: हैंडपंप ठीक करें
+      phrases: [handpump, "hand pump", हैंडपंप]
+    outage:
+      label_en: Water outage
+      label_hi: पानी नहीं आ रहा
+      ask_en: Restore water supply
+      ask_hi: पानी की सप्लाई चालू करें
+      phrases: ["nahi aa*", "nahin aa*", "nhi aa*", "नहीं आ*", "nahi mil*", "नहीं मिल*", band, बंद, "no water", "not coming", "not available", sukh*, सूख*, khali, खाली, outage, "supply nahi", "सप्लाई नहीं"]
+
+electricity:
+  label_en: Electricity
+  label_hi: बिजली
+  essential: true
+  long_after_days: 1
+  keywords:
+    - [bijli, 2]
+    - [बिजली, 2]
+    - [electricity, 2]
+    - [power, 1]
+    - [current, 1]
+    - [करंट, 1]
+    - [transformer, 2]
+    - [ट्रांसफार्मर, 2]
+    - [voltage, 2]
+    - [वोल्टेज, 2]
+    - [meter, 1]
+    - [मीटर, 1]
+    - [taar, 1]
+    - [तार, 1]
+    - [wire, 1]
+    - [light chali*, 2]
+    - [light nahi, 2]
+    - [light kat*, 2]
+    - [लाइट चली*, 2]
+    - [लाइट नहीं, 2]
+    - [power cut, 3]
+    - [बिजली कटौती, 3]
+  subcategories:
+    hazard:
+      label_en: Electrical hazard
+      label_hi: बिजली का ख़तरा
+      ask_en: Make the line safe
+      ask_hi: बिजली का ख़तरा तुरंत दूर करें
+      phrases: ["taar gir*", "तार गिर*", "wire gir*", "live wire", spark*, chingari, चिंगारी, "current lag*", "करंट लग*"]
+    transformer:
+      label_en: Transformer fault
+      label_hi: ट्रांसफार्मर ख़राब
+      ask_en: Repair or replace the transformer
+      ask_hi: ट्रांसफार्मर ठीक करें
+      phrases: [transformer, ट्रांसफार्मर]
+    voltage:
+      label_en: Low or fluctuating voltage
+      label_hi: वोल्टेज की समस्या
+      ask_en: Fix the voltage
+      ask_hi: वोल्टेज ठीक करें
+      phrases: [voltage, वोल्टेज]
+    billing:
+      label_en: Bill or meter problem
+      label_hi: बिल या मीटर की समस्या
+      ask_en: Correct the bill or meter
+      ask_hi: बिल या मीटर ठीक करें
+      phrases: [bill, बिल, meter, मीटर, "zyada bill", "ज़्यादा बिल", "galat bill", "गलत बिल"]
+    outage:
+      label_en: Power outage
+      label_hi: बिजली नहीं आ रही
+      ask_en: Restore power supply
+      ask_hi: बिजली चालू करें
+      phrases: ["nahi aa*", "nahin aa*", "नहीं आ*", "chali gay*", "चली गई", "chali gayi", kati, katauti, कटौती, "power cut", band, बंद, gayab, ग़ायब, outage]
+
+street_lighting:
+  label_en: Street lighting
+  label_hi: स्ट्रीट लाइट
+  essential: false
+  long_after_days: 7
+  keywords:
+    - [street light*, 3]
+    - [streetlight*, 3]
+    - [स्ट्रीट लाइट, 3]
+    - [gali ki light, 3]
+    - [गली की लाइट, 3]
+    - [khambe ki light, 3]
+    - [खंभे की लाइट, 3]
+    - [pole light, 3]
+    - [sodium light, 3]
+  subcategories:
+    pole_damaged:
+      label_en: Light pole damaged
+      label_hi: खंभा टूटा
+      ask_en: Repair the pole
+      ask_hi: खंभा ठीक करें
+      phrases: ["khamba toot*", "खंभा टूट*", "pole toot*", "pole broken", "khamba jhuk*", "खंभा झुक*"]
+    not_working:
+      label_en: Street light not working
+      label_hi: स्ट्रीट लाइट ख़राब
+      ask_en: Repair the street light
+      ask_hi: स्ट्रीट लाइट ठीक करें
+      phrases: [kharab, ख़राब, खराब, band, बंद, "nahi jal*", "नहीं जल*", "not working", off, fused, fuse, toot*, टूट*]
+
+sanitation:
+  label_en: Garbage and cleaning
+  label_hi: सफ़ाई और कूड़ा
+  essential: false
+  long_after_days: 3
+  keywords:
+    - [kooda, 2]
+    - [kuda, 2]
+    - [कूड़ा, 2]
+    - [कूडा, 2]
+    - [kachra, 2]
+    - [कचरा, 2]
+    - [garbage, 2]
+    - [trash, 2]
+    - [waste, 1]
+    - [safai, 2]
+    - [सफाई, 2]
+    - [सफ़ाई, 2]
+    - [jhadu, 2]
+    - [झाड़ू, 2]
+    - [dustbin, 2]
+    - [gandagi, 2]
+    - [गंदगी, 2]
+    - [mara janwar, 3]
+    - [मरा जानवर, 3]
+    - [dead animal, 3]
+  subcategories:
+    dead_animal:
+      label_en: Dead animal to remove
+      label_hi: मरा जानवर
+      ask_en: Remove the dead animal
+      ask_hi: मरे जानवर को हटवाएँ
+      phrases: ["mara janwar", "मरा जानवर", "dead animal", "dead dog", "dead cow"]
+    not_lifted:
+      label_en: Garbage not lifted
+      label_hi: कूड़ा नहीं उठा
+      ask_en: Lift the garbage
+      ask_hi: कूड़ा उठवाएँ
+      phrases: [kooda, kuda, कूड़ा, कूडा, kachra, कचरा, garbage, trash, dustbin, "nahi utha*", "नहीं उठ*", "not lifted", "not collected", gaadi, गाड़ी]
+    street_cleaning:
+      label_en: Street not cleaned
+      label_hi: सफ़ाई नहीं हुई
+      ask_en: Clean the street
+      ask_hi: सफ़ाई करवाएँ
+      phrases: [safai, सफाई, सफ़ाई, jhadu, झाड़ू, gandagi, गंदगी]
+
+drainage_sewer:
+  label_en: Drains and sewer
+  label_hi: नाली और सीवर
+  essential: true
+  long_after_days: 2
+  keywords:
+    - [naali, 2]
+    - [nali, 2]
+    - [नाली, 2]
+    - [naala, 2]
+    - [nala, 2]
+    - [नाला, 2]
+    - [sewer, 3]
+    - [सीवर, 3]
+    - [drain*, 2]
+    - [gutter, 2]
+    - [गटर, 2]
+    - [manhole, 2]
+    - [मैनहोल, 2]
+    - [overflow, 1]
+    - [ओवरफ्लो, 1]
+    - [jal bharav, 3]
+    - [जलभराव, 3]
+    - [waterlogging, 3]
+    - [paani bhar*, 3]
+    - [pani bhar*, 3]
+    - [पानी भर*, 3]
+  subcategories:
+    open_manhole:
+      label_en: Open manhole
+      label_hi: खुला मैनहोल
+      ask_en: Cover the manhole
+      ask_hi: मैनहोल ढकवाएँ
+      phrases: ["khula manhole", "खुला मैनहोल", "open manhole", "manhole khula", "मैनहोल खुला", "dhakkan nahi", "ढक्कन नहीं", "dhakkan toot*", "ढक्कन टूट*"]
+    sewer_overflow:
+      label_en: Sewer overflow
+      label_hi: सीवर ओवरफ्लो
+      ask_en: Clear the sewer
+      ask_hi: सीवर साफ़ करवाएँ
+      phrases: [sewer, सीवर, gutter, गटर, manhole, मैनहोल]
+    drain_blocked:
+      label_en: Drain blocked
+      label_hi: नाली बंद
+      ask_en: Clean the drain
+      ask_hi: नाली साफ़ करवाएँ
+      phrases: [naali, nali, नाली, naala, nala, नाला, drain*, chok, चोक, jam, "band hai", "बंद है", blocked]
+    waterlogging:
+      label_en: Waterlogging
+      label_hi: जलभराव
+      ask_en: Drain the standing water
+      ask_hi: जलभराव हटवाएँ
+      phrases: ["jal bharav", जलभराव, waterlogging, "paani bhar*", "pani bhar*", "पानी भर*", "standing water"]
+
+roads:
+  label_en: Roads
+  label_hi: सड़क
+  essential: false
+  long_after_days: 14
+  keywords:
+    - [sadak, 2]
+    - [सड़क, 2]
+    - [सडक, 2]
+    - [road, 2]
+    - [gaddha, 2]
+    - [gaddhe, 2]
+    - [गड्ढा, 2]
+    - [गड्ढे, 2]
+    - [khadda, 2]
+    - [pothole*, 3]
+    - [rasta, 1]
+    - [रास्ता, 1]
+    - [kharanja, 2]
+    - [खड़ंजा, 2]
+  subcategories:
+    potholes:
+      label_en: Potholes
+      label_hi: सड़क में गड्ढे
+      ask_en: Repair the potholes
+      ask_hi: गड्ढे भरवाएँ
+      phrases: [gaddha, gaddhe, गड्ढा, गड्ढे, khadda, pothole*]
+    damaged:
+      label_en: Damaged road
+      label_hi: सड़क टूटी
+      ask_en: Repair the road
+      ask_hi: सड़क की मरम्मत करवाएँ
+      phrases: [toot*, टूट*, kharab, ख़राब, खराब, damaged, broken, "ukhad*", "उखड़*", kharanja, खड़ंजा]
+
+ration_pds:
+  label_en: Ration (PDS)
+  label_hi: राशन
+  essential: true
+  long_after_days: 15
+  keywords:
+    - [ration, 3]
+    - [राशन, 3]
+    - [kotedar, 3]
+    - [कोटेदार, 3]
+    - [pds, 3]
+    - [anaaj, 2]
+    - [अनाज, 2]
+    - [gehun, 1]
+    - [गेहूं, 1]
+    - [chawal, 1]
+    - [चावल, 1]
+  subcategories:
+    card:
+      label_en: Ration card problem
+      label_hi: राशन कार्ड की समस्या
+      ask_en: Fix the ration card
+      ask_hi: राशन कार्ड ठीक करें
+      phrases: ["ration card", "राशन कार्ड", "card nahi", "कार्ड नहीं", "naam kat*", "नाम कट*"]
+    overcharging:
+      label_en: Overcharging or short weight
+      label_hi: ज़्यादा पैसे या कम तौल
+      ask_en: Stop overcharging and short weight
+      ask_hi: ज़्यादा पैसे लेना और कम तौलना बंद करवाएँ
+      phrases: ["zyada paise", "ज़्यादा पैसे", "ज्यादा पैसे", "kam tol", "कम तौल", "less quantity", overcharg*, "kam diya", "कम दिया"]
+    not_received:
+      label_en: Ration not received
+      label_hi: राशन नहीं मिला
+      ask_en: Provide the ration
+      ask_hi: राशन दिलवाएँ
+      phrases: ["nahi mila", "नहीं मिला", "nahi diya", "नहीं दिया", "not received", "not given", mana, मना]
+
+pensions_welfare:
+  label_en: Pensions and welfare
+  label_hi: पेंशन और कल्याण योजनाएँ
+  essential: true
+  long_after_days: 30
+  keywords:
+    - [pension, 3]
+    - [पेंशन, 3]
+    - [scholarship, 3]
+    - [छात्रवृत्ति, 3]
+    - [chhatravritti, 3]
+  subcategories:
+    widow:
+      label_en: Widow pension
+      label_hi: विधवा पेंशन
+      ask_en: Release the widow pension
+      ask_hi: विधवा पेंशन दिलवाएँ
+      phrases: [vidhwa, विधवा, widow, "nirashrit mahila", "निराश्रित महिला"]
+    disability:
+      label_en: Disability pension
+      label_hi: दिव्यांग पेंशन
+      ask_en: Release the disability pension
+      ask_hi: दिव्यांग पेंशन दिलवाएँ
+      phrases: [divyang, दिव्यांग, viklang, विकलांग, disability, disabled]
+    scholarship:
+      label_en: Scholarship
+      label_hi: छात्रवृत्ति
+      ask_en: Release the scholarship
+      ask_hi: छात्रवृत्ति दिलवाएँ
+      phrases: [scholarship, छात्रवृत्ति, chhatravritti]
+    old_age:
+      label_en: Old age pension
+      label_hi: वृद्धावस्था पेंशन
+      ask_en: Release the old age pension
+      ask_hi: वृद्धावस्था पेंशन दिलवाएँ
+      phrases: [vridha, वृद्धा, vriddha, "old age", budhapa, बुढ़ापा, वृद्धावस्था, pension, पेंशन]
+
+land_revenue:
+  label_en: Land records and certificates
+  label_hi: भूमि अभिलेख और प्रमाण पत्र
+  essential: false
+  long_after_days: 30
+  keywords:
+    - [khatauni, 3]
+    - [खतौनी, 3]
+    - [dakhil kharij, 3]
+    - [दाखिल खारिज, 3]
+    - [mutation, 3]
+    - [varasat, 3]
+    - [वरासत, 3]
+    - [lekhpal, 2]
+    - [लेखपाल, 2]
+    - [tehsil, 2]
+    - [तहसील, 2]
+    - [paimaish, 3]
+    - [पैमाइश, 3]
+    - [praman patra, 3]
+    - [प्रमाण पत्र, 3]
+    - [certificate, 2]
+  subcategories:
+    certificate:
+      label_en: Income, caste or residence certificate
+      label_hi: आय, जाति या निवास प्रमाण पत्र
+      ask_en: Issue the certificate
+      ask_hi: प्रमाण पत्र जारी करें
+      phrases: ["praman patra", "प्रमाण पत्र", certificate]
+    measurement:
+      label_en: Land measurement
+      label_hi: पैमाइश
+      ask_en: Measure the land
+      ask_hi: ज़मीन की पैमाइश करवाएँ
+      phrases: [paimaish, पैमाइश, naap, नाप, measurement, boundary]
+    mutation:
+      label_en: Mutation or inheritance entry
+      label_hi: दाखिल खारिज या वरासत
+      ask_en: Complete the mutation
+      ask_hi: दाखिल खारिज या वरासत दर्ज करें
+      phrases: ["dakhil kharij", "दाखिल खारिज", mutation, varasat, वरासत]
+    records_error:
+      label_en: Error in land records
+      label_hi: खतौनी में गलती
+      ask_en: Correct the land record
+      ask_hi: खतौनी ठीक करें
+      phrases: [khatauni, खतौनी, galat, गलत, error, galti, गलती]
+
+public_health:
+  label_en: Public health
+  label_hi: जन स्वास्थ्य
+  essential: true
+  long_after_days: 3
+  keywords:
+    - [machhar, 2]
+    - [मच्छर, 2]
+    - [mosquito*, 2]
+    - [dengue, 3]
+    - [डेंगू, 3]
+    - [malaria, 3]
+    - [मलेरिया, 3]
+    - [fogging, 3]
+    - [फॉगिंग, 3]
+    - [hospital, 2]
+    - [अस्पताल, 2]
+    - [doctor, 1]
+    - [डॉक्टर, 1]
+    - [dawai, 1]
+    - [दवाई, 1]
+    - [phc, 2]
+    - [chc, 2]
+    - [bukhar, 1]
+    - [बुखार, 1]
+  subcategories:
+    vector:
+      label_en: Mosquitoes or vector-borne illness
+      label_hi: मच्छर या डेंगू-मलेरिया
+      ask_en: Spray and check for illness
+      ask_hi: फॉगिंग और जाँच करवाएँ
+      phrases: [machhar, मच्छर, mosquito*, dengue, डेंगू, malaria, मलेरिया, fogging, फॉगिंग, larva]
+    health_service:
+      label_en: Hospital or health centre service
+      label_hi: अस्पताल की सेवा
+      ask_en: Fix the health service
+      ask_hi: स्वास्थ्य सेवा ठीक करवाएँ
+      phrases: [hospital, अस्पताल, doctor, डॉक्टर, dawai, दवाई, phc, chc, medicine]

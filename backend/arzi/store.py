@@ -1,0 +1,212 @@
+"""Database models (SQLAlchemy). SQLite by default; set ARZI_DB_URL to a PostgreSQL URL to switch.
+At hackathon scale (thousands of complaints) vector search runs in numpy, so pgvector is optional."""
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime, timezone
+
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Complaint(Base):
+    __tablename__ = 'complaints'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    draft_id: Mapped[str] = mapped_column(String(36), unique=True, index=True)
+    ticket_no: Mapped[str | None] = mapped_column(String(32), unique=True, index=True, nullable=True)
+    status: Mapped[str] = mapped_column(String(32), index=True)
+    lane: Mapped[str] = mapped_column(String(16))
+    priority: Mapped[str] = mapped_column(String(4))
+    channel: Mapped[str] = mapped_column(String(16))
+    language: Mapped[str] = mapped_column(String(8))
+    case_type: Mapped[str] = mapped_column(String(32))
+    extraction_source: Mapped[str] = mapped_column(String(8))
+    text_masked: Mapped[str] = mapped_column(Text)
+    district: Mapped[str] = mapped_column(String(32), index=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+    notes: Mapped[list] = mapped_column(JSON, default=list)
+    synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    filed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    items: Mapped[list['Item']] = relationship(back_populates='complaint', order_by='Item.idx', cascade='all, delete-orphan')
+
+
+class Item(Base):
+    """One problem inside a complaint. A letter about water and a street light becomes two items."""
+    __tablename__ = 'items'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    complaint_id: Mapped[int] = mapped_column(ForeignKey('complaints.id'), index=True)
+    idx: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(24), index=True)
+    lane: Mapped[str] = mapped_column(String(16))
+    priority: Mapped[str] = mapped_column(String(4), index=True)
+    category: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    subcategory: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    place_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    area_type: Mapped[str] = mapped_column(String(8), default='unknown')
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lon: Mapped[float | None] = mapped_column(Float, nullable=True)
+    office_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    issue_id: Mapped[str | None] = mapped_column(ForeignKey('issues.id'), nullable=True, index=True)
+    suggested_issue_id: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    similarity: Mapped[float | None] = mapped_column(Float, nullable=True)
+    summary_en: Mapped[str] = mapped_column(Text, default='')
+    summary_hi: Mapped[str] = mapped_column(Text, default='')
+    knn_text: Mapped[str] = mapped_column(Text, default='')
+    extraction: Mapped[dict] = mapped_column(JSON)
+    place: Mapped[dict] = mapped_column(JSON)
+    triage: Mapped[dict] = mapped_column(JSON)
+    route: Mapped[dict] = mapped_column(JSON)
+    embedding: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    complaint: Mapped[Complaint] = relationship(back_populates='items')
+    issue: Mapped['Issue | None'] = relationship(back_populates='items')
+
+
+class Issue(Base):
+    """A live problem: every complaint about the same thing, in the same place, in the same days."""
+    __tablename__ = 'issues'
+    id: Mapped[str] = mapped_column(String(24), primary_key=True)
+    seq: Mapped[int] = mapped_column(Integer, index=True)
+    district: Mapped[str] = mapped_column(String(32), index=True)
+    category: Mapped[str] = mapped_column(String(32), index=True)
+    subcategory: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    place_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    area_type: Mapped[str] = mapped_column(String(8))
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lon: Mapped[float | None] = mapped_column(Float, nullable=True)
+    office_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    priority: Mapped[str] = mapped_column(String(4))
+    status: Mapped[str] = mapped_column(String(16), default='open', index=True)
+    member_count: Mapped[int] = mapped_column(Integer, default=0)
+    vulnerable_count: Mapped[int] = mapped_column(Integer, default=0)
+    centroid: Mapped[list] = mapped_column(JSON)
+    embedder: Mapped[str] = mapped_column(String(16))
+    summary_en: Mapped[str] = mapped_column(Text, default='')
+    summary_hi: Mapped[str] = mapped_column(Text, default='')
+    sla_due: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    last_seen: Mapped[datetime] = mapped_column(DateTime, default=now)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    items: Mapped[list[Item]] = relationship(back_populates='issue')
+
+
+class Example(Base):
+    """Labelled complaints the kNN vote learns from: seed data plus every reviewer decision."""
+    __tablename__ = 'examples'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    text: Mapped[str] = mapped_column(Text)
+    category: Mapped[str] = mapped_column(String(32))
+    subcategory: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    office_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    area_type: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    source: Mapped[str] = mapped_column(String(16))
+    reviewer: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    item_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+    def as_dict(self) -> dict:
+        return {'text': self.text, 'category': self.category, 'subcategory': self.subcategory,
+                'office_id': self.office_id, 'area_type': self.area_type, 'source': self.source, 'id': self.id}
+
+
+class ReviewEvent(Base):
+    __tablename__ = 'review_events'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    item_id: Mapped[int] = mapped_column(Integer, index=True)
+    action: Mapped[str] = mapped_column(String(16))
+    chosen_office_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    chosen_category: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    reviewer: Mapped[str] = mapped_column(String(64))
+    reason: Mapped[str] = mapped_column(Text, default='')
+    suggested: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class IssueUpdate(Base):
+    __tablename__ = 'issue_updates'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    issue_id: Mapped[str] = mapped_column(String(24), index=True)
+    officer: Mapped[str] = mapped_column(String(64))
+    text: Mapped[str] = mapped_column(Text)
+    status_after: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class Message(Base):
+    """Messages to citizens. SMS and WhatsApp are simulated in the MVP: they are stored and shown."""
+    __tablename__ = 'messages'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    complaint_id: Mapped[int] = mapped_column(Integer, index=True)
+    ticket_no: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    channel: Mapped[str] = mapped_column(String(24), default='sms-simulated')
+    language: Mapped[str] = mapped_column(String(8), default='hi')
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class VaultEntry(Base):
+    """Personal identifiers, encrypted with a separate key. Never returned by the API."""
+    __tablename__ = 'pii_vault'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    complaint_id: Mapped[int] = mapped_column(Integer, index=True)
+    token: Mapped[str] = mapped_column(String(32))
+    type: Mapped[str] = mapped_column(String(16))
+    value_enc: Mapped[str] = mapped_column(Text)
+    key_version: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class AuditLog(Base):
+    """Append-only, hash-chained: changing an old entry breaks every later hash."""
+    __tablename__ = 'audit_log'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ts: Mapped[datetime] = mapped_column(DateTime, default=now)
+    actor: Mapped[str] = mapped_column(String(64))
+    action: Mapped[str] = mapped_column(String(48))
+    object_type: Mapped[str] = mapped_column(String(24))
+    object_id: Mapped[str] = mapped_column(String(48))
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    prev_hash: Mapped[str] = mapped_column(String(64))
+    hash: Mapped[str] = mapped_column(String(64))
+
+
+def audit(session, actor: str, action: str, object_type: str, object_id, details: dict | None = None) -> AuditLog:
+    last = session.execute(select(AuditLog).order_by(AuditLog.id.desc()).limit(1)).scalar_one_or_none()
+    prev = last.hash if last else '0' * 64
+    ts = now()
+    body = json.dumps([prev, ts.isoformat(), actor, action, object_type, str(object_id), details or {}],
+                      ensure_ascii=False, sort_keys=True, default=str)
+    entry = AuditLog(ts=ts, actor=actor, action=action, object_type=object_type, object_id=str(object_id),
+                     details=details or {}, prev_hash=prev, hash=hashlib.sha256(body.encode()).hexdigest())
+    session.add(entry)
+    session.flush()
+    return entry
+
+
+def verify_audit_chain(session) -> bool:
+    prev = '0' * 64
+    for e in session.execute(select(AuditLog).order_by(AuditLog.id)).scalars():
+        body = json.dumps([prev, e.ts.isoformat(), e.actor, e.action, e.object_type, e.object_id, e.details or {}],
+                          ensure_ascii=False, sort_keys=True, default=str)
+        if e.prev_hash != prev or hashlib.sha256(body.encode()).hexdigest() != e.hash:
+            return False
+        prev = e.hash
+    return True
+
+
+def make_session_factory(db_url: str):
+    kw = {'connect_args': {'check_same_thread': False}} if db_url.startswith('sqlite') else {}
+    engine = create_engine(db_url, **kw)
+    Base.metadata.create_all(engine)
+    return sessionmaker(bind=engine, expire_on_commit=False), engine
