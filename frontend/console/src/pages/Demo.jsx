@@ -83,8 +83,12 @@ export default function Demo() {
       <div className="col">
         <h1 className="h1">Demo tools</h1>
         <p className="sub">
-          For rehearsals until the citizen app is ready: file a complaint exactly as a citizen would, through the real pipeline, and watch
-          it appear in the queue.
+          For rehearsals: file a complaint exactly as a citizen would, through the real pipeline, and watch it appear in the queue. The
+          citizen app itself is at{' '}
+          <a href="/app/" target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>
+            /app
+          </a>
+          ; open it in a phone-sized window.
         </p>
 
         <div className="card pad" style={{ marginTop: 18 }}>
@@ -129,7 +133,7 @@ export default function Demo() {
               </div>
             )}
 
-            <div className="sec-t" style={{ marginTop: 14 }}>Read-back shown and read aloud to the citizen</div>
+            <div className="sec-t" style={{ marginTop: 14 }}>Read-back shown to the citizen</div>
             <div className="readback">{draft.readback.speak_hi}</div>
             <table className="tb" style={{ marginTop: 10 }}>
               <thead>

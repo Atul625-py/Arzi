@@ -18,7 +18,7 @@ p0:
     label_hi: बिजली का ख़तरा
     contacts: ['112', '1912']
     category_hint: electricity
-    phrases: ["taar gir*", "tar gir*", "तार गिर*", "wire gir*", "live wire", "naked wire", "nanga taar", "नंगा तार", "current lag*", "करंट लग*", "current aa rah*", "करंट आ रह*", "khambe mein current", "खंभे में करंट", "spark*", chingari, चिंगारी, electrocut*, "transformer mein aag", "ट्रांसफार्मर में आग"]
+    phrases: ["taar gir*", "tar gir*", "तार गिर*", "wire gir*", "live wire*", "naked wire", "taar toot*", "tar toot*", "तार टूट*", "wire toot*", "taar latak*", "tar latak*", "तार लटक*", "taar jhool*", "tar jhool*", "तार झूल*", "hanging wire*", "wire hanging", "exposed wire*", "exposed live", "करंट है", "current hai", "jhatka lag*", "झटका लग*", "nanga taar", "नंगा तार", "current lag*", "करंट लग*", "current aa rah*", "करंट आ रह*", "khambe mein current", "खंभे में करंट", "spark*", chingari, चिंगारी, electrocut*, "transformer mein aag", "ट्रांसफार्मर में आग"]
   fire:
     label_en: Fire
     label_hi: आग
@@ -33,7 +33,7 @@ p0:
     label_en: Missing child
     label_hi: बच्चा लापता
     contacts: ['112', '1098']
-    phrases: ["bachcha laapata", "bachcha lapata", "बच्चा लापता", "bachchi laapata", "बच्ची लापता", "bachcha kho gaya", "बच्चा खो गया", "बच्ची खो गई", "beta laapata", "बेटा लापता", "beti laapata", "बेटी लापता", "child missing", "missing child", "child is missing"]
+    phrases: ["bachcha laapata", "bachcha lapata", "बच्चा लापता", "bachchi laapata", "बच्ची लापता", "bachcha kho gaya", "बच्चा खो गया", "बच्ची खो गई", "beta laapata", "बेटा लापता", "beti laapata", "बेटी लापता", "child missing", "missing child", "child is missing", "son is missing", "daughter is missing", "boy is missing", "girl is missing", "kid is missing", "बच्चा गुम", "बच्ची गुम", "बेटा गुम", "बेटी गुम", "bachcha gum", "beta gum", "beti gum"]
   gas_leak:
     label_en: Gas leak
     label_hi: गैस लीक
@@ -43,7 +43,7 @@ p0:
     label_en: Structure collapse
     label_hi: इमारत गिरी
     contacts: ['112']
-    phrases: ["building gir*", "इमारत गिर*", "makaan gir*", "मकान गिर*", "chhat gir*", "छत गिर*", "deewar gir*", "दीवार गिर*", collapse*, "dhah gay*", "ढह गय*"]
+    phrases: ["building gir*", "इमारत गिर*", "makaan gir*", "मकान गिर*", "chhat gir*", "छत गिर*", "deewar gir*", "दीवार गिर*", "building collaps*", "roof collaps*", "wall collaps*", "house collaps*", "bridge collaps*", "ceiling collaps*", "dhah gay*", "ढह गय*"]
   violence:
     label_en: Violence or crime in progress
     label_hi: हिंसा या अपराध
@@ -62,10 +62,10 @@ p1_hazards:
     phrases: ["khula manhole", "खुला मैनहोल", "open manhole", "manhole khula", "मैनहोल खुला", "dhakkan nahi", "ढक्कन नहीं", "dhakkan toot*", "ढक्कन टूट*"]
   leaning_pole:
     label_en: Damaged pole or fallen tree
-    phrases: ["khamba jhuk*", "खंभा झुक*", "pole tilt*", "khamba toot*", "खंभा टूट*", "ped gir*", "पेड़ गिर*", "पेड गिर*"]
+    phrases: ["khamba jhuk*", "खंभा झुक*", "pole tilt*", "khamba toot*", "खंभा टूट*", "khamba gir*", "खंभा गिर*", "pole fall*", "fallen pole", "pole lean*", "leaning pole", "leaning over", "ped gir*", "पेड़ गिर*", "पेड गिर*"]
   accident_risk:
     label_en: Accident risk
-    phrases: [accident, एक्सीडेंट, durghatna, दुर्घटना, haadsa, हादसा, khatarnak, ख़तरनाक, खतरनाक, dangerous]
+    phrases: [accident, एक्सीडेंट, durghatna, दुर्घटना, haadsa, हादसा, khatarnak, ख़तरनाक, खतरनाक, dangerous, "keep falling", "girte hain", "गिरते हैं", "phisal*", "फिसल*", "risk of accident"]
   unsafe_building:
     label_en: Unsafe structure
     phrases: [jarjar, जर्जर, "girne wal*", "गिरने वाल*"]

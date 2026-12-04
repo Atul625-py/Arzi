@@ -4,6 +4,8 @@ Used when the OpenAI API is unavailable, slow or returns invalid output. Every f
 backed by an exact quote from the complaint, so it cannot invent facts."""
 from __future__ import annotations
 
+import bisect
+
 from .lexicon import Lexicon
 from .schemas import Evidence, Extraction, IssueX
 from .text import detect_language, sentences, tokenize
@@ -23,6 +25,17 @@ def _confidence(score: float, second: float) -> str:
     return 'low'
 
 
+def _said_right_after(tokens, word_spans, phrase_span, within: int = 3) -> bool:
+    """True when a problem phrase starts within a few words after one of the category's own words."""
+    starts = [t.start for t in tokens]
+    at = bisect.bisect_left(starts, phrase_span[0])
+    for sp in word_spans:
+        end_tok = bisect.bisect_left(starts, sp[1]) - 1
+        if 0 < at - end_tok <= within:
+            return True
+    return False
+
+
 def extract_rules(text: str, lex: Lexicon) -> Extraction:
     tokens = tokenize(text)
     q = lambda span: text[span[0]:span[1]]  # noqa: E731
@@ -36,6 +49,11 @@ def extract_rules(text: str, lex: Lexicon) -> Extraction:
             continue
         scores = lex.score_categories(tokens, lo, hi)
         ranked = sorted(scores.items(), key=lambda kv: -kv[1][0])
+        # Road words usually say where something is ("sadak par taar gira", "on the road"), not what is wrong:
+        # on their own they make a road problem only with a matching problem phrase ("sadak TOOTI hai").
+        if (ranked and ranked[0][0] == 'roads' and ranked[0][1][0] < 2
+                and lex.subcategory('roads', tokens, lo, hi)[1] is None):
+            ranked = ranked[1:]
         if not ranked:
             if groups:
                 groups[-1]['hi'] = hi
@@ -44,10 +62,14 @@ def extract_rules(text: str, lex: Lexicon) -> Extraction:
             continue
         picks = [ranked[0]]
         # A second problem in the same sentence must be described as a problem ("sadak TOOTI hai"),
-        # not just mentioned as a place ("SADAK par taar gira hai").
-        if (len(ranked) > 1 and ranked[1][1][0] >= 2 and ranked[1][1][0] >= 0.66 * ranked[0][1][0]
-                and lex.subcategory(ranked[1][0], tokens, lo, hi)[1] is not None):
-            picks.append(ranked[1])
+        # not just mentioned as a place ("SADAK par taar gira hai"): either a strong match with a problem phrase,
+        # or its own problem phrase right after its word ("PAANI nahi aa raha aur street light kharab").
+        if len(ranked) > 1:
+            cid2, (s2, spans2) = ranked[1]
+            sub_span2 = lex.subcategory(cid2, tokens, lo, hi)[1]
+            strong2 = s2 >= 2 and s2 >= 0.66 * ranked[0][1][0] and sub_span2 is not None
+            if strong2 or (sub_span2 is not None and _said_right_after(tokens, spans2, sub_span2)):
+                picks.append(ranked[1])
         for cid, (score, spans) in picks:
             g = next((g for g in groups if g['cat'] == cid), None)
             if g:
@@ -63,7 +85,7 @@ def extract_rules(text: str, lex: Lexicon) -> Extraction:
             groups[-1]['hi'] = hi
 
     groups = sorted(groups, key=lambda g: -g['score'])[:3]
-    groups.sort(key=lambda g: g['lo'])
+    groups.sort(key=lambda g: (g['lo'], min((sp[0] for sp in g['spans']), default=0)))   # in the order they were said
     single = len(groups) <= 1
 
     issues: list[IssueX] = []

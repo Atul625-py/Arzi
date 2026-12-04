@@ -47,15 +47,22 @@ def haversine_km(a_lat, a_lon, b_lat, b_lon) -> float:
 
 
 class Gazetteer:
-    def __init__(self, path=DATA_DIR / 'gazetteer_lucknow.csv'):
+    def __init__(self, path=DATA_DIR / 'gazetteer_lucknow.csv', extra=DATA_DIR / 'gazetteer_lgd.csv'):
+        """path is the hand-made gazetteer. extra, if the file exists, holds villages imported from LGD
+        (python -m arzi.lgd); a hand-made row always wins over an imported one with the same id."""
         self.places: dict[str, Place] = {}
-        with open(path, encoding='utf-8') as f:
-            for r in csv.DictReader(f):
-                self.places[r['id']] = Place(
-                    r['id'], r['name_en'], r['name_hi'], [a for a in r['aliases'].split('|') if a], r['kind'],
-                    r['parent'] or None, r['area_type'], r['district'], r['block'] or None,
-                    float(r['lat']) if r['lat'] else None, float(r['lon']) if r['lon'] else None,
-                    r['lgd_code'] or None, r['source'], r['demo'] == '1')
+        for p in (path, extra):
+            if p is None or (p is extra and not p.exists()):
+                continue
+            with open(p, encoding='utf-8') as f:
+                for r in csv.DictReader(f):
+                    if r['id'] in self.places:
+                        continue
+                    self.places[r['id']] = Place(
+                        r['id'], r['name_en'], r['name_hi'], [a for a in r['aliases'].split('|') if a], r['kind'],
+                        r['parent'] or None, r['area_type'], r['district'], r['block'] or None,
+                        float(r['lat']) if r['lat'] else None, float(r['lon']) if r['lon'] else None,
+                        r['lgd_code'] or None, r['source'], r['demo'] == '1')
         self.index: list[tuple[str, int, Place]] = []   # (folded alias, n_tokens, place)
         for p in self.places.values():
             for a in set(p.aliases + [p.name_en, p.name_hi]):
@@ -64,10 +71,10 @@ class Gazetteer:
                     self.index.append((fa, len(fa.split()), p))
 
     def display_name(self, p: Place, hindi=False) -> str:
-        name = p.name_hi if hindi else p.name_en
+        name = (p.name_hi or p.name_en) if hindi else p.name_en   # imported villages may lack a Hindi name
         if p.parent and p.kind in ('sector', 'village') and p.parent in self.places:
             parent = self.places[p.parent]
-            return f"{name}, {parent.name_hi if hindi else parent.name_en}"
+            return f"{name}, {(parent.name_hi or parent.name_en) if hindi else parent.name_en}"
         return name
 
     def to_match(self, p: Place | None, query: str, score: float) -> PlaceMatch:
@@ -91,10 +98,15 @@ class Gazetteer:
                 if len(window) < 3:
                     continue
                 dev = is_devanagari(window[0])
+                lw = len(window)
                 for alias, an, p in self.index:
                     if abs(an - n) > 1 or is_devanagari(alias[0]) != dev:
                         continue
-                    r = fuzz.ratio(window, alias)
+                    la = len(alias)
+                    # ratio <= 2*min/(la+lw), so lengths this far apart can never reach min_ratio
+                    if 2 * min(la, lw) * 100 < min_ratio * (la + lw):
+                        continue
+                    r = fuzz.ratio(window, alias, score_cutoff=min_ratio)
                     if r < min_ratio:
                         continue
                     if n == 1 and len(window) < 5 and r < 100:

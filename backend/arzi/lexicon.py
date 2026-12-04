@@ -55,7 +55,8 @@ SCALE_PHRASES = {
                       "पूरा गाँव", "पूरे गाँव", "whole village", "sare mohalle", "सारे मोहल्ले", "whole sector"],
     'several_households': ["kai ghar*", "कई घर*", "sabhi ghar*", "सभी घर*", "many houses", "several houses", "many homes",
                            "kai parivar*", "कई परिवार*", "sab log*", "सब लोग*", "kai log*", "कई लोग*", "many people",
-                           "many residents", "all residents", "residents", "kai gharon", "कई घरों", "pados", "पड़ोस"],
+                           "many residents", "all residents", "residents", "kai gharon", "कई घरों", "pados", "पड़ोस",
+                           "several families", "many families", "kai mohall*", "कई मोहल्ल*", "many houses"],
     'individual': ["mere ghar", "मेरे घर", "hamare ghar", "हमारे घर", "my house", "my home", "our house"],
 }
 VULNERABLE_PHRASES = {
@@ -63,7 +64,7 @@ VULNERABLE_PHRASES = {
                 "old person", "senior citizen*", "dada", "dadi", "दादा", "दादी"],
     'children': ["bachch*", "बच्च*", "children", "kids", "child", "shishu", "शिशु", "navjaat", "नवजात", "infant*", "school",
                  "स्कूल", "vidyalay", "विद्यालय"],
-    'disability': ["divyang*", "दिव्यांग*", "viklang*", "विकलांग*", "disabled", "wheelchair", "handicap*"],
+    'disability': ["divyang*", "दिव्यांग*", "viklang*", "विकलांग*", "disabled", "disability", "wheelchair", "handicap*"],
     'pregnant': ["garbhvati", "गर्भवती", "pregnant"],
     'sick': ["beemar", "bimar", "बीमार", "sick", "ill", "mareez", "mariz", "मरीज", "मरीज़", "bukhar", "बुखार", "fever"],
 }
@@ -78,8 +79,11 @@ UNIT_DAYS = {'din': 1, 'dino': 1, 'dinon': 1, 'day': 1, 'days': 1, 'दिन': 
              'mahina': 30, 'mahine': 30, 'mahino': 30, 'month': 30, 'months': 30, 'महीना': 30, 'महीने': 30,
              'महीनों': 30, 'saal': 365, 'sal': 365, 'year': 365, 'years': 365, 'साल': 365, 'वर्ष': 365,
              'ghanta': 1 / 24, 'ghante': 1 / 24, 'hour': 1 / 24, 'hours': 1 / 24, 'घंटा': 1 / 24, 'घंटे': 1 / 24}
-RELATIVE_DAYS = {'kal se': 1, 'कल से': 1, 'parso se': 2, 'parson se': 2, 'परसों से': 2, 'subah se': 0.25,
-                 'सुबह से': 0.25, 'since yesterday': 1, 'since morning': 0.25, 'raat se': 0.5, 'रात से': 0.5}
+RELATIVE_DAYS = {'kal raat se': 1, 'कल रात से': 1, 'since last night': 1, 'since yesterday': 1, 'for a week': 7,
+                 'a week': 7, 'a fortnight': 14, 'for a month': 30, 'a month': 30, 'mahino se': 60, 'mahinon se': 60,
+                 'महीनों से': 60, 'hafton se': 14, 'हफ़्तों से': 14, 'हफ्तों से': 14, 'for months': 60, 'for weeks': 14,
+                 'kal se': 1, 'कल से': 1, 'parso se': 2, 'parson se': 2, 'परसों से': 2, 'subah se': 0.25,
+                 'सुबह से': 0.25, 'since morning': 0.25, 'raat se': 0.5, 'रात से': 0.5}
 
 
 class Lexicon:

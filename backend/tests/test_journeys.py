@@ -64,6 +64,17 @@ def test_review_decision_teaches_memory_and_routes(service):
     assert len(service.engine.memory.items) == before + 1
 
 
+def test_review_signals_show_both_knn_numbers(service):
+    """When the two keys disagree, reviewers see the kNN's own top share and its support for the reader's type."""
+    service.seed_demo()
+    item = next(r for r in service.review_queue() if r['signals'] and not r['signals']['agree']
+                and r['signals']['knn_category'] and r['signals']['model_category'])
+    s = item['signals']
+    assert s['knn_category'] != s['model_category']
+    assert s['knn_top_share'] > s['p_knn']          # the top type got more of the vote than the reader's type
+    assert item['confidence'] <= s['p_knn']          # the gate used the support for the reader's type
+
+
 def test_update_reaches_every_linked_citizen(service):
     service.seed_demo()
     iss = next(i for i in service.queue()['issues'] if i['label'] == 'Water outage')

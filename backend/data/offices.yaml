@@ -1,6 +1,9 @@
 # Offices Arzi can route to in Lucknow district (MVP). short_en is the label used in the officer console.
-# verified: true only where a public source confirms the office handles this work.
-# Everything else is a reasonable default that the district grievance cell must confirm.
+# verified: true only where a public source says this office (or its department) handles this kind of complaint.
+# source: where that was checked (sources re-checked on 5 December 2026).
+# note: what the source does NOT settle, for the district grievance cell to confirm.
+# An office with verified: false may still have a source showing it exists, but not its duty for our categories.
+# helpline: only where a government site or a news report gives the number.
 # sla_days are placeholders until confirmed (15 days is the most common IGRS limit).
 
 jalkal_lko:
@@ -10,9 +13,10 @@ jalkal_lko:
   department: Nagar Nigam (Urban Development)
   officer_role: Executive Engineer, Jal Kal
   sla_days: 15
-  helpline: null
+  helpline: '1533'
   verified: true
-  source: "NGT OA 403/2024, reply filed by Jalkal Vibhag, Nagar Nigam Lucknow; Allahabad High Court order (Utkarsh Lok Sewa Sansthan v. State of UP) noting Jal Kal supplies Lucknow's drinking water"
+  source: "NGT OA 403/2024, reply filed by Jalkal Vibhag, Nagar Nigam Lucknow; Allahabad High Court order (Utkarsh Lok Sewa Sansthan v. State of UP) noting Jal Kal supplies Lucknow's drinking water; LMC's City Development Plan summary (lmc.up.nic.in): Jal Kal (LMC) and Jal Nigam are responsible for water supply and the sewerage system. Helpline 1533: UP's civic helpline for city bodies; a knocksense.com report says it takes sewer and drinking-water complaints in Lucknow"
+  note: null
 
 jjm_lko:
   name_en: Jal Jeevan Mission (rural drinking water), Lucknow
@@ -24,6 +28,7 @@ jjm_lko:
   helpline: '18001212164'
   verified: true
   source: "jjm.up.gov.in/Districtdashboard/Lucknow: complaint line 18001212164 and jalsamadhan.in"
+  note: null
 
 mvvnl_lko:
   name_en: Madhyanchal Vidyut Vitaran Nigam (MVVNL), Lucknow
@@ -35,6 +40,7 @@ mvvnl_lko:
   helpline: '1912'
   verified: true
   source: "mvvnl.in, with 1912 as the complaint line"
+  note: null
 
 nn_lko_streetlight:
   name_en: Lucknow Nagar Nigam, street lighting
@@ -43,9 +49,10 @@ nn_lko_streetlight:
   department: Nagar Nigam (Urban Development)
   officer_role: Zonal engineer, street lighting
   sla_days: 15
-  helpline: null
-  verified: false
-  source: null
+  helpline: '1533'
+  verified: true
+  source: "LMC's City Development Plan summary (lmc.up.nic.in, January 2015): LMC 'is responsible body to look after the implementation and O&M services for street lights'. Helpline 1533: UP's civic helpline for city bodies (urbanupdate.in and knocksense.com reports; Gorakhpur Nagar Nigam's own site lists the same number)"
+  note: "The Nagar Nigam is confirmed; which of its sections or zone offices takes the complaint is Arzi's label."
 
 nn_lko_sanitation:
   name_en: Lucknow Nagar Nigam, sanitation
@@ -54,9 +61,10 @@ nn_lko_sanitation:
   department: Nagar Nigam (Urban Development)
   officer_role: Zonal sanitation officer
   sla_days: 15
-  helpline: null
-  verified: false
-  source: null
+  helpline: '1533'
+  verified: true
+  source: "LMC's City Development Plan summary (lmc.up.nic.in): 'sanitation part is looked after by LMC', and LMC is responsible for collecting, transporting and disposing of solid waste. Helpline 1533 as for street lighting"
+  note: "The Nagar Nigam is confirmed; which of its sections or zone offices takes the complaint is Arzi's label."
 
 nn_lko_engineering:
   name_en: Lucknow Nagar Nigam, engineering (roads and drains)
@@ -65,9 +73,10 @@ nn_lko_engineering:
   department: Nagar Nigam (Urban Development)
   officer_role: Zonal executive engineer
   sla_days: 15
-  helpline: null
-  verified: false
-  source: null
+  helpline: '1533'
+  verified: true
+  source: "LMC's City Development Plan summary (lmc.up.nic.in): LMC 'is responsible body for construction and maintenance of drainage system in Lucknow', and 'for city roads PWD and LMC is responsible'. Sewers are Jal Kal's (same document), so sewer complaints go to Jal Kal first. Helpline 1533 as for street lighting"
+  note: "Which city roads are the Nagar Nigam's and which are PWD's is not settled by this source."
 
 pwd_lko:
   name_en: Lok Nirman Vibhag (PWD), Lucknow
@@ -77,8 +86,9 @@ pwd_lko:
   officer_role: Executive Engineer, provincial division
   sla_days: 15
   helpline: null
-  verified: false
-  source: null
+  verified: true
+  source: "LMC's City Development Plan summary (lmc.up.nic.in): 'for city roads PWD and LMC is responsible'. The lucknow.nic.in office directory lists PWD divisions at 96 M.G. Marg, Hazratganj, including a village link-road division"
+  note: "Which roads are PWD's and which are the Nagar Nigam's or the panchayat's has to be confirmed road by road."
 
 gp_rural:
   name_en: Gram Panchayat, through the Block Development Office
@@ -88,8 +98,9 @@ gp_rural:
   officer_role: Gram Panchayat secretary; Assistant Development Officer (Panchayat)
   sla_days: 15
   helpline: null
-  verified: false
-  source: null
+  verified: true
+  source: "U.P. Panchayat Raj Act, 1947, section 15 (indiacode.nic.in): a Gram Panchayat's functions include promoting rural sanitation, village roads and culverts, lighting of public streets, and public wells and tanks for drinking water. CAG Report No. 2 of 2015 on UP's panchayats reviews Gram Panchayat spending on hand-pump maintenance"
+  note: "Section 15 does not name drains or hand pumps; sending those to the panchayat rests on 'rural sanitation' and the CAG review."
 
 dso_lko:
   name_en: District Supply Office, Lucknow
@@ -99,8 +110,9 @@ dso_lko:
   officer_role: District Supply Officer
   sla_days: 15
   helpline: null
-  verified: false
-  source: null
+  verified: true
+  source: "NITI for States report on UP's ration-system computerisation (nitiforstates.gov.in): the District Supply Officer issues the monthly allotments for fair price shops; Allahabad High Court judgments record District Supply Officers suspending fair price shop licences (for example Writ C 21616 of 2019, Meerut)"
+  note: "State helplines 1967 and 1800-1800-150 appear only on secondary sites; confirm them on fcs.up.gov.in before showing them."
 
 dswo_lko:
   name_en: District Social Welfare Office, Lucknow
@@ -109,9 +121,10 @@ dswo_lko:
   department: Social Welfare
   officer_role: District Social Welfare Officer
   sla_days: 15
-  helpline: null
-  verified: false
-  source: null
+  helpline: '14568'
+  verified: true
+  source: "mau.nic.in, old age pension (a state scheme): applications are checked by the Block Development Officer or SDM and forwarded to the District Social Welfare Officer; sspy-up.gov.in is the state pension portal. Helpline 14568 (Kalyan Saathi, Social Welfare Department, for pension problems): Outlook Money and Telangana Today reports, February 2024"
+  note: "Scholarships are split between Social Welfare, Backward Class Welfare and Minority Welfare; only old age pension is confirmed here."
 
 dpo_lko:
   name_en: District Probation Office (women welfare), Lucknow
@@ -121,8 +134,9 @@ dpo_lko:
   officer_role: District Probation Officer
   sla_days: 15
   helpline: null
-  verified: false
-  source: null
+  verified: true
+  source: "mksy.up.gov.in (Directorate of Women Welfare, UP): its work includes the destitute women (widow) pension; myscheme.gov.in: UP's widow pension is administered by the Women Welfare Department; the lucknow.nic.in office directory lists the District Probation Officer's office in the Collectorate campus"
+  note: null
 
 ddeo_lko:
   name_en: District Divyangjan Empowerment Office, Lucknow
@@ -132,8 +146,9 @@ ddeo_lko:
   officer_role: District Divyangjan Empowerment Officer
   sla_days: 15
   helpline: null
-  verified: false
-  source: null
+  verified: true
+  source: "The lucknow.nic.in office directory lists the district disabled welfare office at Panchayat Bhawan, Kaiserbagh; the state disability pension guideline (copy on govtschemes.in) says the Divyangjan Sashaktikaran Vibhag runs the pension, applied for on sspy-up.gov.in; Amar Ujala reports quote district Divyangjan officers on pension payments"
+  note: null
 
 tehsil_lko:
   name_en: Tehsil office (revenue), Lucknow district
@@ -143,8 +158,9 @@ tehsil_lko:
   officer_role: Tehsildar
   sla_days: 15
   helpline: null
-  verified: false
-  source: null
+  verified: true
+  source: "U.P. Revenue Code, 2006, section 24 (indiacode.nic.in): boundary disputes and demarcation are decided by the Sub-Divisional Officer on reports from the Tahsildar, Revenue Inspector and Lekhpal (Revenue Code Rules, 2016, rule 22)"
+  note: "Lucknow has four tehsils (Lucknow, Malihabad, Mohanlalganj, Bakshi Ka Talab; some lists add Sarojini Nagar). Arzi does not pick the tehsil yet."
 
 cmo_lko:
   name_en: Chief Medical Officer, Lucknow
@@ -154,8 +170,9 @@ cmo_lko:
   officer_role: Chief Medical Officer
   sla_days: 15
   helpline: null
-  verified: false
-  source: null
+  verified: true
+  source: "State Institute of Health and Family Welfare, UP (sihfw.up.gov.in): guidebook for Chief Medical Officers as the district's public health administrators; the lucknow.nic.in office directory lists Deputy CMO offices in Hazratganj and Kaiserbagh"
+  note: "Large hospitals in Lucknow may not report to the CMO; confirm for each facility."
 
 dmo_lko:
   name_en: District Malaria Officer, Lucknow
@@ -166,7 +183,8 @@ dmo_lko:
   sla_days: 15
   helpline: null
   verified: false
-  source: null
+  source: "The lucknow.nic.in office directory lists the District Malaria Officer's office (NKK Road, Hazratganj) and a city malaria unit (Station Road)"
+  note: "The office exists; its duty for mosquito complaints is not confirmed. In the city, fogging may be done by the Nagar Nigam's health wing (the same directory lists a City Health Officer, Nagar Nigam, Lalbagh)."
 
 bsa_lko:
   name_en: Basic Shiksha Adhikari (school premises), Lucknow
@@ -176,8 +194,9 @@ bsa_lko:
   officer_role: Basic Shiksha Adhikari
   sla_days: 15
   helpline: null
-  verified: false
-  source: null
+  verified: true
+  source: "lucknow.nic.in, Basic Shiksha page: 'BSA or the Basic Shiksha Adhikari takes care of the primary education in the government schools', with a Block Education Officer for each block"
+  note: null
 
 dgc_lko:
   name_en: District grievance cell, Lucknow
@@ -186,6 +205,7 @@ dgc_lko:
   department: District administration
   officer_role: Nodal officer
   sla_days: 15
-  helpline: null
+  helpline: '1076'
   verified: false
-  source: null
+  source: "upite.gov.in: CM Helpline 1076 registers complaints on IGRS (Jansunwai), which routes them 'to the concerned officials of respective departments'; upcmo.up.nic.in: Public Grievance Section-3 sends references marked 'not related' to the office actually responsible"
+  note: "Ghaziabad and Gorakhpur district sites list an IGRS cell in the Collectorate; Lucknow's page was not found, so who works this queue in Lucknow is still to be confirmed."

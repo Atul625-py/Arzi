@@ -8,3 +8,4 @@ backend/eval/results_*.json
 node_modules/
 dist/
 .venv/
+frontend/e2e/shots/

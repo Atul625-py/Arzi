@@ -3,11 +3,14 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
+import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import unquote
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,7 +18,7 @@ from pydantic import BaseModel
 
 from .config import settings
 from .llm import LLMError
-from .service import ArziService, Conflict, NotFound
+from .service import ArziService, Conflict, Forbidden, NotFound
 
 log = logging.getLogger('arzi.api')
 svc: ArziService | None = None
@@ -30,7 +33,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title='Arzi API', version='0.1.0', lifespan=lifespan,
+app = FastAPI(title='Arzi API', version='0.4.0', lifespan=lifespan,
               description='Universal Intake, Triage & Routing Engine. All demo data is synthetic.')
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get('ARZI_CORS_ORIGINS', '*').split(','),
                    allow_methods=['*'], allow_headers=['*'])
@@ -60,10 +63,39 @@ def _run(fn, *a, **kw):
         raise HTTPException(404, str(e))
     except Conflict as e:
         raise HTTPException(409, str(e))
+    except Forbidden as e:
+        raise HTTPException(403, str(e))
     except ValueError as e:
         raise HTTPException(400, str(e))
     except LLMError as e:
         raise HTTPException(503, f'AI service unavailable: {e}. You can type the complaint instead.')
+
+
+class RateLimit:
+    """At most n requests per window seconds from one client address. In memory, so it resets on restart and
+    applies per server process: enough to stop a stuck phone or a script from flooding the demo."""
+
+    def __init__(self, n: int, window: float):
+        self.n, self.window, self.hits, self.lock = n, window, defaultdict(deque), threading.Lock()
+
+    def __call__(self, request: Request) -> None:
+        if not settings.rate_limit:
+            return
+        key, t = (request.client.host if request.client else 'unknown'), time.monotonic()
+        with self.lock:
+            q = self.hits[key]
+            while q and t - q[0] > self.window:
+                q.popleft()
+            if len(q) >= self.n:
+                raise HTTPException(429, 'Too many requests from this device. Please wait a minute and try again.')
+            q.append(t)
+
+
+limit_drafts = RateLimit(10, 60)       # new complaints
+limit_steps = RateLimit(30, 60)        # answering the question and confirming
+limit_preview = RateLimit(90, 60)      # chips while typing (debounced by the app)
+limit_feedback = RateLimit(10, 60)
+limit_track = RateLimit(60, 60)
 
 
 # ---------------------------------------------------------------- citizen
@@ -81,12 +113,26 @@ class Answer(BaseModel):
 
 class Confirm(BaseModel):
     insist: bool = False
+    phone: str | None = None
+
+
+class Preview(BaseModel):
+    text: str
+    lat: float | None = None
+    lon: float | None = None
+
+
+class FeedbackIn(BaseModel):
+    k: str
+    resolved: bool
+    comment: str | None = None
 
 
 @app.post('/api/drafts', tags=['citizen'], summary='Start a complaint from text, a voice note and/or a photo')
 async def create_draft(text: str | None = Form(None), channel: str = Form('web'), lat: float | None = Form(None),
                        lon: float | None = Form(None), audio: UploadFile | None = File(None),
-                       image: UploadFile | None = File(None), s: ArziService = Depends(service)):
+                       image: UploadFile | None = File(None), s: ArziService = Depends(service),
+                       _: None = Depends(limit_drafts)):
     parts, kinds = [], []
     if audio is not None:
         parts.append(_run(s.transcribe, await audio.read(), audio.filename or 'note.webm'))
@@ -106,23 +152,40 @@ async def create_draft(text: str | None = Form(None), channel: str = Form('web')
 
 
 @app.post('/api/drafts/text', tags=['citizen'], summary='Start a complaint from text (JSON)')
-def create_text_draft(body: TextDraft, s: ArziService = Depends(service)):
+def create_text_draft(body: TextDraft, s: ArziService = Depends(service), _: None = Depends(limit_drafts)):
     return _run(s.create_draft, body.text, channel=body.channel, lat=body.lat, lon=body.lon)
 
 
 @app.post('/api/drafts/{draft_id}/answer', tags=['citizen'], summary='Answer the follow-up question')
-def answer(draft_id: str, body: Answer, s: ArziService = Depends(service)):
+def answer(draft_id: str, body: Answer, s: ArziService = Depends(service), _: None = Depends(limit_steps)):
     return _run(s.answer_draft, draft_id, body.field, body.answer)
 
 
 @app.post('/api/drafts/{draft_id}/confirm', tags=['citizen'], summary='Confirm the read-back and file the complaint')
-def confirm(draft_id: str, body: Confirm | None = None, s: ArziService = Depends(service)):
-    return _run(s.confirm_draft, draft_id, insist=bool(body and body.insist))
+def confirm(draft_id: str, body: Confirm | None = None, s: ArziService = Depends(service),
+            _: None = Depends(limit_steps)):
+    return _run(s.confirm_draft, draft_id, insist=bool(body and body.insist), phone=body.phone if body else None)
 
 
-@app.get('/api/track/{ticket_no}', tags=['citizen'], summary='Complaint status and timeline')
-def track(ticket_no: str, s: ArziService = Depends(service)):
-    return _run(s.track, ticket_no)
+@app.get('/api/track/{ticket_no}', tags=['citizen'], summary='Complaint status and timeline (needs the tracking code)')
+def track(ticket_no: str, k: str | None = Query(None, description='6-character tracking code from the SMS'),
+          s: ArziService = Depends(service), _: None = Depends(limit_track)):
+    return _run(s.track, ticket_no, k)
+
+
+@app.post('/api/track/{ticket_no}/feedback', tags=['citizen'], summary='Was it fixed? A "no" reopens the issue')
+def feedback(ticket_no: str, body: FeedbackIn, s: ArziService = Depends(service), _: None = Depends(limit_feedback)):
+    return _run(s.feedback, ticket_no, body.k, body.resolved, body.comment)
+
+
+@app.post('/api/preview', tags=['citizen'], summary='Instant chips while typing (keyword rules only, nothing saved)')
+def preview(body: Preview, s: ArziService = Depends(service), _: None = Depends(limit_preview)):
+    return _run(s.preview, body.text, body.lat, body.lon)
+
+
+@app.get('/api/places', tags=['reference'], summary='Places for the citizen app\'s place picker')
+def places(s: ArziService = Depends(service)):
+    return s.places()
 
 
 # ---------------------------------------------------------------- officers
@@ -218,9 +281,11 @@ def seed_demo(s: ArziService = Depends(service), _=Depends(_admin_allowed)):
     return s.seed_demo()
 
 
-# ---------------------------------------------------------------- the officer console, once built
-# cd frontend/console && npm run build   -> served at http://localhost:8000/console/ (restart the API after building)
+# ---------------------------------------------------------------- the two front ends, once built
+# cd frontend/console && npm run build   -> officers at http://localhost:8000/console/
+# cd frontend/citizen && npm run build   -> citizens at http://localhost:8000/app/   (restart the API after building)
 CONSOLE_DIST = Path(__file__).resolve().parents[2] / 'frontend' / 'console' / 'dist'
+CITIZEN_DIST = Path(__file__).resolve().parents[2] / 'frontend' / 'citizen' / 'dist'
 
 
 @app.get('/', include_in_schema=False)
@@ -230,3 +295,5 @@ def root():
 
 if CONSOLE_DIST.exists():
     app.mount('/console', StaticFiles(directory=CONSOLE_DIST, html=True), name='console')
+if CITIZEN_DIST.exists():
+    app.mount('/app', StaticFiles(directory=CITIZEN_DIST, html=True), name='citizen')

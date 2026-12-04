@@ -25,7 +25,7 @@ export function StatusChip({ s }) {
   return <Chip kind={kind}>{label}</Chip>
 }
 
-export function Conf({ v, threshold = 0.6 }) {
+export function Conf({ v, threshold = 0.5 }) {
   if (v == null) return <span className="muted">–</span>
   const col = v >= threshold ? 'var(--current-d)' : 'var(--saffron-d)'
   return (

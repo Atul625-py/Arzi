@@ -75,6 +75,7 @@ export default function Issue() {
             </Chip>
           )}
           <StatusChip s={d.status} />
+          {d.reopened && <Chip kind="sa" icon="alert">Reopened: a citizen says it is not fixed</Chip>}
         </div>
 
         <div className="card pad" style={{ marginBottom: 14 }}>
@@ -136,7 +137,7 @@ export default function Issue() {
             </button>
           </div>
         )}
-        {d.status === 'resolved' && <div className="note cy">Resolved. Every linked citizen was told and can rate the work.</div>}
+        {d.status === 'resolved' && <div className="note cy">Resolved. Every linked citizen was sent a message (simulated for now).</div>}
 
         {form && (
           <div className="card pad">
@@ -163,7 +164,7 @@ export default function Issue() {
               </button>
             </div>
             <p className="sm slate" style={{ margin: '10px 0 0' }}>
-              Citizens receive it as an SMS in Hindi (simulated in the MVP) and on their tracking page.
+              Citizens get it as a Hindi SMS (simulated for now), and it is added to each ticket's tracking timeline.
             </p>
           </div>
         )}
@@ -210,11 +211,34 @@ export default function Issue() {
           <div className={`note ${o?.verified ? 'cy' : 'sa'}`} style={{ marginTop: 8 }}>
             {o?.verified ? 'Office confirmed from a public source.' : 'Default office: the district grievance cell must confirm it.'}
           </div>
+          {o?.note && <div className="sm slate" style={{ marginTop: 6 }}>Still to confirm: {o.note}</div>}
+          {o?.source && (
+            <details className="sm slate" style={{ marginTop: 6 }}>
+              <summary style={{ cursor: 'pointer' }}>Where this was checked</summary>
+              <div style={{ marginTop: 4 }}>{o.source}</div>
+            </details>
+          )}
         </div>
+
+        {d.feedback && (d.feedback.fixed > 0 || d.feedback.not_fixed > 0) && (
+          <div className="card pad">
+            <div className="sec-t">Citizen feedback after resolving</div>
+            <div className="kv">
+              <div><span>Said it is fixed</span><b>{d.feedback.fixed}</b></div>
+              <div><span>Said it is not fixed</span><b className={d.feedback.not_fixed ? 'saffron' : ''}>{d.feedback.not_fixed}</b></div>
+            </div>
+            {d.feedback.comments.map((c, k) => (
+              <div key={k} className="rvi">
+                <Masked text={c.text} />
+                <div className="sm muted" style={{ marginTop: 4 }}>{c.resolved ? 'Fixed' : 'Not fixed'} · {clock(c.at)}</div>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="card pad">
           <div className="sec-t">Updates sent</div>
-          {d.updates.length === 0 && <div className="sm slate">No updates yet. Citizens see "sent to the office" on their tracking page.</div>}
+          {d.updates.length === 0 && <div className="sm slate">No updates yet. Each ticket's tracking timeline shows "sent to the office".</div>}
           {d.updates.map((u, k) => (
             <div key={k} className={k ? 'rvi' : ''}>
               <div className="row between">

@@ -16,6 +16,8 @@ const ACTIONS = {
   review_ask: 'Question sent to the citizen',
   issue_update: 'Update sent to citizens',
   pii_viewed: 'Contact details viewed',
+  contact_added: 'Citizen added a phone number',
+  citizen_feedback: 'Citizen said whether it was fixed',
 }
 
 function details(d) {

@@ -1,0 +1,16 @@
+{
+  "name": "Arzi · अर्ज़ी",
+  "short_name": "Arzi",
+  "description": "अपनी समस्या बोलकर, लिखकर या अर्ज़ी की फ़ोटो से बताइए।",
+  "lang": "hi",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0A1226",
+  "icons": [
+    { "src": "/app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

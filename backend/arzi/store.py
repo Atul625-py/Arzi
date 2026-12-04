@@ -143,6 +143,18 @@ class IssueUpdate(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
+class Feedback(Base):
+    """A citizen's answer to "was it fixed?" after an issue is marked resolved. "No" reopens the issue."""
+    __tablename__ = 'feedback'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    complaint_id: Mapped[int] = mapped_column(Integer, index=True)
+    ticket_no: Mapped[str] = mapped_column(String(32), index=True)
+    issue_id: Mapped[str | None] = mapped_column(String(24), index=True, nullable=True)
+    resolved: Mapped[bool] = mapped_column(Boolean)
+    comment_masked: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
 class Message(Base):
     """Messages to citizens. SMS and WhatsApp are simulated in the MVP: they are stored and shown."""
     __tablename__ = 'messages'

@@ -124,6 +124,11 @@ export default function Queue() {
                     <td><Conf v={i.route_confidence} /></td>
                     <td>
                       <StatusChip s={i.status} />
+                      {i.reopened && (
+                        <div style={{ marginTop: 4 }}>
+                          <Chip kind="sa">Reopened by a citizen</Chip>
+                        </div>
+                      )}
                       <div className="sm muted nw" style={{ marginTop: 3 }}>open {hoursLabel(i.age_hours)}</div>
                     </td>
                   </tr>

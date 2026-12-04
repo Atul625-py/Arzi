@@ -1,7 +1,11 @@
 """Service layer: everything that touches the database. The API is a thin wrapper around this class."""
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
+import re
 import threading
 import uuid
 from datetime import datetime, timedelta
@@ -14,7 +18,7 @@ from .pii import mask
 from .pipeline import Engine
 from .prompts import PROMPT_VERSION
 from .schemas import ProcessedComplaint
-from .store import (AuditLog, Complaint, Example, Issue, IssueUpdate, Item, Message, ReviewEvent, VaultEntry, audit,
+from .store import (AuditLog, Complaint, Example, Feedback, Issue, IssueUpdate, Item, Message, ReviewEvent, VaultEntry, audit,
                     make_session_factory, now, verify_audit_chain)
 from .triage import ORDER, VULNERABLE_HI
 
@@ -27,6 +31,13 @@ class NotFound(Exception):
 
 class Conflict(Exception):
     pass
+
+
+class Forbidden(Exception):
+    pass
+
+
+MOBILE = re.compile(r'^(?:\+?91|0)?([6-9]\d{9})$')
 
 
 def _iso(d: datetime | None) -> str | None:
@@ -63,6 +74,7 @@ class ArziService:
             if not p.exists():
                 p.write_text(Fernet.generate_key().decode())
             key = p.read_text().strip()
+        self._secret = key.encode()
         return Fernet(key.encode())
 
     def _label(self, cat: str | None, sub: str | None = None, hindi=False) -> str:
@@ -78,12 +90,24 @@ class ArziService:
         if not oid or oid not in self.router.offices:
             return None
         o = self.router.office(oid)
+        raw = self.router.offices[oid]
         return {'office_id': oid, 'name_en': o.office_name, 'name_hi': o.office_name_hi, 'short_en': o.office_short,
                 'department': o.department,
-                'helpline': o.helpline, 'verified': o.verified, 'sla_days': o.sla_days}
+                'helpline': o.helpline, 'verified': o.verified, 'sla_days': o.sla_days,
+                'source': raw.get('source'), 'note': raw.get('note')}
+
+    def track_key(self, ticket: str) -> str:
+        """A 6-character code that proves the holder got the ticket's SMS. Derived, not stored: HMAC of the
+        ticket under the vault key, so ticket numbers alone (which are sequential) reveal nothing."""
+        mac = hmac.new(self._secret, ticket.encode(), hashlib.sha256).digest()
+        return base64.b32encode(mac).decode()[:6]
+
+    def _check_key(self, ticket: str, key: str | None) -> None:
+        if not key or not hmac.compare_digest(self.track_key(ticket), key.strip().upper()):
+            raise Forbidden('tracking code missing or wrong')
 
     def _track_url(self, ticket: str) -> str:
-        return f"{self.s.public_base_url.rstrip('/')}/t/{ticket}"
+        return f"{self.s.public_base_url.rstrip('/')}/#/t/{ticket}?k={self.track_key(ticket)}"
 
     def _get_complaint(self, db, draft_id=None, ticket=None) -> Complaint:
         q = select(Complaint).where(Complaint.draft_id == draft_id) if draft_id else select(Complaint).where(Complaint.ticket_no == ticket)
@@ -94,6 +118,37 @@ class ArziService:
 
     def _msg(self, db, c: Complaint, kind: str, text: str, channel='sms-simulated') -> None:
         db.add(Message(complaint_id=c.id, ticket_no=c.ticket_no, kind=kind, channel=channel, text=text))
+
+    # ================================================================ citizen: preview and places
+    def preview(self, text: str, lat: float | None = None, lon: float | None = None) -> dict:
+        """What Arzi recognises so far, shown as chips while the citizen types. Keyword rules only: instant,
+        free, nothing saved. The full reading happens when the citizen presses continue."""
+        text = (text or '').strip()
+        if len(text) < 3:
+            return {'language': None, 'issues': [], 'emergency': None, 'pii_found': 0, 'source': 'rules'}
+        q = self.engine.quick_look(text[:2000], lat, lon)
+        issues, em = [], None
+        for it in q['issues']:
+            x, place, tri = it['extraction'], it['place'], it['triage']
+            issues.append({'category': x.category, 'subcategory': x.subcategory,
+                           'problem_hi': self._label(x.category, x.subcategory, True) if x.category else None,
+                           'problem_en': self._label(x.category, x.subcategory) if x.category else None,
+                           'place': ({'name': place.name, 'name_hi': place.name_hi, 'area_type': place.area_type,
+                                      'kind': place.kind, 'score': round(place.score, 2)} if place.name else None),
+                           'duration_days': x.duration_days, 'vulnerable': x.vulnerable,
+                           'vulnerable_hi': [VULNERABLE_HI.get(v, v) for v in x.vulnerable],
+                           'lane': tri.lane, 'priority': tri.priority})
+            if tri.lane == 'emergency' and em is None:
+                em = {'contacts': [{'number': n, **self.lex.contacts.get(n, {})} for n in tri.contacts]}
+        return {'language': q['language'], 'issues': issues, 'emergency': em, 'pii_found': q['pii_found'], 'source': 'rules'}
+
+    def places(self) -> list[dict]:
+        """The place list for the citizen app's place picker (no coordinates needed there)."""
+        gaz = self.engine.gaz
+        order = {'sector': 0, 'village': 0, 'locality': 1, 'town': 2, 'block': 3, 'city': 4}
+        rows = [{'id': p.id, 'name': gaz.display_name(p), 'name_hi': gaz.display_name(p, hindi=True), 'kind': p.kind,
+                 'area_type': p.area_type, 'demo': p.demo} for p in gaz.places.values()]
+        return sorted(rows, key=lambda r: (order.get(r['kind'], 5), r['name']))
 
     # ================================================================ citizen: drafts and read-back
     def transcribe(self, audio: bytes, filename: str) -> str:
@@ -223,11 +278,29 @@ class ArziService:
         n = int(last.rsplit('-', 1)[1]) + 1 if last else 1
         return f'{prefix}{n:04d}'
 
-    def confirm_draft(self, draft_id: str, insist: bool = False, auto: bool = False, at: datetime | None = None) -> dict:
-        """File the complaint: ticket number, one item per problem, clustering, messages, audit."""
+    def _save_contact(self, db, c: Complaint, phone: str) -> None:
+        """The citizen's mobile number for updates, typed in its own box: sealed in the vault, never in the text."""
+        m = MOBILE.match(re.sub(r'[\s\-()]', '', phone or ''))
+        if not m:
+            raise ValueError('mobile number must be 10 digits starting with 6, 7, 8 or 9')
+        if db.scalar(select(VaultEntry).where(VaultEntry.complaint_id == c.id, VaultEntry.token == '[CONTACT]')):
+            return
+        d = m.group(1)
+        db.add(VaultEntry(complaint_id=c.id, token='[CONTACT]', type='PHONE',
+                          value_enc=self.fernet.encrypt(f'{d[:5]} {d[5:]}'.encode()).decode()))
+        audit(db, 'citizen', 'contact_added', 'complaint', c.ticket_no or c.draft_id, {'fields': ['PHONE']})
+
+    def confirm_draft(self, draft_id: str, insist: bool = False, auto: bool = False, at: datetime | None = None,
+                      phone: str | None = None) -> dict:
+        """File the complaint: ticket number, one item per problem, clustering, messages, audit.
+        Calling it again on a filed complaint only adds a missing phone number (an emergency is filed before
+        the citizen can type one) and returns the same acknowledgement."""
         with self.lock, self.Session() as db:
             c = self._get_complaint(db, draft_id=draft_id)
+            if phone and phone.strip():
+                self._save_contact(db, c, phone)
             if c.ticket_no:
+                db.commit()
                 return self._ack(db, c)
             pc = ProcessedComplaint.model_validate(c.payload)
             if pc.lane == 'redirect' and not insist:
@@ -312,11 +385,15 @@ class ArziService:
                           'office': o, 'issue_id': it.issue_id,
                           'others_reported': (it.issue.member_count - 1) if it.issue else 0})
         msg = db.scalar(select(Message).where(Message.complaint_id == c.id, Message.kind == 'ack').order_by(Message.id.desc()))
-        return {'ticket_no': c.ticket_no, 'status': c.status, 'items': items, 'track_url': self._track_url(c.ticket_no),
-                'message_hi': msg.text if msg else None}
+        has_phone = db.scalar(select(func.count(VaultEntry.id)).where(VaultEntry.complaint_id == c.id,
+                                                                     VaultEntry.type == 'PHONE')) or 0
+        return {'ticket_no': c.ticket_no, 'track_key': self.track_key(c.ticket_no), 'status': c.status, 'items': items,
+                'track_url': self._track_url(c.ticket_no), 'message_hi': msg.text if msg else None,
+                'has_phone': bool(has_phone)}
 
     # ================================================================ citizen: tracking
-    def track(self, ticket: str) -> dict:
+    def track(self, ticket: str, key: str | None = None) -> dict:
+        self._check_key(ticket, key)
         with self.Session() as db:
             c = self._get_complaint(db, ticket=ticket)
             events = [{'at': _iso(c.filed_at), 'en': 'Complaint filed', 'hi': 'शिकायत दर्ज हुई', 'kind': 'filed'}]
@@ -334,15 +411,51 @@ class ArziService:
                     events.append({'at': _iso(iss.last_seen), 'en': f'{iss.member_count} complaints linked as one issue ({iss.id})',
                                    'hi': f'{iss.member_count} शिकायतें एक मुद्दे में जुड़ीं ({iss.id})', 'kind': 'linked'})
                     for u in db.scalars(select(IssueUpdate).where(IssueUpdate.issue_id == iss.id).order_by(IssueUpdate.id)):
-                        events.append({'at': _iso(u.created_at), 'en': u.text, 'hi': u.text, 'kind': u.status_after})
+                        if u.officer == 'citizen feedback':
+                            events.append({'at': _iso(u.created_at), 'kind': 'reopened',
+                                           'en': 'A citizen said it is not fixed, so the issue is open again',
+                                           'hi': 'एक नागरिक ने बताया कि समस्या ठीक नहीं हुई, इसलिए मुद्दा फिर से खुला'})
+                        else:
+                            events.append({'at': _iso(u.created_at), 'en': u.text, 'hi': u.text, 'kind': u.status_after})
                 items.append({'idx': it.idx, 'status': it.status, 'problem_en': self._label(it.category, it.subcategory),
                               'problem_hi': self._label(it.category, it.subcategory, True), 'place': it.place_name,
                               'office': o, 'issue_id': it.issue_id})
             msgs = [{'at': _iso(m.created_at), 'kind': m.kind, 'channel': m.channel, 'text': m.text}
                     for m in db.scalars(select(Message).where(Message.complaint_id == c.id, Message.channel == 'sms-simulated').order_by(Message.id))]
             events.sort(key=lambda e: e['at'] or '')
+            fb = db.scalar(select(Feedback).where(Feedback.complaint_id == c.id).order_by(Feedback.id.desc()))
+            resolved_now = any(it.status == 'resolved' or (it.issue is not None and it.issue.status == 'resolved')
+                               for it in c.items)
             return {'ticket_no': c.ticket_no, 'status': c.status, 'text_masked': c.text_masked, 'items': items,
-                    'events': events, 'messages': msgs}
+                    'events': events, 'messages': msgs, 'resolved': resolved_now,
+                    'feedback': {'resolved': fb.resolved, 'at': _iso(fb.created_at)} if fb else None}
+
+    def feedback(self, ticket: str, key: str | None, resolved: bool, comment: str | None = None) -> dict:
+        """The citizen answers "was it fixed?". A "no" reopens every resolved issue the complaint belongs to."""
+        self._check_key(ticket, key)
+        with self.lock, self.Session() as db:
+            c = self._get_complaint(db, ticket=ticket)
+            done = sorted({it.issue for it in c.items if it.issue is not None and it.issue.status == 'resolved'},
+                          key=lambda i: i.id)
+            if not done:
+                raise Conflict('this complaint is not marked resolved yet')
+            text = mask(comment).text if comment and comment.strip() else None
+            reopened = []
+            for iss in done:
+                db.add(Feedback(complaint_id=c.id, ticket_no=c.ticket_no, issue_id=iss.id, resolved=resolved,
+                                comment_masked=text))
+                if not resolved:
+                    iss.status, iss.resolved_at = 'open', None
+                    for m in iss.items:
+                        if m.status == 'resolved':
+                            m.status = 'routed'
+                    db.add(IssueUpdate(issue_id=iss.id, officer='citizen feedback', status_after='open',
+                                       text='A citizen says the problem is not fixed. The issue is open again.'))
+                    reopened.append(iss.id)
+            audit(db, 'citizen', 'citizen_feedback', 'complaint', c.ticket_no,
+                  {'resolved': resolved, 'reopened': reopened, 'comment': bool(text)})
+            db.commit()
+            return {'ticket_no': c.ticket_no, 'resolved': resolved, 'reopened': reopened}
 
     # ================================================================ officers: queue, issues, map
     def _issue_row(self, iss: Issue, t: datetime) -> dict:
@@ -361,7 +474,17 @@ class ArziService:
                 'route_confidence': round(sum(confs) / len(confs), 2) if confs else None,
                 'why': (top.triage or {}).get('reasons', []) if top else [],
                 'summary_en': iss.summary_en, 'summary_hi': iss.summary_hi,
-                'emergency': any(m.status == 'emergency' for m in iss.items)}
+                'emergency': any(m.status == 'emergency' for m in iss.items),
+                'reopened': iss.status != 'resolved' and bool(self._feedback_counts(iss)['not_fixed'])}
+
+    @staticmethod
+    def _feedback_counts(iss: Issue) -> dict:
+        from sqlalchemy.orm import object_session
+        db = object_session(iss)
+        rows = db.execute(select(Feedback.resolved, func.count(Feedback.id)).where(Feedback.issue_id == iss.id)
+                          .group_by(Feedback.resolved)).all() if db else []
+        counts = {bool(r): n for r, n in rows}
+        return {'fixed': counts.get(True, 0), 'not_fixed': counts.get(False, 0)}
 
     def queue(self, limit: int = 100) -> dict:
         t = now()
@@ -428,7 +551,11 @@ class ArziService:
                    'kept_apart': apart}
             updates = [{'at': _iso(u.created_at), 'officer': u.officer, 'text': u.text, 'status': u.status_after}
                        for u in db.scalars(select(IssueUpdate).where(IssueUpdate.issue_id == iss.id).order_by(IssueUpdate.id))]
-            return {**row, 'members': mem, 'series_4h': series, 'why_linked': why, 'updates': updates}
+            fb = db.scalars(select(Feedback).where(Feedback.issue_id == iss.id).order_by(Feedback.id.desc())).all()
+            feedback = {**self._feedback_counts(iss),
+                        'comments': [{'at': _iso(f.created_at), 'resolved': f.resolved, 'text': f.comment_masked}
+                                     for f in fb if f.comment_masked][:10]}
+            return {**row, 'members': mem, 'series_4h': series, 'why_linked': why, 'updates': updates, 'feedback': feedback}
 
     def post_update(self, issue_id: str, officer: str, text: str, status: str) -> dict:
         if status not in ('assigned', 'in_progress', 'resolved'):

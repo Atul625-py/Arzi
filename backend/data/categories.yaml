@@ -91,8 +91,14 @@ electricity:
     - [light kat*, 2]
     - [लाइट चली*, 2]
     - [लाइट नहीं, 2]
-    - [power cut, 3]
+    - [power cut*, 3]
     - [बिजली कटौती, 3]
+    - [light ka bill, 3]
+    - [लाइट का बिल, 3]
+    - [bijli ka bill, 3]
+    - [बिजली का बिल, 3]
+    - [electricity bill, 3]
+    - [meter reading, 3]
   subcategories:
     hazard:
       label_en: Electrical hazard
@@ -133,9 +139,20 @@ street_lighting:
   keywords:
     - [street light*, 3]
     - [streetlight*, 3]
-    - [स्ट्रीट लाइट, 3]
-    - [gali ki light, 3]
-    - [गली की लाइट, 3]
+    - [स्ट्रीट लाइट*, 3]
+    - [gali ki light*, 3]
+    - [गली की लाइट*, 3]
+    - [gali ki batti, 3]
+    - [गली की बत्ती, 3]
+    - [khambe ki batti, 3]
+    - [खंभे की बत्ती, 3]
+    - [batti nahi jal*, 3]
+    - [बत्ती नहीं जल*, 3]
+    - [solar light*, 3]
+    - [सोलर लाइट*, 3]
+    - [street lamp*, 3]
+    - [park ki light*, 3]
+    - [पार्क की लाइट*, 3]
     - [khambe ki light, 3]
     - [खंभे की लाइट, 3]
     - [pole light, 3]
@@ -146,7 +163,7 @@ street_lighting:
       label_hi: खंभा टूटा
       ask_en: Repair the pole
       ask_hi: खंभा ठीक करें
-      phrases: ["khamba toot*", "खंभा टूट*", "pole toot*", "pole broken", "khamba jhuk*", "खंभा झुक*"]
+      phrases: ["khamba toot*", "खंभा टूट*", "pole toot*", "pole broken", "khamba jhuk*", "खंभा झुक*", "khamba gir*", "खंभा गिर*", "pole fall*", "fallen pole", "pole lean*", leaning]
     not_working:
       label_en: Street light not working
       label_hi: स्ट्रीट लाइट ख़राब
@@ -180,13 +197,25 @@ sanitation:
     - [mara janwar, 3]
     - [मरा जानवर, 3]
     - [dead animal, 3]
+    - [mara hua, 3]
+    - [mari hui, 3]
+    - [मरा हुआ, 3]
+    - [मरी हुई, 3]
+    - [मरे हुए, 3]
+    - [dead dog, 3]
+    - [dead cow, 3]
+    - [dead cattle, 3]
+    - [carcass, 3]
+    - [sweeper*, 2]
+    - [swept, 2]
+    - [safai karmchari, 3]
   subcategories:
     dead_animal:
       label_en: Dead animal to remove
       label_hi: मरा जानवर
       ask_en: Remove the dead animal
       ask_hi: मरे जानवर को हटवाएँ
-      phrases: ["mara janwar", "मरा जानवर", "dead animal", "dead dog", "dead cow"]
+      phrases: ["mara janwar", "मरा जानवर", "dead animal", "dead dog", "dead cow", "dead cattle", "mara hua", "mari hui", "मरा हुआ", "मरी हुई", "मरे हुए", carcass]
     not_lifted:
       label_en: Garbage not lifted
       label_hi: कूड़ा नहीं उठा
@@ -198,7 +227,7 @@ sanitation:
       label_hi: सफ़ाई नहीं हुई
       ask_en: Clean the street
       ask_hi: सफ़ाई करवाएँ
-      phrases: [safai, सफाई, सफ़ाई, jhadu, झाड़ू, gandagi, गंदगी]
+      phrases: [safai, सफाई, सफ़ाई, jhadu, झाड़ू, gandagi, गंदगी, swept, sweeper*, "safai karmchari", filthy]
 
 drainage_sewer:
   label_en: Drains and sewer
@@ -212,8 +241,17 @@ drainage_sewer:
     - [naala, 2]
     - [nala, 2]
     - [नाला, 2]
+    - [naale, 2]
+    - [नाले, 2]
+    - [नालों, 2]
+    - [naaliyan, 2]
+    - [नालियाँ, 2]
+    - [नालियों, 2]
     - [sewer, 3]
     - [सीवर, 3]
+    - [sewage, 3]
+    - [सीवेज, 3]
+    - [backing up, 2]
     - [drain*, 2]
     - [gutter, 2]
     - [गटर, 2]
@@ -239,7 +277,7 @@ drainage_sewer:
       label_hi: सीवर ओवरफ्लो
       ask_en: Clear the sewer
       ask_hi: सीवर साफ़ करवाएँ
-      phrases: [sewer, सीवर, gutter, गटर, manhole, मैनहोल]
+      phrases: [sewer, सीवर, sewage, सीवेज, gutter, गटर, manhole, मैनहोल, "backing up", "उफन*"]
     drain_blocked:
       label_en: Drain blocked
       label_hi: नाली बंद
@@ -259,10 +297,10 @@ roads:
   essential: false
   long_after_days: 14
   keywords:
-    - [sadak, 2]
-    - [सड़क, 2]
-    - [सडक, 2]
-    - [road, 2]
+    - [sadak, 1]
+    - [सड़क, 1]
+    - [सडक, 1]
+    - [road, 1]
     - [gaddha, 2]
     - [gaddhe, 2]
     - [गड्ढा, 2]
@@ -285,7 +323,7 @@ roads:
       label_hi: सड़क टूटी
       ask_en: Repair the road
       ask_hi: सड़क की मरम्मत करवाएँ
-      phrases: [toot*, टूट*, kharab, ख़राब, खराब, damaged, broken, "ukhad*", "उखड़*", kharanja, खड़ंजा]
+      phrases: [toot*, टूट*, kharab, ख़राब, खराब, damaged, broken, "ukhad*", "उखड़*", kharanja, खड़ंजा, kachchi, kachcha, कच्ची, कच्चा, kichad, कीचड़, "dhans*", "धँस*", "धंस*"]
 
 ration_pds:
   label_en: Ration (PDS)
@@ -383,6 +421,20 @@ land_revenue:
     - [praman patra, 3]
     - [प्रमाण पत्र, 3]
     - [certificate, 2]
+    - [land record*, 3]
+    - [bhoomi, 2]
+    - [भूमि, 2]
+    - [रकबा, 3]
+    - [khasra, 3]
+    - [खसरा, 3]
+    - [boundary, 2]
+    - [measurement, 2]
+    - [demarcation, 3]
+    - [naap, 2]
+    - [नाप, 2]
+    - [zameen, 2]
+    - [ज़मीन, 2]
+    - [जमीन, 2]
   subcategories:
     certificate:
       label_en: Income, caste or residence certificate
@@ -395,7 +447,7 @@ land_revenue:
       label_hi: पैमाइश
       ask_en: Measure the land
       ask_hi: ज़मीन की पैमाइश करवाएँ
-      phrases: [paimaish, पैमाइश, naap, नाप, measurement, boundary]
+      phrases: [paimaish, पैमाइश, naap, नाप, measurement, boundary, demarcation]
     mutation:
       label_en: Mutation or inheritance entry
       label_hi: दाखिल खारिज या वरासत
@@ -407,7 +459,7 @@ land_revenue:
       label_hi: खतौनी में गलती
       ask_en: Correct the land record
       ask_hi: खतौनी ठीक करें
-      phrases: [khatauni, खतौनी, galat, गलत, error, galti, गलती]
+      phrases: [khatauni, खतौनी, galat, गलत, error, galti, गलती, रकबा, "wrong owner", "wrong name", "land record*", "रिकॉर्ड"]
 
 public_health:
   label_en: Public health
@@ -432,6 +484,13 @@ public_health:
     - [दवाई, 1]
     - [phc, 2]
     - [chc, 2]
+    - [स्वास्थ्य केंद्र, 3]
+    - [health centre, 3]
+    - [health center, 3]
+    - [opd, 2]
+    - [medicine*, 2]
+    - [ambulance, 2]
+    - [एम्बुलेंस, 2]
     - [bukhar, 1]
     - [बुखार, 1]
   subcategories:
@@ -446,4 +505,4 @@ public_health:
       label_hi: अस्पताल की सेवा
       ask_en: Fix the health service
       ask_hi: स्वास्थ्य सेवा ठीक करवाएँ
-      phrases: [hospital, अस्पताल, doctor, डॉक्टर, dawai, दवाई, phc, chc, medicine]
+      phrases: [hospital, अस्पताल, doctor, डॉक्टर, dawai, दवाई, phc, chc, medicine*, "स्वास्थ्य केंद्र", "health centre", "health center", opd, ambulance, एम्बुलेंस]

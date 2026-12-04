@@ -17,6 +17,7 @@ from .places import get_gazetteer
 from .routing import get_router
 from .schemas import IssueX, ProcessedComplaint, ProcessedIssue
 from .store import now
+from .rules_extract import extract_rules
 from .text import tokenize
 from .triage import ORDER, triage_issue
 
@@ -95,6 +96,20 @@ class Engine:
                                 language=x.language, text_masked=m.text, pii=m.public_items(), case_type=x.case_type,
                                 extraction_source=source, status=status, lane=lane, issues=processed)
         return Analysis(complaint=pc, mask=m, notes=notes, knn=knns, knn_texts=knn_texts)
+
+    def quick_look(self, text: str, lat: float | None = None, lon: float | None = None) -> dict:
+        """Instant, free preview while the citizen types: keyword rules only, nothing saved, never calls the AI.
+        The full reading (AI when available, kNN, routing gate) happens only when the citizen presses continue."""
+        m = mask(text)
+        x = extract_rules(m.text, self.lex)
+        tokens = tokenize(m.text)
+        cats = [i.category for i in x.issues]
+        out = []
+        for idx, ix in enumerate(x.issues):
+            place, _ = self.gaz.resolve(m.text, ix.place_text, lat, lon)
+            tri = triage_issue(tokens, ix, idx, cats, x.case_type, place, self.lex, self.s.place_threshold, text=m.text)
+            out.append({'extraction': ix, 'place': place, 'triage': tri})
+        return {'language': x.language, 'case_type': x.case_type, 'issues': out, 'pii_found': len(m.items)}
 
     @staticmethod
     def top_priority(pc: ProcessedComplaint) -> str:

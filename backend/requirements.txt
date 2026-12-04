@@ -1,4 +1,7 @@
 fastapi==0.165.0
+# FastAPI's built-in telemetry breaks with opentelemetry-api 1.46.0 (get_logger() changed); found in the
+# clean-install test on 5 Dec 2026. Keep this pin until FastAPI supports the new signature.
+opentelemetry-api==1.45.0
 uvicorn==0.54.0
 python-multipart==0.0.32
 pydantic==2.13.5

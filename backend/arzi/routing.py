@@ -106,8 +106,12 @@ class Router:
             add(oid, 'Similar labelled complaints went to this office')
         add(self.fallback, 'The district grievance cell can assign it')
 
+        # p_knn = the kNN's support for the reader's category (used in the gate);
+        # knn_top_share = the kNN's support for its own top category (what reviewers see beside it)
+        knn_top_share = float(knn.get('shares', {}).get(knn_top, 0.0)) if knn_top else 0.0
         signals = {'extractor': extractor, 'model_category': cat, 'p_model': p_model, 'knn_category': knn_top,
-                   'p_knn': round(p_knn, 3), 'knn_neighbours': knn.get('n', 0), 'place': place.name,
+                   'p_knn': round(p_knn, 3), 'knn_top_share': round(knn_top_share, 3),
+                   'knn_neighbours': knn.get('n', 0), 'place': place.name,
                    'place_score': round(place_score, 3), 'area_type': area, 'agree': agree, 'threshold': threshold}
         return RouteDecision(auto=auto, confidence=conf, reason=reason, signals=signals,
                              chosen=chosen if auto else None, top3=cands)

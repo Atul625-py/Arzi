@@ -212,8 +212,16 @@ function Detail({ it, onDone }) {
               </div>
               <div>
                 <span>Similar past complaints say</span>
-                <b>{catLabel(s.knn_category)} <span className="mono cyan">{num(s.p_knn)}</span></b>
+                <b>
+                  {catLabel(s.knn_category)} <span className="mono cyan">{num(s.knn_top_share ?? (s.agree ? s.p_knn : null))}</span>
+                </b>
               </div>
+              {s.model_category && s.knn_category && s.model_category !== s.knn_category && (
+                <div>
+                  <span>Their support for {catLabel(s.model_category)}</span>
+                  <b className="mono cyan">{num(s.p_knn)}</b>
+                </div>
+              )}
               <div>
                 <span>Place</span>
                 <b>{s.place || 'Not recognised'} <span className="mono cyan">{num(s.place_score)}</span></b>

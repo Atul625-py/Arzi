@@ -55,14 +55,15 @@ class Settings:
     db_url: str = field(default_factory=lambda: _env('ARZI_DB_URL', f"sqlite:///{BACKEND_DIR / 'arzi.db'}"))
     cache_dir: Path = field(default_factory=lambda: Path(_env('ARZI_CACHE_DIR', str(DATA_DIR / 'cache'))))
     vault_key: str | None = field(default_factory=lambda: _env('ARZI_VAULT_KEY'))
-    public_base_url: str = field(default_factory=lambda: _env('ARZI_PUBLIC_URL', 'http://localhost:5173'))
+    public_base_url: str = field(default_factory=lambda: _env('ARZI_PUBLIC_URL', 'http://localhost:8000/app'))
+    rate_limit: bool = field(default_factory=lambda: _env('ARZI_RATE_LIMIT', '1') not in ('0', 'false', 'no'))
 
     # ---- jurisdiction ----
     district: str = field(default_factory=lambda: _env('ARZI_DISTRICT', 'Lucknow'))
     district_code: str = field(default_factory=lambda: _env('ARZI_DISTRICT_CODE', 'LKO'))
 
     # ---- decision thresholds (tune on the development split, never on the test split) ----
-    gate_threshold: float = field(default_factory=lambda: _f('ARZI_GATE_THRESHOLD', 0.6))
+    gate_threshold: float = field(default_factory=lambda: _f('ARZI_GATE_THRESHOLD', 0.5))   # tuned on the dev split, offline
     place_threshold: float = field(default_factory=lambda: _f('ARZI_PLACE_THRESHOLD', 0.75))
     knn_k: int = field(default_factory=lambda: int(_env('ARZI_KNN_K', '7')))
     knn_power: float = field(default_factory=lambda: _f('ARZI_KNN_POWER', 4.0))   # sharper weight for closer neighbours
