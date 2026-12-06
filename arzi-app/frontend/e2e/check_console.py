@@ -1,0 +1,161 @@
+"""Drive the built console against the running API: screenshots of every page, real clicks, console errors.
+
+Needs a fresh database with the demo seeded (see README.md in this folder). Exit code 1 if the page logged errors."""
+import os
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+API = os.environ.get('ARZI_URL', 'http://localhost:8000').rstrip('/')
+BASE = f'{API}/console/'
+OUT = os.environ.get('ARZI_SHOTS', str(Path(__file__).resolve().parent / 'shots' / 'console'))
+Path(OUT).mkdir(parents=True, exist_ok=True)
+errors = []
+
+
+def ignorable(text: str) -> bool:
+    return 'tile.openstreetmap.org' in text or 'ERR_TUNNEL' in text or 'ERR_PROXY' in text or 'Failed to load resource' in text
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={'width': 1440, 'height': 900}, device_scale_factor=1)
+    pg.on('console', lambda m: m.type in ('error', 'warning') and not ignorable(m.text) and errors.append(f'{m.type}: {m.text}'))
+    pg.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
+    failed = []
+    pg.on('requestfailed', lambda r: 'openstreetmap' not in r.url and failed.append(r.url))
+
+    # 1. queue
+    pg.goto(BASE)
+    pg.wait_for_selector('table.tb tbody tr')
+    pg.wait_for_timeout(600)
+    pg.screenshot(path=f'{OUT}/1_queue.png', full_page=True)
+    rows = pg.locator('table.tb tbody tr').count()
+    print('queue rows', rows)
+    print('stats', pg.locator('.stats').inner_text().replace('\n', ' | '))
+    print('review rail', pg.locator('.rail .card').first.inner_text()[:300].replace('\n', ' | '))
+
+    # search filter
+    pg.fill('.search input', 'gomti')
+    pg.wait_for_timeout(200)
+    print('rows after search "gomti"', pg.locator('table.tb tbody tr').count())
+    pg.fill('.search input', '')
+
+    # 2. open the biggest issue (first non-emergency row)
+    target = pg.locator('table.tb tbody tr:not(.em)').first
+    target.click()
+    pg.wait_for_selector('.chart')
+    pg.wait_for_timeout(500)
+    print('issue url', pg.url)
+    print('issue title', pg.locator('h1').inner_text())
+    pg.screenshot(path=f'{OUT}/2_issue.png', full_page=True)
+
+    # post an update to every linked citizen
+    pg.get_by_role('button', name='Post update to all').click()
+    pg.fill('textarea', 'Team assigned. Pump repair by this evening.')
+    pg.get_by_role('button', name='Send to').click()
+    pg.wait_for_selector('.toast')
+    print('toast', pg.locator('.toast').first.inner_text())
+    pg.wait_for_timeout(800)
+    print('updates card', pg.locator('.rail .card').nth(2).inner_text()[:200].replace('\n', ' | '))
+    pg.screenshot(path=f'{OUT}/2b_issue_after_update.png', full_page=True)
+
+    # 3. map
+    pg.goto(BASE + '#/map')
+    pg.wait_for_selector('.leaflet-interactive')
+    pg.wait_for_timeout(2500)
+    print('map markers', pg.locator('path.leaflet-interactive').count())
+    print('tile note shown', pg.locator('.map-note').count())
+    pg.screenshot(path=f'{OUT}/3_map.png', full_page=False)
+    pg.locator('.seg button', has_text='24 h').click()
+    pg.wait_for_timeout(800)
+    print('map markers 24h', pg.locator('path.leaflet-interactive').count())
+
+    # 4. review
+    pg.goto(BASE + '#/review')
+    pg.wait_for_timeout(800)
+    n_review = pg.locator('.rq').count()
+    print('review items', n_review)
+    pg.screenshot(path=f'{OUT}/4_review.png', full_page=True)
+    if n_review:
+        print('review detail head', pg.locator('.review .h1').inner_text())
+        print('suggestions', [s.replace('\n', ' / ') for s in pg.locator('.sugg').all_inner_texts()])
+        # open contact with a reason
+        pg.get_by_role('button', name='Call citizen').click()
+        pg.fill('#why', 'to confirm the exact lane')
+        pg.get_by_role('button', name='Show number').click()
+        pg.wait_for_timeout(500)
+        print('contact card', pg.locator('.card', has_text='Contact details').inner_text()[:160].replace('\n', ' | '))
+        # split panel opens and lists offices
+        pg.get_by_role('button', name='Split into two').click()
+        pg.wait_for_timeout(200)
+        pg.screenshot(path=f'{OUT}/4b_review_split.png', full_page=True)
+        pg.get_by_role('button', name='Split into two').click()
+        # route with the first suggestion
+        pg.locator('.sugg.first button').click()
+        pg.wait_for_selector('.toast')
+        print('route toast', pg.locator('.toast').last.inner_text())
+        pg.wait_for_timeout(800)
+        print('review items after', pg.locator('.rq').count())
+
+    # 5. audit
+    pg.goto(BASE + '#/audit')
+    pg.wait_for_selector('table.tb tbody tr')
+    pg.wait_for_timeout(400)
+    print('audit chip', pg.locator('.chip').filter(has_text='chain').inner_text())
+    print('audit first rows', [r.replace('\t', ' | ') for r in pg.locator('table.tb tbody tr').all_inner_texts()[:4]])
+    pg.screenshot(path=f'{OUT}/5_audit.png', full_page=False)
+
+    # 6. demo: file the water outage, then the place-missing one with an answer, then the live wire
+    pg.goto(BASE + '#/demo')
+    pg.wait_for_selector('textarea')
+    pg.get_by_role('button', name='Send to Arzi').click()
+    pg.wait_for_selector('.readback')
+    pg.wait_for_timeout(300)
+    print('draft readback', pg.locator('.readback').inner_text())
+    pg.screenshot(path=f'{OUT}/6_demo_draft.png', full_page=True)
+    pg.get_by_role('button', name='Confirm and file').click()
+    pg.wait_for_selector('.ticket')
+    pg.wait_for_timeout(300)
+    print('filed', pg.locator('.ticket').inner_text(), '|', pg.locator('.card', has_text='Filed').last.inner_text()[:240].replace('\n', ' | '))
+    pg.screenshot(path=f'{OUT}/6b_demo_filed.png', full_page=True)
+
+    pg.locator('button.chip', has_text='Place missing').click()
+    pg.get_by_role('button', name='Send to Arzi').click()
+    pg.wait_for_selector('text=One question for the citizen')
+    pg.fill('input[aria-label="Answer"]', 'Jankipuram')
+    pg.get_by_role('button', name='Answer', exact=True).click()
+    pg.wait_for_timeout(700)
+    print('after answer', pg.locator('table.tb tbody').inner_text().replace('\n', ' | '))
+
+    pg.locator('button.chip', has_text='Live wire').click()
+    pg.get_by_role('button', name='Send to Arzi').click()
+    pg.wait_for_selector('.note.al')
+    pg.wait_for_timeout(300)
+    print('emergency', pg.locator('.note.al').first.inner_text()[:220].replace('\n', ' | '))
+    pg.screenshot(path=f'{OUT}/6c_demo_emergency.png', full_page=True)
+
+    pg.locator('button.chip', has_text='Court case').click()
+    pg.get_by_role('button', name='Send to Arzi').click()
+    pg.wait_for_selector('text=This belongs to another channel')
+    print('redirect', pg.locator('.note.gy').inner_text()[:200].replace('\n', ' | '))
+
+    # back to the queue: the emergency banner should be at the top
+    pg.goto(BASE)
+    pg.wait_for_selector('table.tb tbody tr')
+    pg.wait_for_timeout(600)
+    print('alarms', pg.locator('.alarm').count(), [a.replace('\n', ' ') for a in pg.locator('.alarm').all_inner_texts()])
+    pg.screenshot(path=f'{OUT}/7_queue_after.png', full_page=True)
+
+    # officer popover with a Hindi name, then check the audit actor
+    pg.locator('button.av').click()
+    pg.fill('#officer-name', 'नोडल अधिकारी')
+    pg.get_by_role('button', name='Save').click()
+    print('sidebar officer', pg.locator('.jur b').inner_text())
+
+    b.close()
+
+print('console errors', errors)
+print('failed requests', failed)
+sys.exit(1 if errors else 0)

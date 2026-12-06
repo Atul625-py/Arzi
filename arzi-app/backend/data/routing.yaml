@@ -1,0 +1,39 @@
+# Routing table: category x subcategory x area type -> offices, best first.
+# The most specific matching row wins (a named subcategory beats '*', a named area beats '*').
+# The LLM never invents an office: it can only choose among offices listed here.
+# 'why' is shown to reviewers next to each suggestion.
+
+district: Lucknow
+fallback_office: dgc_lko
+
+rows:
+  - {category: water_supply, subcategory: '*', area: urban, offices: [jalkal_lko], why: "City drinking water is supplied by Jal Kal Vibhag of the Nagar Nigam"}
+  - {category: water_supply, subcategory: handpump, area: rural, offices: [gp_rural, jjm_lko], why: "Village hand pumps are maintained locally"}
+  - {category: water_supply, subcategory: '*', area: rural, offices: [jjm_lko, gp_rural], why: "Rural piped water is under Jal Jeevan Mission"}
+
+  - {category: electricity, subcategory: '*', area: '*', offices: [mvvnl_lko], why: "MVVNL distributes electricity in Lucknow district"}
+
+  - {category: street_lighting, subcategory: '*', area: urban, offices: [nn_lko_streetlight, nn_lko_engineering], why: "Street lights in the city are the Nagar Nigam's"}
+  - {category: street_lighting, subcategory: '*', area: rural, offices: [gp_rural], why: "Village street lights are the Gram Panchayat's"}
+
+  - {category: sanitation, subcategory: '*', area: urban, offices: [nn_lko_sanitation], why: "City garbage and cleaning are the Nagar Nigam's"}
+  - {category: sanitation, subcategory: '*', area: rural, offices: [gp_rural], why: "Village sanitation is the Gram Panchayat's"}
+
+  - {category: drainage_sewer, subcategory: sewer_overflow, area: urban, offices: [jalkal_lko, nn_lko_engineering], why: "City sewer lines are maintained with the water system"}
+  - {category: drainage_sewer, subcategory: open_manhole, area: urban, offices: [jalkal_lko, nn_lko_engineering], why: "Manholes belong to the sewer system"}
+  - {category: drainage_sewer, subcategory: '*', area: urban, offices: [nn_lko_engineering, jalkal_lko], why: "City drains are cleaned by the Nagar Nigam"}
+  - {category: drainage_sewer, subcategory: '*', area: rural, offices: [gp_rural], why: "Village drain cleaning is a panchayat duty"}
+
+  - {category: roads, subcategory: '*', area: urban, offices: [nn_lko_engineering, pwd_lko], why: "City lanes are the Nagar Nigam's; major roads are PWD's"}
+  - {category: roads, subcategory: '*', area: rural, offices: [pwd_lko, gp_rural], why: "Rural roads are PWD's; village lanes are the panchayat's"}
+
+  - {category: ration_pds, subcategory: '*', area: '*', offices: [dso_lko], why: "Ration shops are supervised by the District Supply Officer"}
+
+  - {category: pensions_welfare, subcategory: widow, area: '*', offices: [dpo_lko, dswo_lko], why: "Widow pension is handled by the women welfare department"}
+  - {category: pensions_welfare, subcategory: disability, area: '*', offices: [ddeo_lko, dswo_lko], why: "Disability pension is handled by the Divyangjan department"}
+  - {category: pensions_welfare, subcategory: '*', area: '*', offices: [dswo_lko], why: "Old age pension and scholarships are handled by Social Welfare"}
+
+  - {category: land_revenue, subcategory: '*', area: '*', offices: [tehsil_lko], why: "Land records and certificates are issued by the tehsil"}
+
+  - {category: public_health, subcategory: vector, area: '*', offices: [dmo_lko, cmo_lko], why: "Mosquito control is the District Malaria Officer's"}
+  - {category: public_health, subcategory: '*', area: '*', offices: [cmo_lko], why: "Health facilities report to the Chief Medical Officer"}
