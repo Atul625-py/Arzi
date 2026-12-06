@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title='Arzi API', version='0.4.0', lifespan=lifespan,
+app = FastAPI(title='Arzi API', version='0.4.1', lifespan=lifespan,
               description='Universal Intake, Triage & Routing Engine. All demo data is synthetic.')
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get('ARZI_CORS_ORIGINS', '*').split(','),
                    allow_methods=['*'], allow_headers=['*'])

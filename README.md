@@ -1,4 +1,4 @@
-# Arzi v0.4
+# Arzi v0.4.1
 
 **Every voice, the right desk.** Arzi is the AI intake, triage and routing engine for Uttar Pradesh's public
 grievances (AI Kaushal 2026, use case *Universal Intake, Triage & Routing Engine*). This repository holds the
@@ -31,7 +31,10 @@ All demo complaints, people and numbers are **synthetic**. Lucknow place names a
 
 ## Quick start
 
-Python 3.11 or newer (tested on 3.13) and Node 18 or newer (tested on Node 22).
+Python 3.10 to 3.14 (all five tested; 3.15 is not supported yet) and Node 18 or newer (tested on Node 22).
+Check with `python --version`: on Python 3.9 or older, `pip install` stops with "No matching distribution found".
+A virtual environment keeps the Python it was made with, so after installing a newer Python, delete `backend/.venv`
+and make it again.
 
 ```bash
 cd backend
@@ -40,6 +43,7 @@ pip install -r requirements.txt
 cp ../.env.example .env                                 # works without a key; add OPENAI_API_KEY when credits arrive
 cd ..
 make apps                                               # builds frontend/console/dist and frontend/citizen/dist
+                                                        # no make (Windows)? run npm install && npm run build in each
 cd backend && ARZI_SEED_DEMO=1 uvicorn arzi.api:app --reload --port 8000
 ```
 
@@ -59,7 +63,7 @@ server behind HTTPS (for example a tunnel) and set `ARZI_PUBLIC_URL` to that add
 SMS text point to it. Typing, the place list and tracking work over plain HTTP.
 
 ```bash
-make test           # 54 tests, about 7 seconds
+make test           # 56 tests, about 10 seconds
 make eval           # development split of the 300 synthetic complaints
 make browser-check  # both apps driven in Chromium (needs: pip install playwright; python -m playwright install chromium)
 ```
@@ -142,19 +146,20 @@ the development part were studied and fixed; the test part was scored once, afte
 | Category accuracy | 98.1% | 89.9% |
 | First suggested office right | 98.9% | 95.1% |
 | Right office in the top three | 100% | 97.6% |
-| Sent to an office automatically | 82.9% | 90.2% |
-| Accuracy of automatic routing | 98.7% | 98.6% |
+| Sent to an office automatically | 91.4% | 90.2% |
+| Accuracy of automatic routing | 98.8% | 98.6% |
 | Urgent (P0/P1) recall | 100% | 89.7% |
 | Emergency (P0) recall | 100% | 60% (3 of 5) |
 | Emergency false alarms | 0 | 0 |
-| Duplicate precision / recall | 96.0% / 81.8% | 93.5% / 80.6% |
+| Duplicate precision / recall | 96.4% / 92.0% | 93.5% / 80.6% |
 
 What this says: automatic routing is right about 99% of the time when it happens; the keyword rules generalise
 less well than the development numbers suggest (90% against 98%); and **emergencies are the weak spot offline**:
 the two missed test emergencies ("strong smell of gas", "a child fell into an open borewell") used phrasings the
 lists did not have. That is why the AI may raise an emergency the rules miss, and checking it is the first job when
-credits arrive. These are team-written complaints, so real accuracy will be lower. Details, fixes and known label
-noise: [`backend/eval/RESULTS.md`](backend/eval/RESULTS.md).
+credits arrive. These are team-written complaints, so real accuracy will be lower. The development column was re-measured on
+6 December, after we found the embedding cache serving vectors made with old keyword lists; the test column was
+not affected. Details, fixes and known label noise: [`backend/eval/RESULTS.md`](backend/eval/RESULTS.md).
 
 ## Rules are data
 
@@ -225,8 +230,10 @@ still open). The console shows both on the issue page.
   IGRS hand-off. Officer access is a shared token; there are no accounts.
 - **Rate limits are per address and in memory:** fine for one server, not for several behind a load balancer.
 - **Map tiles** come from OpenStreetMap and need internet; without it issues still appear on a blank background.
-- **Pinned dependency:** `opentelemetry-api` is pinned to 1.45.0 in `requirements.txt`, because 1.46.0 breaks FastAPI
-  0.165.0's built-in telemetry (API requests fail with a TypeError). Found by a clean install on 5 December; lift the pin once FastAPI fixes it.
+- **Dependencies:** Python 3.12 and newer get the exact versions Arzi was built and evaluated with; 3.10 and 3.11 get
+  the newest versions that still support them (marked lines in `requirements.txt`), and all 56 tests pass on each.
+  `opentelemetry-api` is pinned to 1.45.0 because 1.46.0 breaks FastAPI 0.165.0's built-in telemetry (API requests
+  fail with a TypeError). Both were found by clean installs on 5 and 6 December.
 
 ## Team lanes
 

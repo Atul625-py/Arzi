@@ -1,4 +1,4 @@
-# Evaluation results, 5 December 2026
+# Evaluation results, 5 December 2026 (development column corrected 6 December)
 
 All figures come from `backend/data/eval/synthetic_300.jsonl`: 300 synthetic complaints written for this
 project (113 Hinglish, 98 Hindi, 89 English), labelled by the written policy (see
@@ -14,6 +14,13 @@ The set is split by duplicate cluster, so rewordings of one problem never sit on
 for development** and **89 held out for the test**. Development errors were studied and fixed; the test part
 was scored once, after all changes, and nothing was changed after seeing it.
 
+**Correction, 6 December (v0.4.1).** The development column first published on 5 December was measured with
+stale embeddings: the embedding cache was keyed by text only, but hash-embedder vectors also depend on the keyword
+lists, which changed while we fixed mistakes. The kNN vote and duplicate grouping were therefore partly using
+vectors from the old lists. The hash embedder is no longer cached (a test guards this), and the development numbers
+below are re-measured from scratch. Problem types, priorities and the test column did not change: the test
+complaints were first embedded after all changes, and re-scoring them from scratch gives identical numbers.
+
 ## Development split (211 complaints)
 
 | Metric | First run | After fixes |
@@ -22,14 +29,14 @@ was scored once, after all changes, and nothing was changed after seeing it.
 | Category macro-F1 | 0.871 | 0.976 |
 | First suggested office right | 92.0% | 98.9% |
 | Right office among the top three | 95.7% | 100% |
-| Sent to an office automatically | 70.6% | 82.9% |
-| Accuracy of automatic routing | 97.7% | 98.7% |
+| Sent to an office automatically | 70.6% | 91.4% |
+| Accuracy of automatic routing | 97.7% | 98.8% |
 | Urgent (P0 or P1) recall | 82.1% | 100% |
 | Emergency (P0) recall | 75.0% | 100% |
 | Emergency false alarms | 1 | 0 |
-| Lane accuracy | 73.9% | 88.2% |
-| Duplicate precision | 96.6% | 96.0% |
-| Duplicate recall | 63.6% | 81.8% |
+| Lane accuracy | 73.9% | 95.3% |
+| Duplicate precision | 96.6% | 96.4% |
+| Duplicate recall | 63.6% | 92.0% |
 
 What the fixes were (all general, none copied from test sentences):
 
@@ -42,9 +49,9 @@ What the fixes were (all general, none copied from test sentences):
 - Road words alone ("sadak par", "on the road") name a place, not a problem, unless a problem phrase follows.
 - A second problem in the same sentence is kept when its own problem phrase follows its word ("paani nahi aa
   raha aur street light kharab"), and problems keep the order the citizen said them.
-- The routing gate moved from 0.6 to 0.5: on development this raised automatic routing from 73% to 83% with
-  no new mistakes (the same 2 errors at every threshold from 0.4 to 0.65). Going below 0.5 added only 2 more
-  points (85%), so we kept the margin for the OpenAI path, whose scores will differ.
+- The routing gate moved from 0.6 to 0.5: on development (re-measured 6 December) this raises automatic routing
+  from 85% to 91% with no new mistakes (the same 2 errors at every threshold from 0.4 to 0.65). Going below 0.5
+  adds only 1 more point (92.5%), so we kept the margin for the OpenAI path, whose scores will differ.
 
 ## Test split (89 complaints, scored once)
 

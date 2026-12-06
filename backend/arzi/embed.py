@@ -29,6 +29,10 @@ class HashEmbedder:
     name = 'hash'
     model = 'char-ngram-concepts-v2'
     dim = 4096
+    # Never cached: the vectors depend on the keyword lists, which officers may edit, and a cache keyed by
+    # text would keep serving vectors from the old lists (this skewed the dev numbers until v0.4.1).
+    # Computing them takes microseconds, so there is nothing to save.
+    cacheable = False
 
     def __init__(self, lexicon=None):
         self.lex = lexicon
@@ -96,15 +100,20 @@ class E5Embedder:
 
 
 class CachedEmbedder:
-    """Wraps a provider with a SQLite cache keyed by provider, model and text."""
+    """Wraps a provider with a SQLite cache keyed by provider, model and text. Providers whose vectors
+    depend on anything but the model and the text (the hash embedder) set cacheable = False and are
+    passed straight through."""
 
     def __init__(self, inner, cache_dir):
         self.inner = inner
         self.name = inner.name
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(str(cache_dir / 'embeddings.sqlite'), check_same_thread=False)
-        self._db.execute('CREATE TABLE IF NOT EXISTS emb (k TEXT PRIMARY KEY, v BLOB)')
+        self.cached = getattr(inner, 'cacheable', True)
+        self._db = None
         self._lock = threading.Lock()
+        if self.cached:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            self._db = sqlite3.connect(str(cache_dir / 'embeddings.sqlite'), check_same_thread=False)
+            self._db.execute('CREATE TABLE IF NOT EXISTS emb (k TEXT PRIMARY KEY, v BLOB)')
 
     def _key(self, t: str) -> str:
         return hashlib.sha1(f'{self.inner.name}|{getattr(self.inner, "model", "")}|{t}'.encode()).hexdigest()
@@ -112,6 +121,8 @@ class CachedEmbedder:
     def embed(self, texts: list[str]) -> np.ndarray:
         if not texts:
             return np.zeros((0, 1), dtype=np.float32)
+        if not self.cached:
+            return self.inner.embed(texts).astype(np.float32)
         keys = [self._key(t) for t in texts]
         with self._lock:
             found = {}

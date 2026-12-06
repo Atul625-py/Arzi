@@ -1,6 +1,7 @@
 .PHONY: install run test eval eval-test seed reset console console-dev citizen citizen-dev apps api-spec browser-check lgd
 
 install:
+	@python -c "import sys; v = sys.version_info[:2]; sys.exit(0 if (3, 10) <= v <= (3, 14) else 'Arzi needs Python 3.10 to 3.14; this is ' + sys.version.split()[0])"
 	cd backend && python -m pip install -r requirements.txt
 
 run:
