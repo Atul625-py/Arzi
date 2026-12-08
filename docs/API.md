@@ -41,6 +41,7 @@ Counted per client address per minute, in memory (they reset when the server res
 | item `status` | `routed`, `needs_review`, `clarify`, `emergency`, `redirect`, `split`, `resolved` |
 | issue `status` | `open`, `assigned`, `in_progress`, `resolved` |
 | `extraction_source` | `openai` (the AI read it) or `rules` (keyword rules, used when there is no key or the AI fails) |
+| issue and item `category` | one of the 10 problem types in `GET /api/categories`, or `emergency` for an emergency no department covers (fire, medical, missing child, gas leak, collapse, violence, drowning); its `subcategory` is then the emergency type, such as `fire` |
 
 ## Citizen endpoints
 
@@ -104,6 +105,10 @@ Response (trimmed; captured from the offline engine):
   `{"field": "place", "hi": "यह समस्या कहाँ है? …", "en": "Where is this problem? …"}`.
 - `emergency` is set for P0: `{"contacts": [{"number": "112", "label_en": "…", "label_hi": "…"}], …}`. An emergency
   is filed the moment it is recognised, so `ticket_no` is already set; confirming it later only adds a phone.
+  Every emergency becomes an issue in the queue. One that no department covers (a fire, a missing child) is filed
+  under the problem type `emergency` with the duty officer's desk (`duty_lko`) as its office, and is named by its
+  type ("Fire", "आग") in the read-back and on every screen. Reports of the same emergency at the same place join
+  one issue; one without a place gets an issue of its own.
 - `redirect` is set when the complaint belongs elsewhere (a court case, a central matter, an employee's own
   service matter): it names the right channel. Filing it anyway needs `insist: true` at confirm.
 
@@ -204,8 +209,8 @@ All take the `X-Arzi-Officer` header described above.
 
 | Method and path | What it does |
 | --- | --- |
-| `GET /api/queue` | `{issues, emergencies_without_place, stats, order_rule}`: issues ranked safety first, then people affected, vulnerable people and time open |
-| `GET /api/issues/{issue_id}` | One issue: members (masked), office with its source, why the complaints were linked (and which nearby issues were kept apart), updates, citizen feedback, a 4-hour series for the sparkline |
+| `GET /api/queue` | `{issues, emergencies_without_place, stats, order_rule}`: issues ranked safety first, then people affected, vulnerable people and time open. Since v0.4.2 every emergency is an issue, so `emergencies_without_place` stays empty (kept so older consoles still work) |
+| `GET /api/issues/{issue_id}` | One issue: members (masked), office with its source, why the complaints were linked (and which nearby issues were kept apart), updates, citizen feedback, a 4-hour series for the sparkline; for an emergency, `emergency_contacts`: the helplines its citizens were told to call |
 | `POST /api/issues/{issue_id}/update` | `{"text": "…", "status": "assigned" \| "in_progress" \| "resolved"}`: one update reaches every linked citizen |
 | `GET /api/review` | Complaints waiting for a person: top three offices, both signals (`p_model`, `p_knn`, `knn_top_share`), similar past decisions |
 | `POST /api/review/{item_id}/decision` | `{"action": "route" \| "reroute" \| "split" \| "ask", "office_id", "category", "subcategory", "splits", "reason", "question"}`. The decision is also stored as a labelled example, so similar complaints route themselves next time |

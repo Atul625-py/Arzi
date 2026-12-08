@@ -110,6 +110,16 @@ class Lexicon:
         self.vulnerable = {k: [compile_phrase(p) for p in v] for k, v in VULNERABLE_PHRASES.items()}
         self.relative_days = [(compile_phrase(k), v) for k, v in RELATIVE_DAYS.items()]
 
+    def emergency_label(self, etype: str | None, hindi: bool = False) -> str:
+        """Name of an emergency type for screens ("Fire", "आग"); used when the complaint has no department
+        category, so the officer and the citizen never see "problem not clear" for a fire."""
+        r = next((r for r in self.p0 if r.id == etype), None)
+        if r:
+            return r.label_hi if hindi else r.label_en
+        if etype == 'ai_flagged':
+            return 'संभावित आपात स्थिति' if hindi else 'Possible emergency'
+        return 'आपात स्थिति' if hindi else 'Emergency'
+
     @staticmethod
     def _scope(k, v) -> RuleSet:
         return RuleSet(k, v['label_en'], v.get('channel_hi', ''), [compile_phrase(p) for p in v['phrases']],

@@ -3,7 +3,7 @@
  "info": {
   "title": "Arzi API",
   "description": "Universal Intake, Triage & Routing Engine. All demo data is synthetic.",
-  "version": "0.4.1"
+  "version": "0.4.2"
  },
  "paths": {
   "/api/drafts": {

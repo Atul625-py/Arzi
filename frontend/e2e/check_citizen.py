@@ -19,6 +19,7 @@ Path(OUT).mkdir(parents=True, exist_ok=True)
 errors = []
 WATER = 'Gomti Nagar mein chaar din se paani nahi aa raha hai. Kai gharon mein supply band hai aur buzurg logon ko bahut dikkat ho rahi hai.'
 WIRE = 'Charbagh ke paas sadak par bijli ka taar gira hua hai, log wahan se guzar rahe hain'
+FIRE = 'Gomti Nagar mein aag lag gayi hai, jaldi aao'
 NOPLACE = 'Teen din se bijli nahi hai, bachche pareshan hain'
 COURT = 'Mere bhai ka high court mein case chal raha hai, uski tareekh jaldi lagwa dijiye'
 
@@ -108,6 +109,17 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='नंबर सहेजें').click()
     pg.wait_for_selector('.ok-text')
     print('emergency phone:', pg.locator('.ok-text').inner_text())
+
+    # 3b. an emergency no department covers (fire): named as such, never "problem not clear" (bug of 7 Dec)
+    start_typed(pg, FIRE)
+    pg.wait_for_selector('.em-card')
+    pg.get_by_role('button', name='आगे बढ़ें').click()
+    pg.wait_for_selector('.em-filed')
+    pg.wait_for_timeout(400)
+    if 'समस्या स्पष्ट नहीं' in pg.locator('body').inner_text():
+        errors.append('fire emergency shown to the citizen as "problem not clear"')
+    print('fire:', pg.locator('.calls').inner_text().replace('\n', ' '), '|', pg.locator('.em-filed').inner_text())
+    pg.screenshot(path=f'{OUT}/c08b_fire.png', full_page=True)
 
     # 4. missing place: one question, answered from the place list
     start_typed(pg, NOPLACE)
@@ -205,6 +217,21 @@ with sync_playwright() as p:
     print('console chips:', desk.locator('.row.wrap.gap6').first.inner_text().replace('\n', ' | '))
     print('console feedback:', desk.locator('.rail .card', has_text='Citizen feedback after resolving').first.inner_text().replace('\n', ' | '))
     desk.screenshot(path=f'{OUT}/c17_console_reopened.png', full_page=True)
+
+    # 11. the fire must be an issue the officer can open from the queue banner (bug of 7 Dec)
+    desk.goto(f'{API}/console/#/')
+    desk.wait_for_selector('.alarm')
+    if desk.locator('.alarm', has_text='not yet linked').count():
+        errors.append('an emergency is not linked to an issue')
+    fire = desk.locator('.alarm', has_text='Emergency: Fire')
+    if not fire.count():
+        errors.append('the fire is missing from the queue banners')
+    else:
+        fire.first.get_by_role('link', name='Open').click()
+        desk.wait_for_selector('.alarm >> text=confirm it and act')
+        desk.wait_for_timeout(400)
+        print('fire issue:', desk.locator('h1').first.inner_text(), '|', desk.locator('.alarm').first.inner_text().replace('\n', ' '))
+        desk.screenshot(path=f'{OUT}/c18_console_fire.png', full_page=True)
     b.close()
 
 print('console errors', errors)

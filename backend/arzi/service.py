@@ -10,6 +10,7 @@ import threading
 import uuid
 from datetime import datetime, timedelta
 
+import numpy as np
 from sqlalchemy import func, select
 
 from .cluster import attach, detach, find_best, issue_priority
@@ -38,6 +39,8 @@ class Forbidden(Exception):
 
 
 MOBILE = re.compile(r'^(?:\+?91|0)?([6-9]\d{9})$')
+EMERGENCY_CAT = 'emergency'   # problem type given to emergencies no department category covers (fire, missing child)
+DUTY_OFFICE = 'duty_lko'      # their office: the duty officer's desk (the alert itself is simulated in the MVP)
 
 
 def _iso(d: datetime | None) -> str | None:
@@ -63,6 +66,7 @@ class ArziService:
                 db.commit()
             examples = [e.as_dict() for e in db.scalars(select(Example).where(Example.active))]
         self.engine.memory.load(examples)
+        self._link_orphan_emergencies()
 
     # ================================================================ helpers
     def _vault(self):
@@ -78,6 +82,8 @@ class ArziService:
         return Fernet(key.encode())
 
     def _label(self, cat: str | None, sub: str | None = None, hindi=False) -> str:
+        if cat == EMERGENCY_CAT:
+            return self.lex.emergency_label(sub, hindi) if sub else ('आपात स्थिति' if hindi else 'Emergency')
         c = self.lex.categories.get(cat) if cat else None
         if not c:
             return 'समस्या स्पष्ट नहीं' if hindi else 'Problem not clear'
@@ -85,6 +91,60 @@ class ArziService:
         if s:
             return s.label_hi if hindi else s.label_en
         return c.label_hi if hindi else c.label_en
+
+    def _problem(self, x, tri, hindi=False, unknown=True) -> str | None:
+        """Problem name for the read-back and the typing chips. An emergency without a department category is
+        named by its type ("Fire"), never "problem not clear"."""
+        if x.category:
+            return self._label(x.category, x.subcategory, hindi)
+        if tri.lane == 'emergency':
+            return self.lex.emergency_label(tri.emergency_type, hindi)
+        return self._label(None, None, hindi) if unknown else None
+
+    def _emergency_office(self, p) -> str | None:
+        """Office an emergency is filed with: the routed office if any; for emergencies no department covers
+        (fire, missing child) the duty officer's desk; otherwise the top suggestion."""
+        if p.route.chosen:
+            return p.route.chosen.office_id
+        if not p.extraction.category and DUTY_OFFICE in self.router.offices:
+            return DUTY_OFFICE
+        return p.route.top3[0].office_id if p.route.top3 else None
+
+    def _emergency_summary(self, etype: str | None, place: str | None, place_hi: str | None) -> tuple[str, str]:
+        en, hi = self.lex.emergency_label(etype), self.lex.emergency_label(etype, hindi=True)
+        if place:
+            return f'{en} in {place}', f'{place_hi or place}: {hi}'
+        return en, hi
+
+    def _link_orphan_emergencies(self) -> None:
+        """Emergencies filed before v0.4.2 without a department category never got an issue, so the console
+        could only show a banner that would not open. Give each of them its issue once, at start-up."""
+        with self.lock, self.Session() as db:
+            orphans = db.scalars(select(Item).where(Item.status == 'emergency', Item.issue_id.is_(None))).all()
+            for it in orphans:
+                if not it.category:
+                    etype = (it.triage or {}).get('emergency_type') or 'unknown'
+                    it.category, it.subcategory = EMERGENCY_CAT, etype
+                    it.summary_en, it.summary_hi = self._emergency_summary(etype, it.place_name, (it.place or {}).get('name_hi'))
+                    if (not it.office_id or it.office_id == self.router.fallback) and DUTY_OFFICE in self.router.offices:
+                        it.office_id = DUTY_OFFICE
+                vec = np.asarray(it.embedding, dtype=np.float32) if it.embedding else self.engine.embedder.embed_one(it.summary_en or it.knn_text)
+                office = self._office(it.office_id)
+                iss, _action, _sim = attach(db, it, vec, self.s, self.engine.embedder.name,
+                                            office['sla_days'] if office else 15, self.s.district_code, at=it.created_at)
+                if iss and not iss.office_id:
+                    iss.office_id = it.office_id
+                audit(db, 'system', 'emergency_linked', 'item', it.id, {'issue': it.issue_id})
+            if orphans:
+                db.commit()
+
+    def _emergency_contacts(self, iss) -> list[dict]:
+        """The helplines the citizens of this issue were told to call (112 first), for the officer to see."""
+        nums: list[str] = []
+        for m in iss.items:
+            if m.status == 'emergency':
+                nums += [n for n in (m.triage or {}).get('contacts', []) if n not in nums]
+        return [{'number': n, **self.lex.contacts.get(n, {})} for n in nums]
 
     def _office(self, oid: str | None) -> dict | None:
         if not oid or oid not in self.router.offices:
@@ -131,8 +191,8 @@ class ArziService:
         for it in q['issues']:
             x, place, tri = it['extraction'], it['place'], it['triage']
             issues.append({'category': x.category, 'subcategory': x.subcategory,
-                           'problem_hi': self._label(x.category, x.subcategory, True) if x.category else None,
-                           'problem_en': self._label(x.category, x.subcategory) if x.category else None,
+                           'problem_hi': self._problem(x, tri, True, unknown=False),
+                           'problem_en': self._problem(x, tri, unknown=False),
                            'place': ({'name': place.name, 'name_hi': place.name_hi, 'area_type': place.area_type,
                                       'kind': place.kind, 'score': round(place.score, 2)} if place.name else None),
                            'duration_days': x.duration_days, 'vulnerable': x.vulnerable,
@@ -162,10 +222,11 @@ class ArziService:
         for p in pc.issues:
             x = p.extraction
             office = p.route.chosen
-            if office is None and p.triage.lane == 'emergency' and p.route.top3:
-                office = p.route.top3[0]   # same office confirm_draft files an emergency with
+            if office is None and p.triage.lane == 'emergency':
+                oid = self._emergency_office(p)   # same office confirm_draft files an emergency with
+                office = self.router.office(oid) if oid else None
             d = x.duration_days
-            it = {'problem_hi': self._label(x.category, x.subcategory, True), 'problem_en': self._label(x.category, x.subcategory),
+            it = {'problem_hi': self._problem(x, p.triage, True), 'problem_en': self._problem(x, p.triage),
                   'place_hi': p.place.name_hi, 'place_en': p.place.name, 'duration_days': d,
                   'vulnerable': x.vulnerable, 'vulnerable_hi': [VULNERABLE_HI.get(v, v) for v in x.vulnerable],
                   'office_en': office.office_name if office else None, 'office_hi': office.office_name_hi if office else None,
@@ -312,18 +373,22 @@ class ArziService:
             for idx, p in enumerate(pc.issues):
                 lane, route = p.triage.lane, p.route
                 office_id = route.chosen.office_id if route.chosen else None
+                x = p.extraction
+                category, subcategory, summary_en, summary_hi = x.category, x.subcategory, x.summary_en, x.summary_hi
                 if lane == 'emergency':
                     status = 'emergency'
-                    office_id = office_id or (route.top3[0].office_id if route.top3 else None)
+                    office_id = office_id or self._emergency_office(p)
+                    if not category:   # fire, missing child...: still an issue, so the officer can open it
+                        category, subcategory = EMERGENCY_CAT, p.triage.emergency_type or 'unknown'
+                        summary_en, summary_hi = self._emergency_summary(subcategory, p.place.name, p.place.name_hi)
                 elif lane == 'route' and office_id:
                     status = 'routed'
                 else:
                     status = 'needs_review'
-                x = p.extraction
                 it = Item(complaint_id=c.id, idx=idx, status=status, lane=lane, priority=p.triage.priority,
-                          category=x.category, subcategory=x.subcategory, place_name=p.place.name,
+                          category=category, subcategory=subcategory, place_name=p.place.name,
                           area_type=p.place.area_type, lat=p.place.lat, lon=p.place.lon, office_id=office_id,
-                          summary_en=x.summary_en, summary_hi=x.summary_hi, knn_text=knn_texts[idx],
+                          summary_en=summary_en, summary_hi=summary_hi, knn_text=knn_texts[idx],
                           extraction=x.model_dump(), place=p.place.model_dump(), triage=p.triage.model_dump(),
                           route=route.model_dump(), created_at=t)
                 db.add(it)
@@ -347,7 +412,7 @@ class ArziService:
                 if status == 'emergency':
                     audit(db, 'system', 'duty_officer_alerted', 'item', it.id,
                           {'type': p.triage.emergency_type, 'contacts': p.triage.contacts})
-                    self._msg(db, c, 'duty_alert', f'Emergency {c.ticket_no}: {x.summary_en}. Confirm and act.',
+                    self._msg(db, c, 'duty_alert', f'Emergency {c.ticket_no}: {summary_en}. Confirm and act.',
                               channel='duty-desk-simulated')
             statuses = {i.status for i in c.items}
             c.status = 'emergency' if 'emergency' in statuses else ('needs_review' if statuses == {'needs_review'} else 'filed')
@@ -475,6 +540,7 @@ class ArziService:
                 'why': (top.triage or {}).get('reasons', []) if top else [],
                 'summary_en': iss.summary_en, 'summary_hi': iss.summary_hi,
                 'emergency': any(m.status == 'emergency' for m in iss.items),
+                'emergency_contacts': self._emergency_contacts(iss),
                 'reopened': iss.status != 'resolved' and bool(self._feedback_counts(iss)['not_fixed'])}
 
     @staticmethod

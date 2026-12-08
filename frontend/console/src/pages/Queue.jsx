@@ -50,7 +50,7 @@ export default function Queue() {
           <div className="alarm" key={e.id}>
             <Icon name="alert" size={22} />
             <div className="grow">
-              <b>Emergency: {e.label}{e.place_name ? `, ${e.place_name}` : ''}.</b> The duty officer has been alerted; a person must
+              <b>Emergency: {e.label}{e.place_name ? `, ${e.place_name}` : ', place not given'}.</b> The duty officer has been alerted; a person must
               confirm it. {e.why[0] && <span className="sm">({e.why[0]})</span>}
             </div>
             <Link className="btn b-al b-sm" to={`/issues/${e.id}`}>Open</Link>
@@ -60,8 +60,8 @@ export default function Queue() {
           <div className="alarm" key={`np-${e.item_id}`}>
             <Icon name="alert" size={22} />
             <div className="grow">
-              <b>Emergency, place unknown: {e.summary_en}</b> <span className="mono sm">{e.ticket_no}</span>. The duty officer has been
-              alerted.
+              <b>Emergency not yet linked to an issue: {e.summary_en}</b> <span className="mono sm">{e.ticket_no}</span>. The duty
+              officer has been alerted; restart the server to link it.
             </div>
           </div>
         ))}
@@ -102,7 +102,7 @@ export default function Queue() {
                       <div className="id">{i.id}</div>
                     </td>
                     <td>
-                      {i.place_name || '–'}
+                      {i.place_name || 'Place not given'}
                       <div className="sm muted">{AREA[i.area_type] || ''}</div>
                     </td>
                     <td>

@@ -1,4 +1,4 @@
-# Arzi v0.4.1
+# Arzi v0.4.2
 
 **Every voice, the right desk.** Arzi is the AI intake, triage and routing engine for Uttar Pradesh's public
 grievances (AI Kaushal 2026, use case *Universal Intake, Triage & Routing Engine*). This repository holds the
@@ -25,7 +25,7 @@ All demo complaints, people and numbers are **synthetic**. Lucknow place names a
 | Citizen app (React PWA, Hindi first, English toggle): voice, typing, photo, read-back, tracking | Built; every path checked in a headless browser at phone size |
 | Officer console (React + Leaflet): queue, issue page, hotspot map, human review, audit log, demo tools | Built; every page checked in a headless browser |
 | 300 labelled synthetic complaints, evaluation with a held-out test split | Built; results below |
-| Office list | 15 of 17 offices verified from public sources, each with its source |
+| Office list | 15 of 18 offices verified from public sources, each with its source |
 | LGD village import | Importer built and tested on a made-up file; **not yet run on a real LGD download** |
 | API contract | Frozen at v0.4 in `docs/API.md` and `docs/openapi.json`, guarded by a test |
 
@@ -63,7 +63,7 @@ server behind HTTPS (for example a tunnel) and set `ARZI_PUBLIC_URL` to that add
 SMS text point to it. Typing, the place list and tracking work over plain HTTP.
 
 ```bash
-make test           # 56 tests, about 10 seconds
+make test           # 61 tests, about 10 seconds
 make eval           # development split of the 300 synthetic complaints
 make browser-check  # both apps driven in Chromium (needs: pip install playwright; python -m playwright install chromium)
 ```
@@ -85,7 +85,9 @@ web manifest and a service worker that caches only the app itself, never API ans
 | Track | Timeline, officer updates, and once resolved: "was it fixed?" A "no" with a comment reopens the issue for everyone linked to it |
 
 An emergency is filed as soon as it is recognised; the citizen sees 112 and the service helpline first and can add
-a phone number afterwards. Without an OpenAI key, voice and photo fail honestly ("this service is not available
+a phone number afterwards. Every emergency becomes an issue the officer can open from the queue: one that no
+department covers (a fire, a medical emergency, a missing child) goes to the duty officer's desk under its own name,
+never as "problem not clear". Without an OpenAI key, voice and photo fail honestly ("this service is not available
 right now, please type") rather than pretending.
 
 ## Officer console
@@ -168,7 +170,7 @@ Officers can review and change these without touching code:
 - `data/categories.yaml`: 10 categories, keywords and subcategories in three languages
 - `data/emergency.yaml`: life-safety phrases with helplines, plus hazards that set a P1 floor
 - `data/scope.yaml`: requests IGRS does not take as grievances, and where to send them
-- `data/offices.yaml`: 17 offices; `verified: true` (15 of them) only with a public source, recorded next to it,
+- `data/offices.yaml`: 18 offices; `verified: true` (15 of them) only with a public source, recorded next to it,
   and a `note` saying what the source does not settle
 - `data/routing.yaml`: category x subcategory x urban or rural to offices, with the reason shown to reviewers
 - `data/gazetteer_lucknow.csv`: 35 places: localities, Gomti Nagar sectors, the 8 blocks, and 3 invented demo villages
@@ -200,7 +202,8 @@ still open). The console shows both on the issue page.
   Plan summary on lmc.up.nic.in), Gram Panchayat (UP Panchayat Raj Act 1947, section 15), District Supply Office,
   Social Welfare, Women Welfare (District Probation Officer), Divyangjan office, Tehsil (UP Revenue Code 2006,
   section 24), CMO, Basic Shiksha Adhikari.
-- Not verified (2): the District Malaria Officer (the office exists, but in the city fogging may be the Nagar
+- Not verified (3): the duty officer's desk (added in v0.4.2 for emergencies no department covers; the alert to it
+  is simulated), the District Malaria Officer (the office exists, but in the city fogging may be the Nagar
   Nigam's) and the district grievance cell (IGRS and 1076 are confirmed, Lucknow's cell page was not found).
 - Helplines are shown to officers only where a government site or a news report gives them: 1533 (city civic
   helpline), 1912 (electricity), 18001212164 (rural water), 14568 (Kalyan Saathi, pensions), 1076 (CM Helpline).
@@ -231,7 +234,7 @@ still open). The console shows both on the issue page.
 - **Rate limits are per address and in memory:** fine for one server, not for several behind a load balancer.
 - **Map tiles** come from OpenStreetMap and need internet; without it issues still appear on a blank background.
 - **Dependencies:** Python 3.12 and newer get the exact versions Arzi was built and evaluated with; 3.10 and 3.11 get
-  the newest versions that still support them (marked lines in `requirements.txt`), and all 56 tests pass on each.
+  the newest versions that still support them (marked lines in `requirements.txt`), and all tests pass on each.
   `opentelemetry-api` is pinned to 1.45.0 because 1.46.0 breaks FastAPI 0.165.0's built-in telemetry (API requests
   fail with a TypeError). Both were found by clean installs on 5 and 6 December.
 

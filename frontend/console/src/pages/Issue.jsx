@@ -59,7 +59,7 @@ export default function Issue() {
         <div className="row between" style={{ alignItems: 'flex-end' }}>
           <h1 className="h1">
             {d.label}
-            {d.place_name ? `, ${d.place_name}` : ''}
+            {d.place_name ? `, ${d.place_name}` : ', place not given'}
           </h1>
           <span className="mono sm muted">{d.id}</span>
         </div>
@@ -77,6 +77,16 @@ export default function Issue() {
           <StatusChip s={d.status} />
           {d.reopened && <Chip kind="sa" icon="alert">Reopened: a citizen says it is not fixed</Chip>}
         </div>
+        {d.emergency && (
+          <div className="alarm">
+            <Icon name="alert" size={22} />
+            <div className="grow">
+              <b>Emergency: confirm it and act.</b> The citizen was told to call{' '}
+              {(d.emergency_contacts || []).map((c) => `${c.number} (${c.label_en})`).join(', ') || '112'} at once. Arzi's alert
+              to the duty officer is simulated in this version.
+            </div>
+          </div>
+        )}
 
         <div className="card pad" style={{ marginBottom: 14 }}>
           <div className="sec-t">Complaints per 4 hours since the first report</div>
@@ -200,7 +210,7 @@ export default function Issue() {
           <div className="kv" style={{ marginTop: 8 }}>
             {o?.department && <div><span>Department</span><b>{o.department}</b></div>}
             {o?.helpline && <div><span>Helpline</span><b className="mono">{o.helpline}</b></div>}
-            <div><span>Area</span><b>{AREA[d.area_type]}</b></div>
+            <div><span>Area</span><b>{AREA[d.area_type] || 'Not given'}</b></div>
             <div>
               <span>Time limit</span>
               <b className={d.sla_hours_left != null && d.sla_hours_left < 48 ? 'saffron' : ''}>
@@ -209,7 +219,7 @@ export default function Issue() {
             </div>
           </div>
           <div className={`note ${o?.verified ? 'cy' : 'sa'}`} style={{ marginTop: 8 }}>
-            {o?.verified ? 'Office confirmed from a public source.' : 'Default office: the district grievance cell must confirm it.'}
+            {o?.verified ? 'Office confirmed from a public source.' : 'Not yet confirmed from a public source.'}
           </div>
           {o?.note && <div className="sm slate" style={{ marginTop: 6 }}>Still to confirm: {o.note}</div>}
           {o?.source && (

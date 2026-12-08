@@ -72,11 +72,14 @@ def detach(session, item: Item) -> None:
 
 def attach(session, item: Item, vec: np.ndarray, settings, embedder_name: str, office_sla_days: int,
            code: str, at=None) -> tuple[Issue | None, str, float | None]:
-    """Returns (issue, action, similarity) with action attached | created | suggested | skipped."""
-    if not item.category or item.area_type not in ('urban', 'rural'):
+    """Returns (issue, action, similarity) with action attached | created | suggested | skipped.
+    An emergency always gets an issue, so an officer can open it: without a known place it gets one of its
+    own (never merged, because nothing says two such reports are the same event)."""
+    placed = item.area_type in ('urban', 'rural')
+    if not item.category or (not placed and item.status != 'emergency'):
         return None, 'skipped', None
     merge_t, hint_t = settings.cluster_thresholds.get(embedder_name, (0.8, 0.7))
-    best, best_sim = find_best(session, item, vec, settings, embedder_name)
+    best, best_sim = find_best(session, item, vec, settings, embedder_name) if placed else (None, -1.0)
     t = at or now()
     if best is not None and best_sim >= merge_t:
         n = best.member_count

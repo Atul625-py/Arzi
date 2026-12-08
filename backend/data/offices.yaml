@@ -198,6 +198,18 @@ bsa_lko:
   source: "lucknow.nic.in, Basic Shiksha page: 'BSA or the Basic Shiksha Adhikari takes care of the primary education in the government schools', with a Block Education Officer for each block"
   note: null
 
+duty_lko:
+  name_en: Duty officer, district control room
+  name_hi: ड्यूटी अधिकारी, ज़िला नियंत्रण कक्ष
+  short_en: Duty officer
+  department: District administration
+  officer_role: Duty officer
+  sla_days: 1
+  helpline: null
+  verified: false
+  source: null
+  note: "Takes emergencies that no department covers (fire, medical, missing child, gas leak, collapse, violence, drowning). The citizen is told to call 112 at once; Arzi's alert to the duty officer is simulated in this MVP, and who receives it in Lucknow is still to be confirmed."
+
 dgc_lko:
   name_en: District grievance cell, Lucknow
   name_hi: ज़िला शिकायत प्रकोष्ठ, लखनऊ
