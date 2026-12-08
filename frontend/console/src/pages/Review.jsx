@@ -8,8 +8,19 @@ import { Chip, Empty, Loading, Masked, Pr, useToast } from '../ui.jsx'
 import { ago, AREA, CHANNEL_ICON, LANG, num, shortOffice } from '../format.js'
 
 export default function Review() {
-  const { review } = useData()
+  const { review, deskOffice } = useData()
   const [params, setParams] = useSearchParams()
+  if (deskOffice)
+    return (
+      <div>
+        <h1 className="h1">Human review</h1>
+        <div className="note gy" style={{ marginTop: 14, maxWidth: 720 }}>
+          Choosing the office for a complaint Arzi would not route on its own is the district grievance cell's job, so the
+          {' '}{deskOffice.short_en} desk does not act here. Switch the desk to the district grievance cell (officer button, top
+          right) to review.
+        </div>
+      </div>
+    )
   if (!review.data) return <Loading error={review.error} />
   const items = review.data
   const want = Number(params.get('item'))

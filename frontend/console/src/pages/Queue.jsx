@@ -35,12 +35,15 @@ export default function Queue() {
   return (
     <div className="with-rail">
       <div className="col">
-        <h1 className="h1">Priority queue</h1>
-        <p className="sub">Issues first. Complaints about the same problem are grouped, so you act once.</p>
+        <h1 className="h1">Priority queue{d.desk ? `: ${d.desk.short_en}` : ''}</h1>
+        <p className="sub">
+          Issues first. Complaints about the same problem are grouped, so you act once.
+          {d.desk && ` This desk sees ${d.desk.short_en}'s issues only; the district grievance cell sees every office.`}
+        </p>
 
         <div className="stats">
           <div><b>{d.stats.complaints_24h}</b>complaints in 24 h</div>
-          <div><b>{d.stats.open_issues}</b>open issues</div>
+          <div><b>{d.stats.open_issues}</b>{d.desk ? 'open issues at this desk' : 'open issues'}</div>
           <div><b>{pct(d.stats.joined_existing_share)}</b>joined an existing issue</div>
           <div><b>{d.stats.awaiting_review}</b>awaiting review</div>
           <div className={d.stats.near_sla ? 'warn' : ''}><b>{d.stats.near_sla}</b>due within 2 days</div>

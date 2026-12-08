@@ -46,7 +46,7 @@ def macro_f1(pairs: list[tuple[str, str]]) -> float:
     return sum(f1s) / len(f1s) if f1s else 0.0
 
 
-def run(path: str, split: str | None, settings: Settings) -> dict:
+def run(path: str, split: str | None, settings: Settings, on_row=None) -> dict:
     rows = [json.loads(l) for l in Path(path).read_text(encoding='utf-8').splitlines() if l.strip()]
     rows = [r for r in rows if 'text' in r]
     if split:
@@ -55,8 +55,10 @@ def run(path: str, split: str | None, settings: Settings) -> dict:
     settings.db_url = f'sqlite:///{tmp}/eval.db'
     svc = ArziService(settings)
     preds = []
-    for r in rows:
+    for k, r in enumerate(rows):
         d = svc.create_draft(r['text'], synthetic=True)
+        if on_row:          # progress (make tune shows it while the first pass calls the API)
+            on_row(k + 1, len(rows), svc.engine.llm.stats)
         c = d['complaint']
         first = c['issues'][0]
         p = {'id': r.get('id'), 'lane': c['lane'], 'case_type': c['case_type'], 'source': c['extraction_source'],

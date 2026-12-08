@@ -9,7 +9,7 @@ import json
 import logging
 
 from .config import Settings
-from .prompts import ASR_HINT, HANDWRITING_SYSTEM, build_extraction_messages
+from .prompts import ASR_HINT, ASR_SYSTEM, HANDWRITING_SYSTEM, build_extraction_messages
 from .schemas import Extraction, ExtractionLLM
 
 log = logging.getLogger('arzi.llm')
@@ -25,13 +25,16 @@ class LLMClient:
         self.client = client
         if self.client is None and settings.llm_enabled:
             from openai import OpenAI
-            kw = {'api_key': settings.openai_api_key, 'timeout': settings.llm_timeout_s, 'max_retries': 1}
+            # Gemini is reached through its OpenAI-compatible endpoint; its free tier answers 429 when busy, so retry more
+            kw = {'api_key': settings.ai_api_key, 'timeout': settings.llm_timeout_s,
+                  'max_retries': 3 if settings.ai_provider == 'gemini' else 1}
             if settings.openai_base_url:
                 kw['base_url'] = settings.openai_base_url
             self.client = OpenAI(**kw)
         self.cache_dir = settings.cache_dir / 'llm'
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        self.stats = {'calls': 0, 'cache_hits': 0, 'errors': 0, 'input_tokens': 0, 'output_tokens': 0}
+        self.stats = {'calls': 0, 'cache_hits': 0, 'errors': 0, 'input_tokens': 0, 'output_tokens': 0, 'last_error': None}
+        self._last_call = 0.0
         self.purged = self._purge_raw_transcripts()
 
     def _purge_raw_transcripts(self) -> int:
@@ -55,6 +58,14 @@ class LLMClient:
         return self.client is not None
 
     # ---------------------------------------------------------------- cache
+    def _pace(self) -> None:
+        """Space AI calls out (ARZI_LLM_MIN_INTERVAL_S), so a free tier's per-minute limit is not hit."""
+        import time
+        wait = self.s.llm_min_interval_s - (time.monotonic() - self._last_call)
+        if wait > 0:
+            time.sleep(wait)
+        self._last_call = time.monotonic()
+
     def _key(self, *parts) -> str:
         return hashlib.sha256(json.dumps(parts, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
@@ -88,6 +99,7 @@ class LLMClient:
         for attempt in range(2):
             self.stats['calls'] += 1
             try:
+                self._pace()
                 resp = self.client.chat.completions.parse(model=self.s.llm_model, messages=messages,
                                                           response_format=ExtractionLLM, **kw)
                 self._usage(resp)
@@ -102,6 +114,7 @@ class LLMClient:
                 self.stats['errors'] += 1
                 last_err = e
                 name = type(e).__name__
+                self.stats['last_error'] = f'{name}: {str(e)[:200]}'
                 if name in ('APIConnectionError', 'APITimeoutError', 'RateLimitError', 'AuthenticationError',
                             'PermissionDeniedError', 'NotFoundError', 'BadRequestError'):
                     break     # no point repairing: fall back to rules now
@@ -117,6 +130,7 @@ class LLMClient:
         url = f'data:{mime};base64,{base64.b64encode(image).decode()}'
         self.stats['calls'] += 1
         try:
+            self._pace()
             resp = self.client.chat.completions.create(model=self.s.vision_model, messages=[
                 {'role': 'system', 'content': HANDWRITING_SYSTEM},
                 {'role': 'user', 'content': [{'type': 'text', 'text': 'Transcribe this letter.'},
@@ -128,11 +142,45 @@ class LLMClient:
         return (resp.choices[0].message.content or '').strip()
 
     # ---------------------------------------------------------------- speech
+    def _gemini_transcribe(self, audio: bytes, filename: str) -> str:
+        """Gemini has no separate transcription model: the chat model listens to the audio and writes what was said.
+        The OpenAI-compatible endpoint takes WAV, so the note is converted first (one piece; Gemini takes long audio)."""
+        from .audio import to_wav
+        wav = to_wav(audio, filename)[0]
+        self._pace()
+        resp = self.client.chat.completions.create(model=self.s.asr_model, messages=[
+            {'role': 'system', 'content': ASR_SYSTEM},
+            {'role': 'user', 'content': [
+                {'type': 'text', 'text': 'Transcribe this voice note. Words that may occur: ' + ASR_HINT},
+                {'type': 'input_audio', 'input_audio': {'data': base64.b64encode(wav).decode(), 'format': 'wav'}}]}])
+        self._usage(resp)
+        return (resp.choices[0].message.content or '').strip()
+
     def transcribe(self, audio: bytes, filename: str = 'note.webm', language: str | None = 'hi') -> str:
         """Voice -> text. Never cached, for the same reason as photos: the transcript is not masked yet."""
         errors = []
-        if self.available:
+        if self.s.gnani_api_key:      # Gnani Prisma: built for Indian languages and code-mixed speech
+            self.stats['calls'] += 1
+            try:
+                from .audio import gnani_transcribe
+                text = gnani_transcribe(audio, filename, self.s)
+                if text:
+                    return text
+                errors.append('gnani: empty transcript')
+            except Exception as e:   # noqa: BLE001
+                self.stats['errors'] += 1
+                errors.append(f'gnani: {e}')
+        if self.available and self.s.ai_provider == 'gemini':
+            self.stats['calls'] += 1
+            try:
+                return self._gemini_transcribe(audio, filename)
+            except Exception as e:   # noqa: BLE001
+                self.stats['errors'] += 1
+                errors.append(f'{self.s.asr_model}: {type(e).__name__}: {str(e)[:120]}')
+        elif self.available:
             for model in (self.s.asr_model, self.s.asr_fallback_model):
+                if not model:
+                    continue
                 self.stats['calls'] += 1
                 try:
                     kw = {'language': language} if language else {}
@@ -154,4 +202,7 @@ class LLMClient:
             errors.append('local: faster-whisper not installed')
         except Exception as e:   # noqa: BLE001
             errors.append(f'local: {type(e).__name__}')
-        raise LLMError('speech-to-text failed: ' + '; '.join(errors))
+        reason = '; '.join(errors) or 'no speech service is configured (set GNANI_API_KEY or GEMINI_API_KEY)'
+        self.stats['last_speech_error'] = reason
+        log.warning('speech-to-text failed: %s', reason)      # shows in the server's terminal, unlike the 503 body
+        raise LLMError('speech-to-text failed: ' + reason)

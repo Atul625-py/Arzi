@@ -153,9 +153,9 @@ export const STR = {
     somethingWrong: 'कुछ गड़बड़ हुई। फिर से कोशिश करें।',
 
     privacyTitle: 'हम क्या लेते हैं और क्यों',
-    privacyItems: (days) => [
+    privacyItems: (days, services) => [
       'आपकी शिकायत (लिखी, बोली या फ़ोटो): समस्या समझकर सही विभाग तक भेजने के लिए।',
-      'आवाज़ और फ़ोटो को लिखे शब्दों में बदलने के लिए AI सेवा (OpenAI) को भेजा जाता है, अगर AI चालू है। रिकॉर्डिंग, फ़ोटो और उनसे बना कच्चा पाठ रखा नहीं जाता; नंबर और नाम छिपाकर ही कुछ सहेजा या आगे भेजा जाता है।',
+      `आवाज़ और फ़ोटो को लिखे शब्दों में बदलने के लिए बाहर की AI सेवा${services?.length ? ` (${services.join(', ')})` : ''} को भेजा जाता है, अगर AI चालू है। रिकॉर्डिंग, फ़ोटो और उनसे बना कच्चा पाठ रखा नहीं जाता; नंबर और नाम छिपाकर ही कुछ सहेजा या आगे भेजा जाता है।`,
       'लोकेशन, अगर आप दें: जगह पहचानने के लिए।',
       `मोबाइल नंबर, अगर आप दें: SMS से जानकारी देने के लिए। यह ताले में रहता है; अधिकारी कारण लिखकर ही इसे देख सकते हैं, और हर बार रिकॉर्ड होता है। समस्या हल होने के ${days} दिन बाद नंबर मिटा दिया जाता है।`,
       'शिकायत में लिखा आधार, पैन या ईमेल छिपा दिया जाता है और कहीं रखा नहीं जाता।',
@@ -316,9 +316,9 @@ export const STR = {
     somethingWrong: 'Something went wrong. Please try again.',
 
     privacyTitle: 'What we collect and why',
-    privacyItems: (days) => [
+    privacyItems: (days, services) => [
       'Your complaint (typed, spoken or photographed): to understand it and send it to the right office.',
-      'Voice notes and photos are sent to an AI service (OpenAI) to turn them into text, when the AI is switched on. The recording, the photo and that raw text are not kept; only text with numbers and names hidden is saved or sent on.',
+      `Voice notes and photos are sent to an outside AI service${services?.length ? ` (${services.join(', ')})` : ''} to turn them into text, when the AI is switched on. The recording, the photo and that raw text are not kept; only text with numbers and names hidden is saved or sent on.`,
       'Your location, if you share it: to find the place.',
       `Your mobile number, if you give it: to send you updates. It is kept locked; an officer can see it only by writing a reason, and every view is recorded. It is deleted ${days} days after your problem is solved.`,
       'An Aadhaar, PAN or e-mail written in a complaint is hidden and never stored.',

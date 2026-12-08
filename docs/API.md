@@ -18,6 +18,7 @@ renamed.
 | Errors | `{"detail": "message"}` with 400 bad input, 401 officer token missing, 403 wrong tracking code or admin disabled, 404 not found, 409 not allowed in the current state, 429 too many requests, 503 AI service unavailable (the message tells the citizen to type instead). |
 | Privacy | Every text field the API returns is already masked (`text_masked`). A phone number given at filing is sealed in the vault; officers see it only through `POST /api/items/{id}/contact`, with a reason that is logged. **(v0.5)** Only phone numbers are kept: Aadhaar, PAN and e-mail are masked in the text and never stored, and a sealed number is deleted `ARZI_CONTACT_RETENTION_DAYS` (30) days after every problem in the complaint is resolved, each deletion logged. |
 | Officer identity | Header `X-Arzi-Officer: <name>` (URL-encoded, so Hindi names work). If `ARZI_OFFICER_TOKEN` is set, the header must be `<token>:<name>`. This is a shared token for the demo, **not** a login system. |
+| Desk **(v0.5)** | Optional header `X-Arzi-Desk: <office_id>` (from `GET /api/offices`): the office the officer works at. Empty means the district grievance cell. With a desk, the queue, the map and connected problems show that office only; the desk can update or clear an emergency only on its own issues, decide only connected problems that involve it, and open contacts only for its own complaints; choosing the office for a complaint in review stays with the district cell. Refused actions get **403** with the owning office named; an unknown desk gets **400**. The audit log records `<name> (<office> desk)`. Like the officer header, a desk is chosen, not authenticated: it is a view, **not** access control. |
 
 ### Rate limits
 
@@ -241,7 +242,7 @@ the synthetic data. Villages imported from LGD (`python -m arzi.lgd`) have ids s
 
 ## Officer endpoints
 
-All take the `X-Arzi-Officer` header described above.
+All take the `X-Arzi-Officer` header described above, and **(v0.5)** the optional `X-Arzi-Desk` header: every officer screen reads one database, so a change made at one desk is what every other desk reads on its next refresh (the console refreshes every 5 seconds).
 
 | Method and path | What it does |
 | --- | --- |

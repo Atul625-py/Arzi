@@ -140,6 +140,72 @@ with sync_playwright() as p:
         errors.append('issue page: the confirmed incident is not shown')
     pg.screenshot(path=f'{OUT}/4d_issue_incident.png', full_page=True)
 
+    # 4e. (v0.5) desks: two officers at two departments, each sees its own issues, and both read one database, so
+    # a change at one desk shows at the other on its next refresh (every 5 seconds)
+    import re
+    ctx_a = b.new_context(viewport={'width': 1440, 'height': 900})
+    ctx_b = b.new_context(viewport={'width': 1440, 'height': 900})
+    ctx_b.add_init_script("localStorage.setItem('arzi.officer.name', 'Meena'); localStorage.setItem('arzi.officer.desk', 'jalkal_lko')")
+    a, w = ctx_a.new_page(), ctx_b.new_page()
+    for page in (a, w):
+        page.on('console', lambda m: m.type in ('error', 'warning') and not ignorable(m.text) and errors.append(f'{m.type}: {m.text}'))
+        page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
+    a.goto(BASE)
+    a.wait_for_selector('table.tb tbody tr')
+    a.locator('button.av').click()
+    a.fill('#officer-name', 'Ravi')
+    a.select_option('#officer-desk', 'mvvnl_lko')
+    a.get_by_role('button', name='Save').click()
+    a.wait_for_function("document.querySelector('h1') && document.querySelector('h1').innerText.includes('MVVNL')")
+    a.wait_for_timeout(600)
+    rows_a = a.locator('table.tb tbody tr').all_inner_texts()
+    print('MVVNL desk queue:', len(rows_a), 'rows |', a.locator('.jur').inner_text().replace('\n', ' | ')[:80])
+    if not rows_a or not all('MVVNL' in r for r in rows_a):
+        errors.append('desk view: the MVVNL desk shows issues of other offices')
+    if a.locator('nav a', has_text='Human review').count():
+        errors.append('desk view: Human review should be the district cell only')
+    a.screenshot(path=f'{OUT}/4e_desk_mvvnl_queue.png', full_page=True)
+
+    w.goto(BASE + '#/incidents')
+    w.wait_for_selector('.chip')
+    w.get_by_role('button', name=re.compile('^Confirmed')).click()
+    card_w = w.locator('.incident', has_text='Power cut and no water')
+    card_w.wait_for()
+    other_w = card_w.locator('tr', has_text='other department')
+    print('Jal Kal desk sees:', card_w.locator('tbody').inner_text().replace('\n', ' | ').replace('\t', ' ')[:200])
+    if not card_w.locator('tr', has_text='your desk').count() or not other_w.count():
+        errors.append('desk view: the connected problem does not mark your desk and the other department')
+
+    a.goto(BASE + '#/incidents')
+    a.wait_for_selector('.chip')
+    a.get_by_role('button', name=re.compile('^Confirmed')).click()
+    card_a = a.locator('.incident', has_text='Power cut and no water')
+    card_a.wait_for()
+    card_a.locator('tr', has_text='your desk').locator('a').click()
+    a.wait_for_selector('.chart')
+    a.get_by_role('button', name=re.compile('^Post update')).click()
+    a.locator('textarea').fill('Feeder repaired, supply restored by 6 pm')
+    a.locator('.chip', has_text='In progress').click()
+    a.get_by_role('button', name=re.compile('^Send to')).click()
+    a.wait_for_timeout(700)
+    try:      # the Jal Kal desk was not reloaded: its next refresh brings MVVNL's new status
+        w.wait_for_function("[...document.querySelectorAll('.incident tr')].some(r => r.innerText.includes('other department') && r.innerText.includes('In progress'))", timeout=9000)
+        print('synced: the Jal Kal desk now shows the MVVNL issue as', other_w.locator('.chip').last.inner_text())
+    except Exception:  # noqa: BLE001
+        errors.append('desk view: the update at the MVVNL desk did not reach the Jal Kal desk within 9 seconds')
+    w.screenshot(path=f'{OUT}/4e_desk_jalkal_synced.png', full_page=True)
+
+    a.goto(BASE + '#/incidents')
+    a.get_by_role('button', name=re.compile('^Confirmed')).click()
+    a.locator('.incident', has_text='Power cut and no water').locator('tr', has_text='other department').locator('a').click()
+    a.wait_for_selector('.note.other-desk')
+    print('other department issue:', a.locator('.note.other-desk').inner_text()[:120].replace('\n', ' '))
+    if a.get_by_role('button', name=re.compile('^Post update')).count():
+        errors.append('desk view: the MVVNL desk can update a Jal Kal issue')
+    a.screenshot(path=f'{OUT}/4e_desk_other_department.png', full_page=True)
+    ctx_a.close()
+    ctx_b.close()
+
     # 5. audit
     pg.goto(BASE + '#/audit')
     pg.wait_for_selector('table.tb tbody tr')

@@ -661,6 +661,17 @@ class ArziService:
             return {'ticket_no': c.ticket_no, 'resolved': resolved, 'reopened': reopened}
 
     # ================================================================ officers: queue, issues, map
+    # ================================================================ desks (v0.5): one office's view of the console
+    # A desk is the office an officer works at. It filters what the officer sees and limits what they can change:
+    # a desk updates only its own issues, decides only connected problems that involve it, and leaves routing of
+    # unassigned complaints to the district grievance cell (no desk). It is a view chosen in the console, not a
+    # login: officers share one token and are not authenticated (see README, honest limits).
+    def _check_desk(self, desk: str | None, office_id: str | None, what: str = 'this issue') -> None:
+        if desk and office_id != desk:
+            owner = (self._office(office_id) or {}).get('short_en') or 'no office yet'
+            raise Forbidden(f'{what} belongs to {owner}, not to your desk; only that desk or the district grievance '
+                            'cell can change it')
+
     def _incident_dict(self, db, inc: Incident, with_issues: bool = True) -> dict:
         rule = INC.rule_of(inc)
         out = {'id': inc.id, 'kind': inc.kind, 'link_id': inc.link_id, 'label_en': rule.get('label_en', inc.link_id),
@@ -676,7 +687,8 @@ class ArziService:
                 if i:
                     o = self._office(i.office_id)
                     out['issues'].append({'id': i.id, 'label': self._label(i.category, i.subcategory),
-                                          'place_name': i.place_name, 'office': o['short_en'] if o else None,
+                                          'place_name': i.place_name, 'office_id': i.office_id,
+                                          'office': o['short_en'] if o else None,
                                           'office_name': o['name_en'] if o else None, 'priority': i.priority,
                                           'status': i.status, 'member_count': i.member_count,
                                           'created_at': _iso(i.created_at)})
@@ -689,8 +701,8 @@ class ArziService:
                 out.setdefault(iid, inc)
         return out
 
-    def incidents(self, status: str = 'open') -> dict:
-        """Incident suggestions for officers. 'open' = suggested or confirmed."""
+    def incidents(self, status: str = 'open', desk: str | None = None) -> dict:
+        """Incident suggestions for officers. 'open' = suggested or confirmed. A desk sees those that involve it."""
         with self.Session() as db:
             q = select(Incident).order_by(Incident.seq.desc())
             if status == 'open':
@@ -698,11 +710,20 @@ class ArziService:
             elif status != 'all':
                 q = q.where(Incident.status == status)
             rows = [self._incident_dict(db, i) for i in db.scalars(q)]
-            counts = {s: n for s, n in db.execute(select(Incident.status, func.count(Incident.id)).group_by(Incident.status))}
+            if desk:
+                rows = [r for r in rows if any(x['office_id'] == desk for x in r['issues'])]
+                mine = [self._incident_dict(db, i) for i in db.scalars(select(Incident))]
+                counts: dict = {}
+                for r in mine:
+                    if any(x['office_id'] == desk for x in r['issues']):
+                        counts[r['status']] = counts.get(r['status'], 0) + 1
+            else:
+                counts = {s: n for s, n in db.execute(select(Incident.status, func.count(Incident.id)).group_by(Incident.status))}
             return {'incidents': rows, 'counts': counts,
                     'note': 'Suggestions only: an officer confirms or rejects; issues are never merged and no cause is claimed.'}
 
-    def decide_incident(self, incident_id: str, officer: str, action: str, reason: str = '') -> dict:
+    def decide_incident(self, incident_id: str, officer: str, action: str, reason: str = '',
+                        desk: str | None = None) -> dict:
         reason = (reason or '').strip()
         if action not in ('confirm', 'reject'):
             raise ValueError('action must be confirm or reject')
@@ -712,6 +733,9 @@ class ArziService:
             inc = db.get(Incident, incident_id)
             if not inc:
                 raise NotFound('incident not found')
+            if desk and desk not in {(db.get(Issue, i) or Issue()).office_id for i in inc.issue_ids}:
+                raise Forbidden('this connected problem does not involve your desk; one of its offices or the '
+                                'district grievance cell decides it')
             if inc.status != 'suggested':
                 raise Conflict(f'this suggestion is already {inc.status}')
             inc.status = 'confirmed' if action == 'confirm' else 'rejected'
@@ -757,36 +781,43 @@ class ArziService:
         counts = {bool(r): n for r, n in rows}
         return {'fixed': counts.get(True, 0), 'not_fixed': counts.get(False, 0)}
 
-    def queue(self, limit: int = 100) -> dict:
+    def queue(self, limit: int = 100, desk: str | None = None) -> dict:
         t = now()
         if self._last_purge is None or (t - self._last_purge) > timedelta(minutes=10):
             self.purge_expired_contacts(t)
         with self.Session() as db:
-            issues = db.scalars(select(Issue).where(Issue.status.in_(ACTIVE_ISSUE))).all()
+            q = select(Issue).where(Issue.status.in_(ACTIVE_ISSUE))
+            if desk:
+                q = q.where(Issue.office_id == desk)
+            issues = db.scalars(q).all()
             # fairness: a problem raised one level only because many people reported it never goes ahead of one
             # that is as urgent on its own (a single report from a village with few phones is not buried)
             issues.sort(key=lambda i: (-ORDER.index(i.priority), -ORDER.index(own_priority(i)), -i.member_count,
                                        -i.vulnerable_count, i.created_at))
-            unplaced = db.scalars(select(Item).where(Item.status == 'emergency', Item.issue_id.is_(None))).all()
+            unplaced = [] if desk else db.scalars(select(Item).where(Item.status == 'emergency',
+                                                                      Item.issue_id.is_(None))).all()
             inc = self._incidents_by_issue(db)
+            mine = {v.id: v for k, v in inc.items() if not desk or k in {i.id for i in issues}}
             return {'issues': [self._issue_row(i, t, inc.get(i.id)) for i in issues[:limit]],
-                    'incidents_suggested': sum(1 for x in {v.id: v for v in inc.values()}.values() if x.status == 'suggested'),
+                    'desk': self._office(desk) if desk else None,
+                    'incidents_suggested': sum(1 for x in mine.values() if x.status == 'suggested'),
                     'emergencies_without_place': [{'item_id': i.id, 'ticket_no': i.complaint.ticket_no,
                                                    'summary_en': i.summary_en, 'priority': i.priority} for i in unplaced],
-                    'stats': self._stats(db, t),
+                    'stats': self._stats(db, t, desk),
                     'order_rule': ('Safety first. Then urgency of the problem itself: an issue raised one level because '
                                    f'{BIG_ISSUE} or more people reported it never goes ahead of one as urgent on its own. '
                                    'Then people affected, vulnerable people and time open.')}
 
-    def _stats(self, db, t: datetime) -> dict:
+    def _stats(self, db, t: datetime, desk: str | None = None) -> dict:
         day = t - timedelta(hours=24)
         today = db.scalar(select(func.count(Complaint.id)).where(Complaint.filed_at >= day)) or 0
-        open_issues = db.scalar(select(func.count(Issue.id)).where(Issue.status.in_(ACTIVE_ISSUE))) or 0
+        mine = (lambda q: q.where(Issue.office_id == desk)) if desk else (lambda q: q)  # noqa: E731
+        open_issues = db.scalar(mine(select(func.count(Issue.id)).where(Issue.status.in_(ACTIVE_ISSUE)))) or 0
         clustered = db.scalar(select(func.count(Item.id)).where(Item.issue_id.is_not(None))) or 0
         joined = sum(max(0, i.member_count - 1) for i in db.scalars(select(Issue).where(Issue.status != 'merged')))
         review = db.scalar(select(func.count(Item.id)).where(Item.status == 'needs_review')) or 0
         near = 0
-        for iss in db.scalars(select(Issue).where(Issue.status.in_(ACTIVE_ISSUE))):
+        for iss in db.scalars(mine(select(Issue).where(Issue.status.in_(ACTIVE_ISSUE)))):
             if iss.sla_due and (iss.sla_due - t) < timedelta(days=2):
                 near += 1
         filed_items = db.scalar(select(func.count(Item.id))) or 0
@@ -851,13 +882,14 @@ class ArziService:
                 'triage_reasons': (it.triage or {}).get('reasons', []), 'asked': payload.get('asked') or [],
                 'problem_en': self._label(it.category, it.subcategory)}
 
-    def post_update(self, issue_id: str, officer: str, text: str, status: str) -> dict:
+    def post_update(self, issue_id: str, officer: str, text: str, status: str, desk: str | None = None) -> dict:
         if status not in ('assigned', 'in_progress', 'resolved'):
             raise ValueError('status must be assigned, in_progress or resolved')
         with self.lock, self.Session() as db:
             iss = db.get(Issue, issue_id)
             if not iss:
                 raise NotFound('issue not found')
+            self._check_desk(desk, iss.office_id)
             db.add(IssueUpdate(issue_id=iss.id, officer=officer, text=text, status_after=status))
             iss.status = status
             if status == 'resolved':
@@ -878,7 +910,7 @@ class ArziService:
             db.commit()
             return {'issue_id': iss.id, 'status': iss.status, 'notified_citizens': len(notified)}
 
-    def clear_emergency(self, issue_id: str, officer: str, reason: str) -> dict:
+    def clear_emergency(self, issue_id: str, officer: str, reason: str, desk: str | None = None) -> dict:
         """An officer decides an emergency is not one. Only a person can do this, with a written reason, and it
         is logged. The complaints stay urgent (P1). Those with a department stay with it; those that only had the
         duty officer go to review, where a person chooses the office."""
@@ -889,6 +921,7 @@ class ArziService:
             iss = db.get(Issue, issue_id)
             if not iss:
                 raise NotFound('issue not found')
+            self._check_desk(desk, iss.office_id)
             ems = [m for m in iss.items if m.status == 'emergency']
             if not ems:
                 raise Conflict('this issue has no emergency to clear')
@@ -923,13 +956,16 @@ class ArziService:
             return {'issue_id': iss.id, 'status': iss.status, 'priority': iss.priority,
                     'sent_to_review': len(to_review), 'review_items': [m.id for m in to_review], 'logged': True}
 
-    def map_data(self, days: float = 7) -> dict:
+    def map_data(self, days: float = 7, desk: str | None = None) -> dict:
         t = now()
         since = t - timedelta(days=days)
         with self.Session() as db:
-            issues = db.scalars(select(Issue).where(Issue.last_seen >= since, Issue.status.in_(ACTIVE_ISSUE))).all()
-            points = [{'lat': i.lat, 'lon': i.lon, 'category': i.category}
-                      for i in db.scalars(select(Item).where(Item.created_at >= since, Item.lat.is_not(None)))]
+            qi = select(Issue).where(Issue.last_seen >= since, Issue.status.in_(ACTIVE_ISSUE))
+            qp = select(Item).where(Item.created_at >= since, Item.lat.is_not(None))
+            if desk:
+                qi, qp = qi.where(Issue.office_id == desk), qp.where(Item.office_id == desk)
+            issues = db.scalars(qi).all()
+            points = [{'lat': i.lat, 'lon': i.lon, 'category': i.category} for i in db.scalars(qp)]
             return {'issues': [self._issue_row(i, t) for i in issues if i.lat is not None], 'points': points}
 
     # ================================================================ officers: human review and learning
@@ -990,7 +1026,10 @@ class ArziService:
 
     def review_decision(self, item_id: int, action: str, reviewer: str, office_id: str | None = None,
                         category: str | None = None, subcategory: str | None = None, splits: list[dict] | None = None,
-                        reason: str = '', question: str | None = None) -> dict:
+                        reason: str = '', question: str | None = None, desk: str | None = None) -> dict:
+        if desk:
+            raise Forbidden('choosing the office for a complaint is the district grievance cell\'s job; '
+                            'switch the console to the district cell to do it')
         with self.lock, self.Session() as db:
             it = db.get(Item, item_id)
             if not it:
@@ -1053,13 +1092,14 @@ class ArziService:
                     'examples_in_memory': len(self.engine.memory.items)}
 
     # ================================================================ privacy: sealed contact details
-    def open_contact(self, item_id: int, officer: str, reason: str) -> dict:
+    def open_contact(self, item_id: int, officer: str, reason: str, desk: str | None = None) -> dict:
         if len((reason or '').strip()) < 5:
             raise ValueError('a reason is required to see contact details')
         with self.lock, self.Session() as db:
             it = db.get(Item, item_id)
             if not it:
                 raise NotFound('item not found')
+            self._check_desk(desk, it.office_id, 'this complaint')
             rows = db.scalars(select(VaultEntry).where(VaultEntry.complaint_id == it.complaint_id,
                                                        VaultEntry.type == 'PHONE')).all()
             phones = [self.fernet.decrypt(r.value_enc.encode()).decode() for r in rows]
@@ -1092,7 +1132,14 @@ class ArziService:
                 'embedder': self.engine.embedder.name, 'district': self.s.district, 'counts': counts,
                 'llm_stats': self.engine.llm.stats,
                 'privacy': {'contact_retention_days': self.s.contact_retention_days, 'stored_identifiers': sorted(VAULT_TYPES),
-                            'voice_and_photos_kept': False},
+                            'voice_and_photos_kept': False, 'outside_ai_services': self.s.outside_ai_services},
+                'ai': {'provider': self.s.ai_provider if self.engine.llm.available else None,
+                       'warnings': getattr(self.s, 'warnings', []),
+                       'last_speech_error': self.engine.llm.stats.get('last_speech_error'),
+                       'speech': self.s.speech_services or ['none: voice notes need a key, or faster-whisper installed'],
+                       'embedder': self.engine.embedder.name,
+                       'thresholds': ('tuned on the development split' if self.s.thresholds_tuned(self.engine.embedder.name)
+                                      else 'provisional: run python -m eval.tune_thresholds and set the values it prints')},
                 'integration': {'api': '/api/v1/analyze', 'demo_key_enabled': not self.s.partner_keys and self.s.partner_demo_key}}
 
     def reset(self) -> None:

@@ -4,6 +4,7 @@ import { api } from '../api.js'
 import { errorText, useT } from '../i18n.js'
 import { useApp } from '../state.js'
 import { BackBar, Icon, Spinner } from '../ui.jsx'
+import { toWav16k } from '../wav.js'
 
 const MAX_SECONDS = 120
 const BARS = 28
@@ -47,8 +48,10 @@ export default function Voice() {
         return
       }
       const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm'
-      const file = new File(chunks, `voice-note.${ext}`, { type: type || 'audio/webm' })
+      const recorded = new File(chunks, `voice-note.${ext}`, { type: type || 'audio/webm' })
       setState('sending')
+      const wav = await toWav16k(recorded) // 16 kHz mono WAV: what Gnani and Gemini both read
+      const file = wav ? new File([wav], 'voice-note.wav', { type: 'audio/wav' }) : recorded
       try {
         const d = await api.draftMedia(file, 'audio', app.gps)
         app.setLastText(d.text_masked)

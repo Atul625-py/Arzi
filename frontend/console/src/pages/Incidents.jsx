@@ -4,7 +4,7 @@ import { api } from '../api.js'
 import { useData } from '../data.js'
 import { usePoll } from '../hooks.js'
 import { Icon } from '../icons.jsx'
-import { Chip, Loading, Pr, useToast } from '../ui.jsx'
+import { Chip, Loading, Pr, StatusChip, useToast } from '../ui.jsx'
 import { ago } from '../format.js'
 
 // Suggested incidents (v0.5): different problems, often in different departments, open in the same area in the same
@@ -17,7 +17,8 @@ const TABS = [
 
 export default function Incidents() {
   const [tab, setTab] = useState('suggested')
-  const { data, error, reload } = usePoll(() => api.incidents(tab), [tab], 8000)
+  const { officer, deskOffice } = useData()
+  const { data, error, reload } = usePoll(() => api.incidents(tab), [tab, officer.desk], 5000)
   if (!data) return <Loading error={error} />
   const counts = data.counts || {}
   return (
@@ -27,6 +28,7 @@ export default function Incidents() {
         Arzi suggests when open problems in the same area and the same days are commonly connected, such as a power cut and
         no water. These are suggestions from links the team wrote down, not findings: you confirm or reject each one, issues
         are never merged, and no office changes.
+        {deskOffice && <> At the {deskOffice.short_en} desk you see the ones that involve it; the other office sees the same suggestion and its decision.</>}
       </p>
       <div className="row wrap gap6" style={{ marginBottom: 14 }}>
         {TABS.map(([id, label]) => (
@@ -47,7 +49,9 @@ export default function Incidents() {
 
 export function IncidentCard({ inc, onDone, compact = false }) {
   const toast = useToast()
-  const { refreshAll } = useData()
+  const { refreshAll, officer } = useData()
+  const desk = officer?.desk
+  const involved = !desk || inc.issues.some((i) => i.office_id === desk)
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
@@ -97,8 +101,11 @@ export function IncidentCard({ inc, onDone, compact = false }) {
                 <div className="id">{i.id}</div>
               </td>
               <td className="sm">{i.place_name || '–'}</td>
-              <td className="sm">{i.office || 'Not assigned'}</td>
-              <td><Pr p={i.priority} /></td>
+              <td className="sm">
+                {i.office || 'Not assigned'}
+                {desk && (i.office_id === desk ? <span className="tag-mine">your desk</span> : <span className="tag-other">other department</span>)}
+              </td>
+              <td><Pr p={i.priority} /> <StatusChip s={i.status} /></td>
               <td className="mono sm">{i.member_count}</td>
               <td className="sm muted nw">{ago(i.created_at)}</td>
             </tr>
@@ -116,7 +123,12 @@ export function IncidentCard({ inc, onDone, compact = false }) {
           {inc.reason ? `: ${inc.reason}` : ''}
         </div>
       )}
-      {inc.status === 'suggested' && !rejecting && (
+      {inc.status === 'suggested' && !involved && (
+        <div className="sm slate" style={{ marginTop: 10 }}>
+          This does not involve your desk; one of its offices or the district grievance cell decides it.
+        </div>
+      )}
+      {inc.status === 'suggested' && involved && !rejecting && (
         <div className="row wrap gap6" style={{ marginTop: 10 }}>
           <button className="btn b-pri" disabled={busy} onClick={() => decide('confirm')}>
             <Icon name="check" size={15} />
@@ -126,7 +138,7 @@ export function IncidentCard({ inc, onDone, compact = false }) {
           <span className="sm slate">Confirming links the issues for coordination; each stays with its own office.</span>
         </div>
       )}
-      {inc.status === 'suggested' && rejecting && (
+      {inc.status === 'suggested' && involved && rejecting && (
         <div className="row wrap gap6" style={{ marginTop: 10 }}>
           <input className="inp" style={{ flex: '1 1 320px' }} value={reason} onChange={(e) => setReason(e.target.value)}
                  placeholder="Why are they not related? For example: the pump was repaired, the power cut is elsewhere"

@@ -74,16 +74,27 @@ class HashEmbedder:
 
 
 class OpenAIEmbedder:
+    """OpenAI embeddings, or Gemini's through its OpenAI-compatible endpoint (name 'gemini', batches of 100)."""
     name = 'openai'
 
-    def __init__(self, client, model: str):
-        self.client, self.model = client, model
+    def __init__(self, client, model: str, name: str = 'openai'):
+        self.client, self.model, self.name = client, model, name
+        self.batch = 100 if name == 'gemini' else 128
 
     def embed(self, texts: list[str]) -> np.ndarray:
         vecs = []
-        for i in range(0, len(texts), 128):
-            resp = self.client.embeddings.create(model=self.model, input=texts[i:i + 128])
-            vecs.extend(d.embedding for d in sorted(resp.data, key=lambda d: d.index))
+        for i in range(0, len(texts), self.batch):
+            chunk = texts[i:i + self.batch]
+            resp = self.client.embeddings.create(model=self.model, input=chunk)
+            data = list(resp.data)
+            if len(data) != len(chunk) or any(getattr(d, 'embedding', None) is None for d in data):
+                raise RuntimeError(f'{self.name} embeddings: sent {len(chunk)} texts, got {len(data)} usable vectors back')
+            # OpenAI numbers every vector (index 0..n-1). Gemini's OpenAI-compatible endpoint leaves index empty on
+            # some (found on the first live run, 8 Dec 2026) and returns them in the order sent, so sort only when
+            # every vector is numbered.
+            if all(isinstance(getattr(d, 'index', None), int) for d in data):
+                data.sort(key=lambda d: d.index)
+            vecs.extend(d.embedding for d in data)
         return _normalize(np.array(vecs, dtype=np.float32))
 
 
@@ -148,8 +159,8 @@ class CachedEmbedder:
 def make_embedder(settings: Settings, openai_client=None) -> CachedEmbedder:
     p = settings.embed_provider
     inner = None
-    if p in ('auto', 'openai') and openai_client is not None:
-        inner = OpenAIEmbedder(openai_client, settings.embed_model)
+    if p in ('auto', 'openai', 'gemini') and openai_client is not None:
+        inner = OpenAIEmbedder(openai_client, settings.embed_model, settings.ai_provider)
     elif p in ('auto', 'e5'):
         try:
             inner = E5Embedder()

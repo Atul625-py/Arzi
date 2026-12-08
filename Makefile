@@ -1,4 +1,4 @@
-.PHONY: install run test eval eval-test eval-challenge eval-compare eval-fresh seed reset console console-dev citizen citizen-dev apps api-spec browser-check lgd docker
+.PHONY: install run test tune eval eval-test eval-challenge eval-compare eval-fresh seed reset console console-dev citizen citizen-dev apps api-spec browser-check lgd docker
 
 install:
 	@python -c "import sys; v = sys.version_info[:2]; sys.exit(0 if (3, 10) <= v <= (3, 14) else 'Arzi needs Python 3.10 to 3.14; this is ' + sys.version.split()[0])"
@@ -17,6 +17,11 @@ eval:
 # Held-out split: score it once per round of changes, never tune on it
 eval-test:
 	cd backend && python -m eval.eval data/eval/synthetic_300.jsonl --split test
+
+# Re-tune the grouping cut-offs and the routing gate for the configured AI and embedder (development split only)
+# Free tier: make tune ARGS="--rpm 5 --limit 100" (at most 5 AI requests a minute, about 100 complaints)
+tune:
+	cd backend && python -m eval.tune_thresholds $(ARGS)
 
 # v0.5 challenge set: 51 complaints written by the developer on 8 Dec 2026 (not independent)
 eval-challenge:

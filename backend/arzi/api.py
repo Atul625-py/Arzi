@@ -57,6 +57,24 @@ def officer(x_arzi_officer: str | None = Header(default=None)) -> str:
     return (unquote(raw.split(':', 1)[1]) if ':' in raw else '') or 'officer'
 
 
+def desk(x_arzi_desk: str | None = Header(default=None, description='(v0.5) The office the officer works at (an '
+                                      'office_id). Lists show that office only; changes are limited to its issues. '
+                                      'Empty = the district grievance cell. A view, not a login.')) -> str | None:
+    value = (x_arzi_desk or '').strip()
+    if not value or value == 'district':
+        return None
+    if svc is None or value not in svc.router.offices:
+        raise HTTPException(400, f'unknown desk {value!r}: use an office_id from /api/offices, or leave it empty')
+    return value
+
+
+def acting(who: str = Depends(officer), office: str | None = Depends(desk)) -> tuple[str, str | None]:
+    """The officer's name for the audit log, with the desk they acted from."""
+    if not office:
+        return who, None
+    return f"{who} ({svc.router.offices[office].get('short_en', office)} desk)", office
+
+
 def _run(fn, *a, **kw):
     try:
         return fn(*a, **kw)
@@ -276,8 +294,8 @@ class ClearEmergency(BaseModel):
 
 
 @app.get('/api/queue', tags=['officer'], summary='Issues ranked by priority')
-def queue(s: ArziService = Depends(service), who: str = Depends(officer)):
-    return s.queue()
+def queue(s: ArziService = Depends(service), who: str = Depends(officer), office: str | None = Depends(desk)):
+    return s.queue(desk=office)
 
 
 @app.get('/api/issues/{issue_id}', tags=['officer'])
@@ -286,29 +304,30 @@ def issue(issue_id: str, s: ArziService = Depends(service), who: str = Depends(o
 
 
 @app.post('/api/issues/{issue_id}/update', tags=['officer'], summary='Post one update to every linked citizen')
-def issue_update(issue_id: str, body: UpdateBody, s: ArziService = Depends(service), who: str = Depends(officer)):
-    return _run(s.post_update, issue_id, who, body.text, body.status)
+def issue_update(issue_id: str, body: UpdateBody, s: ArziService = Depends(service),
+                 actor: tuple = Depends(acting)):
+    return _run(s.post_update, issue_id, actor[0], body.text, body.status, desk=actor[1])
 
 
 @app.post('/api/issues/{issue_id}/clear-emergency', tags=['officer'],
           summary='A person decides it is not an emergency (reason required, logged); it stays urgent (P1)')
 def clear_emergency(issue_id: str, body: ClearEmergency, s: ArziService = Depends(service),
-                    who: str = Depends(officer)):
-    return _run(s.clear_emergency, issue_id, who, body.reason)
+                    actor: tuple = Depends(acting)):
+    return _run(s.clear_emergency, issue_id, actor[0], body.reason, desk=actor[1])
 
 
 @app.get('/api/incidents', tags=['officer'],
          summary='Suggested incidents: open issues, often in different departments, that may be connected')
 def incidents(status: str = Query('open', description='open (suggested or confirmed), suggested, confirmed, rejected or all'),
-              s: ArziService = Depends(service), who: str = Depends(officer)):
-    return s.incidents(status)
+              s: ArziService = Depends(service), who: str = Depends(officer), office: str | None = Depends(desk)):
+    return s.incidents(status, desk=office)
 
 
 @app.post('/api/incidents/{incident_id}/decision', tags=['officer'],
           summary='Confirm or reject a suggested incident (a reason is needed to reject); issues are never merged')
 def incident_decision(incident_id: str, body: IncidentDecision, s: ArziService = Depends(service),
-                      who: str = Depends(officer)):
-    return _run(s.decide_incident, incident_id, who, body.action, body.reason)
+                      actor: tuple = Depends(acting)):
+    return _run(s.decide_incident, incident_id, actor[0], body.action, body.reason, desk=actor[1])
 
 
 @app.get('/api/review', tags=['officer'], summary='Complaints waiting for a person to choose the office')
@@ -317,19 +336,21 @@ def review(s: ArziService = Depends(service), who: str = Depends(officer)):
 
 
 @app.post('/api/review/{item_id}/decision', tags=['officer'], summary='Route, re-route, split or ask; the system learns from it')
-def decide(item_id: int, body: Decision, s: ArziService = Depends(service), who: str = Depends(officer)):
-    return _run(s.review_decision, item_id, body.action, who, office_id=body.office_id, category=body.category,
-                subcategory=body.subcategory, splits=body.splits, reason=body.reason, question=body.question)
+def decide(item_id: int, body: Decision, s: ArziService = Depends(service), actor: tuple = Depends(acting)):
+    return _run(s.review_decision, item_id, body.action, actor[0], office_id=body.office_id, category=body.category,
+                subcategory=body.subcategory, splits=body.splits, reason=body.reason, question=body.question,
+                desk=actor[1])
 
 
 @app.post('/api/items/{item_id}/contact', tags=['officer'], summary='Open sealed contact details (reason required, logged)')
-def contact(item_id: int, body: ContactRequest, s: ArziService = Depends(service), who: str = Depends(officer)):
-    return _run(s.open_contact, item_id, who, body.reason)
+def contact(item_id: int, body: ContactRequest, s: ArziService = Depends(service), actor: tuple = Depends(acting)):
+    return _run(s.open_contact, item_id, actor[0], body.reason, desk=actor[1])
 
 
 @app.get('/api/map', tags=['officer'])
-def map_data(days: float = 7, s: ArziService = Depends(service), who: str = Depends(officer)):
-    return s.map_data(days)
+def map_data(days: float = 7, s: ArziService = Depends(service), who: str = Depends(officer),
+             office: str | None = Depends(desk)):
+    return s.map_data(days, desk=office)
 
 
 @app.get('/api/audit', tags=['officer'])

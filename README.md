@@ -24,7 +24,7 @@ All demo complaints, people and numbers are **synthetic**. Lucknow place names a
 | Citizen tracking with a 6-character code, "was it fixed?" feedback that reopens the issue | Built, tested |
 | Encrypted contact vault (opened only with a logged reason), hash-chained audit log | Built, tested |
 | Rate limits on the citizen endpoints | Built, tested |
-| OpenAI: structured extraction with evidence check, handwriting reading, speech-to-text, embeddings, cache | Built; tested against a stub; **live test when credits arrive** |
+| AI providers: OpenAI or Gemini (structured extraction with evidence check, handwriting reading, speech-to-text, embeddings, cache); Gnani Prisma for voice | Built; tested against stand-ins; **live test needs keys** (v0.5 added Gemini and Gnani) |
 | Citizen app (React PWA, Hindi first, English toggle): voice, typing, photo, read-back, tracking | Built; every path checked in a headless browser at phone size |
 | Officer console (React + Leaflet): queue, issue page, hotspot map, human review, audit log, demo tools | Built; every page checked in a headless browser |
 | 300 labelled synthetic complaints, evaluation with a held-out test split | Built; results below |
@@ -34,6 +34,7 @@ All demo complaints, people and numbers are **synthetic**. Lucknow place names a
 | Evidence for officers | v0.5: the words behind each fact highlighted in the masked complaint; facts nobody said marked "Not said"; the rule and its source |
 | Personal cases | v0.5: two people's pensions, certificates or ration cards are never merged into one issue |
 | Privacy | v0.5: only phone numbers are sealed, and deleted 30 days after the problem is resolved; voice transcripts and photo text are not cached |
+| Desk views | v0.5: an officer picks a desk (one office) or the district grievance cell; the queue, map and connected problems show that office only, a desk changes only its own issues, and every desk reads one database, so a change at one desk shows at the others within 5 seconds. A view, not a login |
 | Connected problems | v0.5: suggests when open problems in different departments are commonly connected (a power cut and no water in one area); an officer confirms or rejects; nothing is merged |
 | Integration API | v0.5: `POST /api/v1/analyze` for existing systems (API key, rate limit, repeat-safe, batch, hand-off); a simulated example portal at `/partner/` |
 | Responsibility rules | v0.5: every routing rule has an id, a reason and what it rests on (`data/routing.yaml`); the kind of road decides Nagar Nigam, PWD, Gram Panchayat or NHAI |
@@ -53,7 +54,7 @@ and make it again.
 cd backend
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp ../.env.example .env                                 # works without a key; add OPENAI_API_KEY when credits arrive
+cp ../.env.example .env                                 # works without a key; for Gemini see "Switching the AI on"
 cd ..
 make apps                                               # builds frontend/console/dist and frontend/citizen/dist
                                                         # no make (Windows)? run npm install && npm run build in each
@@ -80,7 +81,7 @@ SMS text point to it. Typing, the place list and tracking work over plain HTTP.
 same addresses. Settings come from `backend/.env` at run time; no key or database goes into the image.
 
 ```bash
-make test           # 157 tests, about 20 seconds
+make test           # 171 tests, about 30 seconds
 make eval           # development split of the 300 synthetic complaints
 make eval-compare   # v0.5 against a keyword lookup, kNN alone and v0.4.2 (see backend/eval/RESULTS.md)
 make browser-check  # both apps driven in Chromium (needs: pip install playwright; python -m playwright install chromium)
@@ -248,16 +249,39 @@ still open). The console shows both on the issue page.
   helpline), 1912 (electricity), 18001212164 (rural water), 14568 (Kalyan Saathi, pensions), 1076 (CM Helpline),
   1033 (national highways).
 
-## When the OpenAI credits arrive
+## Switching the AI on: Gemini or OpenAI, and Gnani for voice
 
-1. Put the key and the model names you were given in `backend/.env`. Every model name is configurable.
-2. Check `GET /api/health`: `llm` should be `true` and the embedder `openai`.
-3. Run the stub-free checks: about 20 typed complaints, 10 Hinglish voice notes and 5 handwritten letters, plus the
-   challenge set (`make eval-challenge`), so the AI's own "danger now" reading is measured.
-4. Re-run `make eval`. Every response is cached under `data/cache`, so re-runs cost nothing. `llm_stats` in
-   `/api/health` and in the eval output show tokens used.
-5. Cosine scales differ between embedders, so re-tune `ARZI_MERGE_OPENAI`, `ARZI_HINT_OPENAI` and
-   `ARZI_GATE_THRESHOLD` on the dev split only. Score the test split once at the end (`make eval-test`).
+Without a key Arzi runs on its keyword rules. With one, an AI model reads complaints (and photos of letters), and
+voice notes become text. **Gemini** works through its OpenAI-compatible endpoint, so the code path is the one already
+tested for OpenAI. Gemini has no separate transcription model: the same model listens to the voice note. **Gnani
+Prisma v3.0**, built for Indian languages and code-mixed speech, is tried first for voice when its key is set.
+
+```bash
+# backend/.env
+ARZI_AI_PROVIDER=gemini            # or openai (the default)
+GEMINI_API_KEY=...                 # from Google AI Studio; models default to gemini-3.5-flash-lite and gemini-embedding-001
+GNANI_API_KEY=...                  # optional: Gnani Prisma first for voice, Gemini if it fails
+```
+
+1. Check `GET /api/health`: `ai.provider` should be `gemini`, `ai.speech` lists who transcribes voice, and
+   `privacy.outside_ai_services` is what the citizen app's privacy notice names.
+2. Re-tune the cut-offs for the new embedder and model: `make tune` (development split only). It first sends one
+   test complaint, so a wrong key or an exhausted quota shows at once. Only its first pass calls the API (one reading
+   per complaint), and it prints progress every 10 complaints; answers are cached, so Ctrl+C loses nothing. On the
+   free tier, pace it: `make tune ARGS="--rpm 5 --limit 100"`. Paste the lines it prints into `backend/.env`.
+3. Run the live checks: about 20 typed complaints, 10 Hinglish voice notes, 5 handwritten letters, and the challenge
+   set (`make eval-challenge`), so the AI's own "danger now" reading is measured. `llm_stats` in `/api/health` shows
+   calls and tokens.
+4. Score the test split once at the end (`make eval-test`).
+
+**Free tier: demo data only.** On Gemini's unpaid tier Google may use what is sent to improve its products, and
+human reviewers may read it. Arzi masks names and numbers in typed text before any AI call, but voice notes and
+photos go out as recorded. Use made-up complaints on the free tier; real complaints need the paid tier (or another
+provider under a proper agreement). Gnani's data terms should be checked the same way before real use.
+
+**Voice format:** the citizen app converts each recording to 16 kHz mono WAV in the browser (Gnani does not read
+WebM), and the server cuts it into pieces of at most 29 seconds for Gnani, whose REST API takes 30 seconds per
+request. Other formats are converted with ffmpeg if it is installed.
 
 ## Decisions and honest limits
 
@@ -273,7 +297,9 @@ still open). The console shows both on the issue page.
   until a real LGD file is imported.
 - **Simulated in the MVP:** SMS and WhatsApp delivery (messages are stored and shown), the duty-officer page, the
   IGRS hand-off and the partner portal at `/partner/`. The integration API is real, but no government system calls
-  it. Officer access is a shared token; there are no accounts.
+  it. Officer access is a shared token; there are no accounts. **Desks are a view, not access control:** anyone with
+  the console can pick any desk, so the server's desk rules stop mistakes, not a determined user. Accounts with an
+  office attached are the next step before any real deployment.
 - **Docker:** the files are written and the compose file validates, but the image has not been built; build it once on
   a laptop before the demo depends on it.
 - **Rate limits are per address and in memory:** fine for one server, not for several behind a load balancer.

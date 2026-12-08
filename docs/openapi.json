@@ -429,6 +429,24 @@
        ],
        "title": "X-Arzi-Officer"
       }
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
      }
     ],
     "responses": {
@@ -541,6 +559,24 @@
        ],
        "title": "X-Arzi-Officer"
       }
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
      }
     ],
     "requestBody": {
@@ -607,6 +643,24 @@
        ],
        "title": "X-Arzi-Officer"
       }
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
      }
     ],
     "requestBody": {
@@ -676,6 +730,24 @@
        ],
        "title": "X-Arzi-Officer"
       }
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
      }
     ],
     "responses": {
@@ -732,6 +804,24 @@
        ],
        "title": "X-Arzi-Officer"
       }
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
      }
     ],
     "requestBody": {
@@ -845,6 +935,24 @@
        ],
        "title": "X-Arzi-Officer"
       }
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
      }
     ],
     "requestBody": {
@@ -911,6 +1019,24 @@
        ],
        "title": "X-Arzi-Officer"
       }
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
      }
     ],
     "requestBody": {
@@ -978,6 +1104,24 @@
        ],
        "title": "X-Arzi-Officer"
       }
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
      }
     ],
     "responses": {

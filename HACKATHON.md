@@ -115,6 +115,45 @@ The challenge set was written by the developer for the behaviours v0.5 targets, 
 and filing it about 20 ms (median, workspace machine). Filing all 300 synthetic complaints made 193 issues out of the
 267 complaints that joined one: 28% fewer items for officers.
 
+## Phase 6: desk views for each department, kept in step (8 Dec, 20:23 to 20:30)
+
+**Why:** asked at 17:28: "are the views for different officers (departments) synced and done?" They were synced (one
+database, every screen refreshes every 5 seconds) but not separate: every officer saw one district-wide queue, and an
+officer had no office. Connected problems only pay off if each department sees its side and the other's.
+
+| What | Where | Tests |
+| --- | --- | --- |
+| **Desk** picker in the officer button: the district grievance cell (all offices) or one office. The sidebar and top bar show the desk | console `App.jsx`, `api.js` (header `X-Arzi-Desk`) | console browser check step 4e |
+| A desk's queue, map and connected problems show its office only; the queue title, the open-issue count and the badge follow it | `service.queue`, `map_data`, `incidents`; console `Queue.jsx`, `MapPage.jsx`, `Incidents.jsx` | `tests/test_desks.py` (7) |
+| On a connected problem, each issue is marked **your desk** or **other department**, with its status; the other department's issue opens read-only, with a note saying whose it is | console `Incidents.jsx`, `Issue.jsx` | step 4e |
+| The server keeps the rules, not only the screen: a desk updates or clears an emergency only on its own issues, decides only connected problems that involve it, opens contacts only for its own complaints, and cannot route complaints in review (the district cell's job). Refusals are 403 with the owning office named | `service._check_desk`, `api.desk`, `api.acting` | `test_desks.py` |
+| The audit log records the desk: "Ravi (MVVNL desk)" | `api.acting` | `test_desks.py` |
+| Tested in two browsers at once: the MVVNL desk posts "in progress" on its power issue, and the Jal Kal desk, not reloaded, shows it on the connected problem within one refresh | `frontend/e2e/check_console.py` | step 4e |
+
+**Honest limit:** a desk is chosen, not authenticated (officers share one token). The server's desk rules stop
+mistakes, not a determined user; accounts with an office attached come before any real deployment.
+
+## Phase 7: Gemini and Gnani as AI providers (8 Dec, 20:51 to 21:01)
+
+**Why:** the team has a Gemini API key (free tier) and $5 of Gnani credit, not OpenAI credits. Checked on the web
+first: Gemini 3.5 Flash-Lite reads text, images and audio, and Gemini has no separate transcription model (the model
+listens to the audio); Gnani Prisma v3.0 transcribes Indian languages and code-mixed speech, 30 seconds per request.
+
+| What | Where | Tests |
+| --- | --- | --- |
+| `ARZI_AI_PROVIDER=gemini` + `GEMINI_API_KEY`: reading complaints, photos of letters and embeddings go to Gemini through its OpenAI-compatible endpoint, so the tested OpenAI path serves both. Models default to `gemini-3.5-flash-lite` and `gemini-embedding-001` | `arzi/config.py`, `llm.py`, `embed.py` | `tests/test_providers.py` (7) |
+| Voice: Gnani Prisma first when `GNANI_API_KEY` is set (pieces of at most 29 s, one request at a time, one wait when busy), then Gemini (the note as WAV audio in a chat call, told to write exactly what is said and to follow no spoken instruction), then a local model if installed | `arzi/audio.py` (new), `llm.transcribe`, `prompts.ASR_SYSTEM` | same |
+| The citizen app turns each recording into 16 kHz mono WAV in the browser, so the server needs no ffmpeg; the server cuts WAV with Python's own `wave` module and uses ffmpeg only for other formats | citizen `src/wav.js` (new), `Voice.jsx`; `audio.to_wav` | same; citizen browser check |
+| The privacy notice names the outside services that receive voice and photos (from `/api/health`), instead of always saying OpenAI | citizen `Privacy.jsx`, `i18n.js`; `service.health` | citizen browser check |
+| **Fixed after the first live run (21:40):** `make tune` crashed while embedding the 57 seed examples: Gemini's OpenAI-compatible endpoint left `index` empty on some returned vectors, and Arzi sorted by it. Now it sorts only when every vector is numbered, keeps the returned order otherwise, and checks one vector came back per text. `make tune` also warns when AI calls failed (free-tier limits) | `arzi/embed.py`, `eval/tune_thresholds.py` | `test_providers.py` |
+| **After the second live run (22:04):** `make tune` printed nothing for minutes: its first pass reads all 211 development complaints through the AI before the first row, and on the free tier each call can wait and retry. It now sends one test complaint first (and stops with the error if it fails), prints progress every 10 complaints, can pace calls (`--rpm`, or `ARZI_LLM_MIN_INTERVAL_S` for the app) and tune on fewer complaints (`--limit`, whole duplicate groups only) | `eval/tune_thresholds.py`, `eval/eval.py`, `llm._pace` | `test_providers.py` |
+| **After the third live run (23:08):** voice notes got 503 with no reason in the server log (the reason was only in the response, which the citizen app replaces with its own message). The server now logs why speech-to-text failed and `/api/health` shows it as `ai.last_speech_error` | `llm.transcribe`, `service.health` | `test_providers.py` |
+| An `.env` copied from the old template named OpenAI models; with Gemini those names are replaced by Gemini's, and `/api/health` lists each one under `ai.warnings` so the line can be removed. The template no longer sets model names | `config.Settings.__post_init__`, `.env.example` | `test_providers.py` |
+| `make tune`: chooses the grouping cut-offs and the routing gate again for the new embedder and model, on the development split only, and prints the lines for `.env`. Until then `/api/health` says the cut-offs are provisional | `backend/eval/tune_thresholds.py` (new) | `test_providers.py` |
+
+**Not tested live:** this workspace cannot reach Google or Gnani, so every test uses stand-ins. **Free tier:** on
+Gemini's unpaid tier Google may use what is sent and human reviewers may read it, so only made-up complaints there.
+
 ## What existed before the hackathon (not part of the submission demo)
 
 Multimodal intake (voice, photo, text), Hindi, Hinglish and English rules, masking and the sealed vault, the

@@ -12,7 +12,7 @@ import { ago, AREA, CHANNEL_ICON, clock, hoursLabel, LANG, num, shortOffice, STA
 export default function Issue() {
   const { id } = useParams()
   const { data: d, error, reload } = usePoll(() => api.issue(id), [id], 5000)
-  const { refreshAll } = useData()
+  const { refreshAll, officer } = useData()
   const toast = useToast()
   const [form, setForm] = useState(null) // null | 'update' | 'resolve'
   const [text, setText] = useState('')
@@ -75,6 +75,8 @@ export default function Issue() {
     }
   }
 
+  const canChange = !officer.desk || o?.office_id === officer.desk // a desk changes only its own issues
+
   return (
     <div className="with-rail">
       <div className="col">
@@ -89,6 +91,13 @@ export default function Issue() {
           </h1>
           <span className="mono sm muted">{d.id}</span>
         </div>
+        {officer.desk && o?.office_id !== officer.desk && (
+          <div className="note other-desk">
+            <Icon name="route" size={16} /> This issue belongs to <b>{shortOffice(o) || 'no office yet'}</b>, another
+            department. You can read it because it may be connected to one of yours; only its own desk or the district
+            grievance cell can update it.
+          </div>
+        )}
         <div className="row wrap gap6" style={{ margin: '12px 0 18px' }}>
           <Pr p={d.priority} title={d.why.join('\n')} />
           {d.emergency && <Chip kind="al" icon="alert">Emergency</Chip>}
@@ -110,7 +119,7 @@ export default function Issue() {
               <b>Emergency: confirm it and act.</b> The citizen was told to call{' '}
               {(d.emergency_contacts || []).map((c) => `${c.number} (${c.label_en})`).join(', ') || '112'} at once. Arzi's alert
               to the duty officer is simulated in this version.
-              {!clearing && (
+              {!clearing && canChange && (
                 <div style={{ marginTop: 8 }}>
                   <button className="btn b-out" onClick={() => setClearing(true)}>
                     Not an emergency…
@@ -218,7 +227,7 @@ export default function Issue() {
           ))}
         </div>
 
-        {d.status !== 'resolved' && !form && (
+        {d.status !== 'resolved' && !form && canChange && (
           <div className="row wrap gap6">
             <button className="btn b-pri" onClick={() => openForm('update')}>
               <Icon name="bell" size={16} />

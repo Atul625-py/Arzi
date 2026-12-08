@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import L from 'leaflet'
 import { api } from '../api.js'
+import { useData } from '../data.js'
 import { usePoll } from '../hooks.js'
 import { Icon } from '../icons.jsx'
 import { ApiDown, Pr } from '../ui.jsx'
@@ -24,7 +25,8 @@ function popupHtml(i) {
 
 export default function MapPage() {
   const [days, setDays] = useState(7)
-  const { data, error } = usePoll(() => api.map(days), [days], 15000)
+  const { officer } = useData()
+  const { data, error } = usePoll(() => api.map(days), [days, officer.desk], 15000)
   const [hidden, setHidden] = useState(() => new Set())
   const [tilesDown, setTilesDown] = useState(false)
   const [zoom, setZoom] = useState(11)

@@ -34,18 +34,47 @@ def _f(name: str, default: float) -> float:
     return float(_env(name, str(default)))
 
 
+GEMINI_OPENAI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/'
+
+
+def _provider() -> str:
+    """openai (default) or gemini. Gemini is reached through its OpenAI-compatible endpoint, so one client serves both."""
+    return (_env('ARZI_AI_PROVIDER', 'openai') or 'openai').strip().lower()
+
+
+def _by_provider(openai_default: str, gemini_default: str) -> str:
+    return gemini_default if _provider() == 'gemini' else openai_default
+
+
+# An .env copied from an older template still names OpenAI models; with Gemini those calls would fail.
+OPENAI_MODEL_PREFIXES = ('gpt-', 'chatgpt', 'o1', 'o3', 'o4', 'text-embedding-', 'whisper')
+GEMINI_DEFAULTS = {'llm_model': 'gemini-3.5-flash-lite', 'vision_model': 'gemini-3.5-flash-lite',
+                   'asr_model': 'gemini-3.5-flash-lite', 'embed_model': 'gemini-embedding-001'}
+
+
 @dataclass
 class Settings:
-    # ---- OpenAI (the only paid provider) ----
+    # ---- AI provider: openai or gemini (v0.5). Model names below default to the chosen provider's ----
+    ai_provider: str = field(default_factory=_provider)
     openai_api_key: str | None = field(default_factory=lambda: _env('OPENAI_API_KEY'))
-    openai_base_url: str | None = field(default_factory=lambda: _env('OPENAI_BASE_URL'))
-    llm_model: str = field(default_factory=lambda: _env('ARZI_LLM_MODEL', 'gpt-4.1-mini'))
-    vision_model: str = field(default_factory=lambda: _env('ARZI_VISION_MODEL', _env('ARZI_LLM_MODEL', 'gpt-4.1-mini')))
-    asr_model: str = field(default_factory=lambda: _env('ARZI_ASR_MODEL', 'gpt-4o-mini-transcribe'))
-    asr_fallback_model: str = field(default_factory=lambda: _env('ARZI_ASR_FALLBACK_MODEL', 'whisper-1'))
-    embed_model: str = field(default_factory=lambda: _env('ARZI_EMBED_MODEL', 'text-embedding-3-small'))
+    gemini_api_key: str | None = field(default_factory=lambda: _env('GEMINI_API_KEY'))
+    openai_base_url: str | None = field(default_factory=lambda: _env('OPENAI_BASE_URL', _by_provider(None, GEMINI_OPENAI_URL)))
+    llm_model: str = field(default_factory=lambda: _env('ARZI_LLM_MODEL', _by_provider('gpt-4.1-mini', 'gemini-3.5-flash-lite')))
+    vision_model: str = field(default_factory=lambda: _env('ARZI_VISION_MODEL', _env('ARZI_LLM_MODEL', _by_provider('gpt-4.1-mini', 'gemini-3.5-flash-lite'))))
+    # speech on the provider: OpenAI's transcription models, or a Gemini model that listens to the audio in a chat call
+    asr_model: str = field(default_factory=lambda: _env('ARZI_ASR_MODEL', _by_provider('gpt-4o-mini-transcribe', 'gemini-3.5-flash-lite')))
+    asr_fallback_model: str | None = field(default_factory=lambda: _env('ARZI_ASR_FALLBACK_MODEL', _by_provider('whisper-1', None)))
+    # ---- Gnani Prisma speech-to-text (v0.5): tried first for voice notes when a key is set ----
+    gnani_api_key: str | None = field(default_factory=lambda: _env('GNANI_API_KEY'))
+    gnani_url: str = field(default_factory=lambda: _env('ARZI_GNANI_URL', 'https://api.vachana.ai/stt/v3'))
+    gnani_model: str = field(default_factory=lambda: _env('ARZI_GNANI_MODEL', 'prisma-v3.0'))
+    gnani_language: str = field(default_factory=lambda: _env('ARZI_GNANI_LANGUAGE', 'hi-IN,en-IN'))
+    gnani_format: str = field(default_factory=lambda: _env('ARZI_GNANI_FORMAT', 'codemix'))
+    embed_model: str = field(default_factory=lambda: _env('ARZI_EMBED_MODEL', _by_provider('text-embedding-3-small', 'gemini-embedding-001')))
     llm_temperature: float | None = field(default_factory=lambda: float(_env('ARZI_LLM_TEMPERATURE')) if _env('ARZI_LLM_TEMPERATURE') else None)
     llm_timeout_s: float = field(default_factory=lambda: _f('ARZI_LLM_TIMEOUT_S', 30.0))
+    # seconds to wait between AI calls (v0.5): 60/RPM keeps a free tier under its requests-per-minute limit
+    llm_min_interval_s: float = field(default_factory=lambda: _f('ARZI_LLM_MIN_INTERVAL_S', 0.0))
     use_llm: bool = field(default_factory=lambda: _env('ARZI_USE_LLM', '1') == '1')
 
     # ---- embeddings: auto | openai | e5 | hash ----
@@ -80,13 +109,54 @@ class Settings:
     # (merge, suggest) cosine thresholds per embedder; similarity scales differ between models
     cluster_thresholds: dict = field(default_factory=lambda: {
         'openai': (_f('ARZI_MERGE_OPENAI', 0.55), _f('ARZI_HINT_OPENAI', 0.42)),
+        # provisional until `make tune` is run with a Gemini key (python -m eval.tune_thresholds); health says so
+        'gemini': (_f('ARZI_MERGE_GEMINI', 0.80), _f('ARZI_HINT_GEMINI', 0.70)),
         'e5': (_f('ARZI_MERGE_E5', 0.86), _f('ARZI_HINT_E5', 0.82)),
         'hash': (_f('ARZI_MERGE_HASH', 0.45), _f('ARZI_HINT_HASH', 0.30)),
     })
 
+    def __post_init__(self) -> None:
+        self.warnings: list[str] = []
+        if self.ai_provider != 'gemini':
+            return
+        for name, default in GEMINI_DEFAULTS.items():
+            value = getattr(self, name) or ''
+            if value.lower().startswith(OPENAI_MODEL_PREFIXES):
+                self.warnings.append(f'{name.upper()} in .env is the OpenAI model {value}; using {default} with Gemini. '
+                                     f'Remove the line from .env.')
+                setattr(self, name, default)
+        if (self.asr_fallback_model or '').lower().startswith(OPENAI_MODEL_PREFIXES):
+            self.asr_fallback_model = None
+        if self.openai_base_url and 'api.openai.com' in self.openai_base_url:
+            self.warnings.append('OPENAI_BASE_URL points at OpenAI; using the Gemini endpoint. Remove the line from .env.')
+            self.openai_base_url = GEMINI_OPENAI_URL
+
+    @property
+    def ai_api_key(self) -> str | None:
+        return self.gemini_api_key if self.ai_provider == 'gemini' else self.openai_api_key
+
     @property
     def llm_enabled(self) -> bool:
-        return bool(self.openai_api_key) and self.use_llm
+        return bool(self.ai_api_key) and self.use_llm
+
+    @property
+    def provider_label(self) -> str:
+        return 'Google Gemini' if self.ai_provider == 'gemini' else 'OpenAI'
+
+    @property
+    def speech_services(self) -> list[str]:
+        """Who turns a voice note into text, in the order tried."""
+        out = ['Gnani Prisma'] if self.gnani_api_key else []
+        return out + ([self.provider_label] if self.llm_enabled else [])
+
+    @property
+    def outside_ai_services(self) -> list[str]:
+        """Every outside service that receives a citizen's words, voice or photo (named in the privacy notice)."""
+        return list(dict.fromkeys(self.speech_services + ([self.provider_label] if self.llm_enabled else [])))
+
+    def thresholds_tuned(self, embedder: str) -> bool:
+        """The hash embedder's cut-offs were tuned on the development split; others only when set in .env."""
+        return embedder == 'hash' or bool(_env(f'ARZI_MERGE_{embedder.upper()}'))
 
 
 settings = Settings()

@@ -276,3 +276,10 @@ select.inp { padding: 8px 10px; }
 .incident.suggested { border-color: #f1d3a6; }
 .incident.confirmed { border-color: #9bd5d3; }
 .incident.rejected { opacity: .75; }
+
+/* v0.5 desk views */
+.tag-mine, .tag-other { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.tag-mine { background: #e0f6f8; color: #0b4e57; }
+.tag-other { background: #f2f5fa; color: #3a4560; border: 1px solid #d5dbe7; }
+.note.other-desk { background: #f2f5fa; color: #3a4560; margin: 10px 0 0; display: flex; gap: 8px; align-items: flex-start; }
+.jur .desk-name { display: block; color: #9fe3ea; font-weight: 600; }
