@@ -9,8 +9,8 @@ import json
 import logging
 
 from .config import Settings
-from .prompts import ASR_HINT, ASR_SYSTEM, HANDWRITING_SYSTEM, build_extraction_messages
-from .schemas import Extraction, ExtractionLLM
+from .prompts import ASR_HINT, ASR_SYSTEM, CRITIC_SYSTEM, HANDWRITING_SYSTEM, build_extraction_messages
+from .schemas import Critique, Extraction, ExtractionLLM
 
 log = logging.getLogger('arzi.llm')
 
@@ -123,6 +123,34 @@ class LLMClient:
         raise LLMError(f'extraction failed: {type(last_err).__name__}: {last_err}')
 
     # ---------------------------------------------------------------- handwriting
+    def critique(self, text: str, reading_a: str, reading_b: str) -> dict:
+        """The AI critic (see critic.py): one structured call, cached, only when the two readers disagree."""
+        key = self._key('critic-v1', self.s.llm_model, text, reading_a, reading_b)
+        cached = self._get(key)
+        if cached:
+            return cached
+        if not self.available:
+            raise LLMError('LLM not configured')
+        self.stats['calls'] += 1
+        self.stats['critic_calls'] = self.stats.get('critic_calls', 0) + 1
+        try:
+            self._pace()
+            resp = self.client.chat.completions.parse(model=self.s.llm_model, response_format=Critique, messages=[
+                {'role': 'system', 'content': CRITIC_SYSTEM},
+                {'role': 'user', 'content': f'Complaint (personal details hidden):\n"""{text}"""\n\n'
+                                            f'Reading A (AI reader):\n{reading_a}\n\nReading B (keyword rules):\n{reading_b}'}])
+            self._usage(resp)
+            parsed = resp.choices[0].message.parsed
+            if parsed is None:
+                raise LLMError('no structured output returned')
+        except Exception as e:   # noqa: BLE001
+            self.stats['errors'] += 1
+            self.stats['last_error'] = f'{type(e).__name__}: {str(e)[:200]}'
+            raise LLMError(f'critic failed: {type(e).__name__}') from e
+        out = parsed.model_dump()
+        self._put(key, out)
+        return out
+
     def read_handwriting(self, image: bytes, mime: str = 'image/jpeg') -> str:
         """Photo -> text. Never cached: the text is not masked yet (masking runs on it next, in the pipeline)."""
         if not self.available:

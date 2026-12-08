@@ -1,11 +1,13 @@
 # Arzi in one container: builds the officer console and the citizen app, then runs the API that serves them.
 #
 #   docker compose up --build        then open http://localhost:8000/app, /console and /partner
+#   Render: render.yaml builds this file; see docs/DEPLOY.md
 #
-# Status (8 Dec 2026): written at the hackathon. The image has NOT been built yet: the build workspace has the
-# Docker client but no Docker daemon. Each step below was run by hand there instead (npm ci and build of both apps,
-# pip install on Python 3.12, start-up with the database and cache in a separate folder). Build it once on a laptop
-# before relying on it, and update this note.
+# Status (9 Dec 2026, 03:40 IST): the image has NOT been built yet. The build workspace cannot reach Docker Hub, so the
+# base images cannot be pulled there. Each step below was run by hand instead: npm ci and build of both apps from a
+# clean copy of the zip, pip install on Python 3.12, and start-up as a non-root user with the code read-only, the
+# data in a separate folder, PORT=10000 and the proxy settings below (see docs/DEPLOY.md, "What was tested").
+# Build it once on a laptop or let Render build it, and update this note.
 
 # ---- 1. The two web apps (Node is needed only to build them)
 FROM node:22-slim AS web
@@ -28,14 +30,18 @@ COPY frontend/partner frontend/partner
 COPY --from=web /src/frontend/console/dist frontend/console/dist
 COPY --from=web /src/frontend/citizen/dist frontend/citizen/dist
 
-# Everything Arzi writes (database, caches, the development vault key) goes to /data, a volume.
-# In any real deployment set ARZI_VAULT_KEY and ARZI_OFFICER_TOKEN instead of relying on the defaults.
+# Everything Arzi writes (database, caches, and the vault and session keys when none is set) goes to /data.
+# For anything beyond a demo, set ARZI_VAULT_KEY and ARZI_SESSION_SECRET instead of relying on the generated files.
 RUN useradd --create-home --uid 10001 arzi && mkdir -p /data && chown arzi /data
 ENV ARZI_DB_URL=sqlite:////data/arzi.db ARZI_CACHE_DIR=/data/cache
+# PORT: the host's choice wins (Render sets 10000); 8000 otherwise.
+# FORWARDED_ALLOW_IPS: behind a host's proxy every request arrives from the proxy, so uvicorn must take the visitor's
+# address from X-Forwarded-For. Without it, all visitors share one rate limit (10 logins a minute for everyone).
+ENV PORT=8000 FORWARDED_ALLOW_IPS=*
 VOLUME /data
 USER arzi
 WORKDIR /arzi/backend
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=4)"
-CMD ["uvicorn", "arzi.api:app", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
+  CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:%s/api/health' % os.environ.get('PORT', '8000'), timeout=4)"
+CMD ["sh", "-c", "exec uvicorn arzi.api:app --host 0.0.0.0 --port ${PORT:-8000}"]

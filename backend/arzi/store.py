@@ -210,6 +210,20 @@ class PartnerRequest(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now, index=True)
 
 
+class Officer(Base):
+    """An officer's account (v0.5): a role and, for a desk, its office. The password is stored only as a hash."""
+    __tablename__ = 'officers'
+    username: Mapped[str] = mapped_column(String(32), primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    role: Mapped[str] = mapped_column(String(16))
+    office_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    sessions_from: Mapped[float | None] = mapped_column(Float, nullable=True)   # sessions issued before this have ended
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
 class AuditLog(Base):
     """Append-only, hash-chained: changing an old entry breaks every later hash."""
     __tablename__ = 'audit_log'

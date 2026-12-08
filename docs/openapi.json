@@ -3,7 +3,7 @@
  "info": {
   "title": "Arzi API",
   "description": "Universal Intake, Triage & Routing Engine. All demo data is synthetic.",
-  "version": "0.5.0"
+  "version": "0.6.0"
  },
  "paths": {
   "/api/drafts": {
@@ -406,14 +406,71 @@
     }
    }
   },
-  "/api/queue": {
+  "/api/login": {
+   "post": {
+    "tags": [
+     "officer"
+    ],
+    "summary": "(v0.5) Log in as an officer; returns a session token that expires",
+    "operationId": "login_api_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/me": {
    "get": {
     "tags": [
      "officer"
     ],
-    "summary": "Issues ranked by priority",
-    "operationId": "queue_api_queue_get",
+    "summary": "(v0.5) The logged-in officer: name, role and office",
+    "operationId": "me_api_me_get",
     "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
      {
       "name": "x-arzi-officer",
       "in": "header",
@@ -427,8 +484,144 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/logout": {
+   "post": {
+    "tags": [
+     "officer"
+    ],
+    "summary": "(v0.5) End this officer's sessions",
+    "operationId": "logout_api_logout_post",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
+       "title": "X-Arzi-Officer"
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/queue": {
+   "get": {
+    "tags": [
+     "officer"
+    ],
+    "summary": "Issues ranked by priority",
+    "operationId": "queue_api_queue_get",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
+       "title": "X-Arzi-Officer"
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      },
      {
       "name": "x-arzi-desk",
@@ -443,10 +636,10 @@
          "type": "null"
         }
        ],
-       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
        "title": "X-Arzi-Desk"
       },
-      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
      }
     ],
     "responses": {
@@ -489,6 +682,24 @@
       }
      },
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -501,8 +712,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      }
     ],
     "responses": {
@@ -545,6 +758,24 @@
       }
      },
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -557,8 +788,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      },
      {
       "name": "x-arzi-desk",
@@ -573,10 +806,10 @@
          "type": "null"
         }
        ],
-       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
        "title": "X-Arzi-Desk"
       },
-      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
      }
     ],
     "requestBody": {
@@ -629,6 +862,24 @@
       }
      },
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -641,8 +892,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      },
      {
       "name": "x-arzi-desk",
@@ -657,10 +910,10 @@
          "type": "null"
         }
        ],
-       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
        "title": "X-Arzi-Desk"
       },
-      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
      }
     ],
     "requestBody": {
@@ -673,6 +926,292 @@
       }
      }
     },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/issues/{issue_id}/transfer": {
+   "post": {
+    "tags": [
+     "officer"
+    ],
+    "summary": "'Not our department': move an issue to the office it belongs to (reason required, logged)",
+    "operationId": "transfer_api_issues__issue_id__transfer_post",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Issue Id"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
+       "title": "X-Arzi-Officer"
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransferBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/alerts": {
+   "get": {
+    "tags": [
+     "officer"
+    ],
+    "summary": "For the nodal officer: issues moved between departments twice or more, overdue, due soon or reopened",
+    "operationId": "alerts_api_alerts_get",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
+       "title": "X-Arzi-Officer"
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/analytics": {
+   "get": {
+    "tags": [
+     "officer"
+    ],
+    "summary": "Per office: open, overdue, resolved, time to resolve, reopened, transfers",
+    "operationId": "analytics_api_analytics_get",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 90,
+       "minimum": 1,
+       "default": 14,
+       "title": "Days"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
+       "title": "X-Arzi-Officer"
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
+     },
+     {
+      "name": "x-arzi-desk",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
+       "title": "X-Arzi-Desk"
+      },
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -716,6 +1255,24 @@
       "description": "open (suggested or confirmed), suggested, confirmed, rejected or all"
      },
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -728,8 +1285,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      },
      {
       "name": "x-arzi-desk",
@@ -744,10 +1303,10 @@
          "type": "null"
         }
        ],
-       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
        "title": "X-Arzi-Desk"
       },
-      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
      }
     ],
     "responses": {
@@ -790,6 +1349,24 @@
       }
      },
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -802,8 +1379,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      },
      {
       "name": "x-arzi-desk",
@@ -818,10 +1397,10 @@
          "type": "null"
         }
        ],
-       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
        "title": "X-Arzi-Desk"
       },
-      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
      }
     ],
     "requestBody": {
@@ -865,6 +1444,24 @@
     "operationId": "review_api_review_get",
     "parameters": [
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -877,8 +1474,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      }
     ],
     "responses": {
@@ -921,6 +1520,24 @@
       }
      },
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -933,8 +1550,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      },
      {
       "name": "x-arzi-desk",
@@ -949,10 +1568,10 @@
          "type": "null"
         }
        ],
-       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
        "title": "X-Arzi-Desk"
       },
-      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
      }
     ],
     "requestBody": {
@@ -1005,6 +1624,24 @@
       }
      },
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -1017,8 +1654,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      },
      {
       "name": "x-arzi-desk",
@@ -1033,10 +1672,10 @@
          "type": "null"
         }
        ],
-       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
        "title": "X-Arzi-Desk"
       },
-      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
      }
     ],
     "requestBody": {
@@ -1090,6 +1729,24 @@
       }
      },
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -1102,8 +1759,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      },
      {
       "name": "x-arzi-desk",
@@ -1118,10 +1777,10 @@
          "type": "null"
         }
        ],
-       "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login.",
+       "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account.",
        "title": "X-Arzi-Desk"
       },
-      "description": "(v0.5) The office the officer works at (an office_id). Lists show that office only; changes are limited to its issues. Empty = the district grievance cell. A view, not a login."
+      "description": "(v0.5) For the district grievance cell: show one office (an office_id) as a view. A desk account always works at its own office, taken from the account."
      }
     ],
     "responses": {
@@ -1165,6 +1824,24 @@
       }
      },
      {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
       "name": "x-arzi-officer",
       "in": "header",
       "required": false,
@@ -1177,8 +1854,10 @@
          "type": "null"
         }
        ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
        "title": "X-Arzi-Officer"
-      }
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
      }
     ],
     "responses": {
@@ -1444,12 +2123,60 @@
     ],
     "summary": "Wipe the database (development only)",
     "operationId": "reset_api_admin_reset_post",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
+       "title": "X-Arzi-Officer"
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
         "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
        }
       }
      }
@@ -1463,12 +2190,60 @@
     ],
     "summary": "File the synthetic demo complaints",
     "operationId": "seed_demo_api_admin_seed_demo_post",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "(v0.5) Bearer <session token> from POST /api/login",
+       "title": "Authorization"
+      },
+      "description": "(v0.5) Bearer <session token> from POST /api/login"
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded",
+       "title": "X-Arzi-Officer"
+      },
+      "description": "Open mode only (ARZI_AUTH=open, development): the officer name, URL-encoded"
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
         "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
        }
       }
      }
@@ -1827,6 +2602,28 @@
     ],
     "title": "IncidentDecision"
    },
+   "LoginBody": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Username"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "LoginBody"
+   },
    "PartnerLocation": {
     "properties": {
      "district": {
@@ -1972,6 +2769,27 @@
      "text"
     ],
     "title": "TextDraft"
+   },
+   "TransferBody": {
+    "properties": {
+     "office_id": {
+      "type": "string",
+      "title": "Office Id",
+      "description": "The office it belongs to (an office_id from /api/offices)"
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Reason",
+      "description": "Why it belongs there (at least 10 characters); logged"
+     }
+    },
+    "type": "object",
+    "required": [
+     "office_id",
+     "reason"
+    ],
+    "title": "TransferBody"
    },
    "UpdateBody": {
     "properties": {

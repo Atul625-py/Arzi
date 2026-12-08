@@ -10,6 +10,7 @@ from . import questions as Q
 from .config import Settings, settings as default_settings
 from .embed import make_embedder
 from .extract import run_extraction
+from .critic import settle
 from .guard import neutralize
 from .lexicon import get_lexicon
 from .llm import LLMClient
@@ -69,6 +70,15 @@ class Engine:
         m = mask(text)        # fails closed: if this raises, nothing is sent anywhere
         examples = self.memory.few_shot(m.text) if self.llm.available else []
         x, source, notes = run_extraction(m.text, self.llm, self.lex, self.gaz, examples)
+        reading = {'agreement': 'rules_only'}
+        if source == 'llm' and self.s.routing_mode != 'legacy':
+            # second reader: the keyword rules, free and independent of the AI; the critic only when they differ
+            agreement, chosen, info = settle(self.llm, m.text, x, extract_rules(m.text, self.lex), self.labels)
+            if agreement == 'critic_rules':
+                x, source = chosen, 'rules'
+            if info:
+                notes = notes + [f"AI critic ({agreement.replace('critic_', '')}): {info.get('reason') or info.get('error', '')}"]
+            reading = {'agreement': agreement, 'critic': info or None}
         ignored = neutralize(m.text)[1]
         if ignored:
             notes = notes + [f'ignored instructions written inside the complaint: "{" / ".join(ignored)}"']
@@ -85,7 +95,7 @@ class Engine:
             knn_text = m.text if len(x.issues) == 1 else _issue_text(m.text, ix)
             knn = self.memory.vote(knn_text, self.s.knn_k, self.s.knn_min_sim, self.s.knn_power)
             ctx = dict(tokens=tokens, idx=idx, cats=cats, case_type=x.case_type, place=place, knn=knn, source=source,
-                       safety=safety, danger=x.danger, text=m.text)
+                       safety=safety, danger=x.danger, text=m.text, reading=reading)
             tri, route = self._decide(ix, answers, **ctx)
             if not tri.ask and tri.lane in ('route', 'review') and Q.asked_count(answers) < Q.MAX_QUESTIONS:
                 self._choose_question(tri, ix, answers, ctx)
@@ -109,10 +119,12 @@ class Engine:
                                 extraction_source=source, status=status, lane=lane, issues=processed)
         return Analysis(complaint=pc, mask=m, notes=notes, knn=knns, knn_texts=knn_texts)
 
-    def _decide(self, ix: IssueX, answers: dict, *, tokens, idx, cats, case_type, place, knn, source, safety, danger, text):
+    def _decide(self, ix: IssueX, answers: dict, *, tokens, idx, cats, case_type, place, knn, source, safety, danger, text,
+                reading=None):
         tri = triage_issue(tokens, ix, idx, cats, case_type, place, self.lex, self.s.place_threshold, text=text,
                            safety=safety, answers=answers, danger=danger)
-        route = self.router.decide(ix, place, knn, self.s.gate_threshold, self.labels, source)
+        route = self.router.decide(ix, place, knn, self.s.gate_threshold, self.labels, source, reading=reading,
+                                   mode=self.s.routing_mode)
         if tri.lane == 'route' and not route.auto:
             tri.lane = 'review'
         return tri, route

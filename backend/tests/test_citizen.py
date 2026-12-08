@@ -82,7 +82,8 @@ def test_citizen_api_endpoints(tmp_settings, monkeypatch):
     monkeypatch.setattr(api, 'settings', tmp_settings)
     with TestClient(api.app) as cl:
         assert cl.post('/api/preview', json={'text': WATER}).json()['issues'][0]['category'] == 'water_supply'
-        assert len(cl.get('/api/places').json()) == 35
+        places = cl.get('/api/places').json()
+        assert len([x for x in places if not x['id'].startswith('lgd_')]) == 35   # plus any villages imported from LGD
         d = cl.post('/api/drafts/text', json={'text': WATER}).json()
         ack = cl.post(f"/api/drafts/{d['draft_id']}/confirm", json={'phone': '9876543210'}).json()
         assert cl.get(f"/api/track/{ack['ticket_no']}").status_code == 403

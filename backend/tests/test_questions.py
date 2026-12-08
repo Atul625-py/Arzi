@@ -11,7 +11,7 @@ WATER = 'Gomti Nagar mein paani nahi aa raha'
 def test_a_road_complaint_asks_the_kind_of_road_because_it_decides_the_office(service):
     d = service.create_draft(ROAD)
     q = d['question']
-    assert q['id'] == 'road_type' and [o['id'] for o in q['options']] == ['lane', 'main_road', 'highway']
+    assert q['id'] == 'road_type' and [o['id'] for o in q['options']] == ['lane', 'main_road', 'national_highway', 'state_highway', 'highway']
     offices = {e['option']: e['office'] for e in q['effects']}
     assert offices['lane'] == 'nn_lko_engineering' and offices['highway'] == 'nhai_lko'
     assert 'decides the office' in q['why_en'] and 'NHAI' in q['why_en'] and 'विभाग' in q['why_hi']
@@ -20,7 +20,7 @@ def test_a_road_complaint_asks_the_kind_of_road_because_it_decides_the_office(se
 def test_a_rural_road_offers_village_road_instead_of_main_road(service):
     q = service.create_draft('Rasulpur gaon mein sadak kharab hai')['question']
     opts = {e['option']: e['office'] for e in q['effects']}
-    assert set(opts) == {'lane', 'village_road', 'highway'}
+    assert set(opts) == {'lane', 'village_road', 'national_highway', 'state_highway', 'highway'}
     assert opts['lane'] == 'gp_rural' and opts['village_road'] == 'pwd_lko'
 
 

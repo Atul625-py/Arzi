@@ -33,7 +33,7 @@ function details(d) {
   return Object.entries(d || {})
     .filter(([, v]) => v !== null && v !== '' && !(Array.isArray(v) && !v.length))
     .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? JSON.stringify(v) : v}`)
-    .join(' · ')
+    .join('; ')
 }
 
 // Draft ids are long UUIDs; the first block is enough to tell them apart on screen (the full id is in the tooltip).
@@ -49,7 +49,10 @@ export default function Audit() {
     <div>
       <div className="row between wrap" style={{ alignItems: 'flex-end' }}>
         <div>
-          <h1 className="h1">Audit log</h1>
+          <h1 className="h1">
+            Audit log
+            <span className="hi" lang="hi">कार्रवाई का रिकॉर्ड</span>
+          </h1>
           <p className="sub">
             Every complaint, routing decision, update and view of personal data, newest first. Each entry carries the previous entry's hash,
             so changing an old entry breaks the chain.
@@ -68,7 +71,7 @@ export default function Audit() {
           <tbody>
             {data.entries.map((e) => (
               <tr key={e.id} className={e.action === 'pii_viewed' ? 'pii' : ''}>
-                <td className="mono sm" style={{ whiteSpace: 'nowrap' }}>{clock(e.ts)}</td>
+                <td className="sm slate" style={{ whiteSpace: 'nowrap' }}>{clock(e.ts)}</td>
                 <td className="nw">{e.actor}</td>
                 <td className="nw">
                   {e.action === 'pii_viewed' && <Icon name="eye" size={14} color="#9a5305" style={{ marginRight: 6, verticalAlign: -2 }} />}

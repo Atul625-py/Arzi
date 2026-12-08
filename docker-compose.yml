@@ -8,7 +8,7 @@
 services:
   arzi:
     build: .
-    image: arzi:0.5
+    image: arzi:0.6
     ports:
       - "8000:8000"
     env_file:

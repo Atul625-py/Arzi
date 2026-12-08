@@ -9,4 +9,9 @@ node_modules/
 dist/
 .venv/
 frontend/e2e/shots/
+*.key
+# raw downloads (LGD and other spreadsheets): too large for Git; only the generated backend/data/gazetteer_lgd.csv is kept
+*.xlsx
+*.xls
+LGD*.zip
 *.xlsx/

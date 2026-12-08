@@ -55,6 +55,8 @@ def test_redirect_needs_explicit_insist(service):
 
 def test_review_decision_teaches_memory_and_routes(service):
     service.seed_demo()
+    d = service.create_draft('Alambagh mein highway par bade gaddhe hain', synthetic=True)   # rule: a person confirms
+    service.confirm_draft(d['draft_id'], insist=True)
     review = service.review_queue()
     target = next(r for r in review if r['place'] and r['place'].get('area_type') in ('urban', 'rural'))
     before = len(service.engine.memory.items)
@@ -65,7 +67,8 @@ def test_review_decision_teaches_memory_and_routes(service):
 
 
 def test_review_signals_show_both_knn_numbers(service):
-    """When the two keys disagree, reviewers see the kNN's own top share and its support for the reader's type."""
+    """Legacy gate (kept for comparison): when the two keys disagree, reviewers see both kNN numbers."""
+    service.s.routing_mode = 'legacy'
     service.seed_demo()
     item = next(r for r in service.review_queue() if r['signals'] and not r['signals']['agree']
                 and r['signals']['knn_category'] and r['signals']['model_category'])

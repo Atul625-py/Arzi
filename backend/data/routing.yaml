@@ -1,4 +1,7 @@
 # Responsibility rules (v0.5): which office owns a problem, and why.
+# if_missing (v0.5, optional per rule): what happens when a fact that decides the office (such as the kind of
+# road) is not stated. assume (default): the usual owner gets it and the decision says "ownership assumed";
+# officer: the case goes to the nodal officer. The citizen is asked first when the answer would change the office.
 #
 # A rule matches a problem type (category, subcategory), an area (urban, rural or *) and, since v0.5, facts the
 # citizen said or answered (when:), such as the kind of road. The most specific matching rule wins: a fact

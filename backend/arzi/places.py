@@ -111,6 +111,8 @@ class Gazetteer:
                         continue
                     if n == 1 and len(window) < 5 and r < 100:
                         continue
+                    if r < 100 and p.id.startswith('lgd_'):
+                        continue      # (v0.6) villages imported from LGD match only exactly: 600 names, not checked by hand
                     rural_bonus = 1 if rural and p.area_type == 'rural' else 0
                     rank = (SPECIFICITY.get(p.kind, 1) + rural_bonus, r, n)
                     if best is None or rank > best[0]:

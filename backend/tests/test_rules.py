@@ -88,14 +88,38 @@ def test_routing_table_specificity_and_jurisdiction():
     assert r.lookup('drainage_sewer', 'drain_blocked', 'urban')[0][0] == 'nn_lko_engineering'
 
 
-def test_gate_requires_agreement_and_place():
+def test_routing_is_decided_by_named_checks_and_knn_no_longer_blocks():
+    """v0.5 adaptive routing: the decision is a list of checks; similar past complaints (kNN) cannot block a route."""
     r = get_router()
     x = extract_rules('Gomti Nagar mein paani nahi aa raha', LEX).issues[0]
     place, _ = GAZ.resolve('Gomti Nagar mein paani nahi aa raha')
     agree = {'top': 'water_supply', 'shares': {'water_supply': 0.9}}
     disagree = {'top': 'drainage_sewer', 'shares': {'drainage_sewer': 0.7, 'water_supply': 0.3}}
-    assert r.decide(x, place, agree, 0.6, {}).auto
-    d = r.decide(x, place, disagree, 0.6, {})
-    assert not d.auto and 'disagree' in d.reason and d.top3[0].office_id == 'jalkal_lko'
-    d = r.decide(x, PlaceMatch(score=0.0), agree, 0.6, {})
-    assert not d.auto and d.chosen is None
+    ok = r.decide(x, place, disagree, 0.6, {}, 'rules', reading={'agreement': 'rules_only'})
+    assert ok.auto and all(c['ok'] for c in ok.checks) and ok.chosen.office_id == 'jalkal_lko'
+    d = r.decide(x, place, agree, 0.6, {}, 'llm', reading={'agreement': 'disagree'})
+    assert not d.auto and 'different problems' in d.reason and d.top3[0].office_id == 'jalkal_lko'
+    assert r.decide(x, place, agree, 0.6, {}, 'llm', reading={'agreement': 'critic_ai', 'critic': {'quote': 'paani'}}).auto
+    d = r.decide(x, PlaceMatch(score=0.0), agree, 0.6, {}, 'rules', reading={'agreement': 'rules_only'})
+    assert not d.auto and 'Place not recognised' in d.reason
+    legacy = r.decide(x, place, disagree, 0.6, {}, mode='legacy')       # the v0.4 gate, kept for comparison
+    assert not legacy.auto and 'disagree' in legacy.reason and not legacy.checks
+
+
+def test_a_missing_fact_that_decides_the_office_is_named_not_hidden():
+    """'sadak' in a city: the kind of road decides Nagar Nigam, PWD or NHAI. Arzi routes to the usual owner but says
+    ownership was assumed; a rule can instead send such cases to the nodal officer (if_missing: officer)."""
+    r = get_router()
+    text = 'Aliganj mein sadak par bade gaddhe hain'
+    x = extract_rules(text, LEX).issues[0]
+    place, _ = GAZ.resolve(text)
+    d = r.decide(x, place, {}, 0.5, {}, 'rules', reading={'agreement': 'rules_only'})
+    facts = next(c for c in d.checks if c['id'] == 'facts')
+    assert d.auto and facts['ok'] and facts['warn'] and 'Ownership assumed' in facts['text']
+    row = r.match('roads', x.subcategory, 'urban', r.facts(x))
+    row['if_missing'] = 'officer'
+    try:
+        d = r.decide(x, place, {}, 0.5, {}, 'rules', reading={'agreement': 'rules_only'})
+        assert not d.auto and 'nodal officer' in d.reason
+    finally:
+        row.pop('if_missing')

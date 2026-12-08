@@ -1,0 +1,185 @@
+[
+ {
+  "_note": "SYNTHETIC demo history for Arzi v0.6: invented complaints resolved over the last 90 days, so the time-to-fix estimates and 'fixed nearby' have data in the demo. Lucknow place names are real; the complaints, times and closing notes are made up. Closing notes are in Hindi, as an officer here would write them."
+ },
+ {
+  "days_ago": 80,
+  "fixed_after_hours": 30,
+  "text": "Vibhuti Khand Gomti Nagar mein do din se paani nahi aa raha hai",
+  "note": "टंकी का पंप मोटर ठीक किया गया; सप्लाई बहाल।"
+ },
+ {
+  "days_ago": 66,
+  "fixed_after_hours": 52,
+  "text": "इंदिरा नगर में कल से नल में पानी नहीं आ रहा है",
+  "note": "मुख्य सड़क पर फटी पाइपलाइन बदली गई; सप्लाई बहाल।"
+ },
+ {
+  "days_ago": 52,
+  "fixed_after_hours": 20,
+  "text": "No water supply in Aliganj since yesterday morning",
+  "note": "वाल्व की ख़राबी ठीक की गई; सप्लाई सामान्य।"
+ },
+ {
+  "days_ago": 38,
+  "fixed_after_hours": 76,
+  "text": "Mahanagar mein teen din se paani ki supply band hai",
+  "note": "ख़राब सप्लाई लाइन बदली गई; सप्लाई बहाल।"
+ },
+ {
+  "days_ago": 24,
+  "fixed_after_hours": 44,
+  "text": "Vipul Khand Gomti Nagar mein subah se paani nahi aaya",
+  "note": "टंकी की सफ़ाई के बाद सप्लाई बहाल; इलाके में सप्लाई का समय बताया गया।"
+ },
+ {
+  "days_ago": 10,
+  "fixed_after_hours": 96,
+  "text": "विनय खंड गोमती नगर में चार दिन से पानी नहीं आ रहा",
+  "note": "पंपिंग स्टेशन पर नया पंप लगाया गया; सप्लाई बहाल।"
+ },
+ {
+  "days_ago": 82,
+  "fixed_after_hours": 6,
+  "text": "Aliganj mein raat se bijli nahi hai",
+  "note": "फ़ीडर की ख़राबी ठीक की गई; बिजली बहाल।"
+ },
+ {
+  "days_ago": 68,
+  "fixed_after_hours": 14,
+  "text": "Chinhat mein subah se bijli gayab hai",
+  "note": "ट्रांसफ़ॉर्मर का फ़्यूज़ बदला गया; बिजली बहाल।"
+ },
+ {
+  "days_ago": 54,
+  "fixed_after_hours": 9,
+  "text": "जानकीपुरम में कल रात से बिजली नहीं है",
+  "note": "कटी केबल जोड़ी गई; बिजली बहाल।"
+ },
+ {
+  "days_ago": 40,
+  "fixed_after_hours": 30,
+  "text": "Power cut in Rajajipuram for the whole day",
+  "note": "जला ट्रांसफ़ॉर्मर बदला गया; बिजली बहाल।"
+ },
+ {
+  "days_ago": 26,
+  "fixed_after_hours": 4,
+  "text": "Vishal Khand Gomti Nagar mein bijli nahi hai",
+  "note": "ट्रिप हुआ फ़ीडर फिर चालू किया गया; बिजली बहाल।"
+ },
+ {
+  "days_ago": 12,
+  "fixed_after_hours": 20,
+  "text": "Mahanagar mein kal se bijli nahi hai",
+  "note": "भूमिगत केबल की ख़राबी ठीक की गई; बिजली बहाल।"
+ },
+ {
+  "days_ago": 84,
+  "fixed_after_hours": 70,
+  "text": "Indira Nagar mein street light kharab hai, raat ko andhera rehta hai",
+  "note": "ख़राब एलईडी फ़िटिंग बदली गई।"
+ },
+ {
+  "days_ago": 70,
+  "fixed_after_hours": 120,
+  "text": "Alambagh ki gali mein street light band hai",
+  "note": "खंभे की ढीली वायरिंग ठीक की गई।"
+ },
+ {
+  "days_ago": 56,
+  "fixed_after_hours": 96,
+  "text": "अलीगंज में स्ट्रीट लाइट कई दिन से नहीं जल रही",
+  "note": "टाइमर ठीक किया गया और फ़िटिंग बदली गई।"
+ },
+ {
+  "days_ago": 42,
+  "fixed_after_hours": 48,
+  "text": "Street lights not working in Aashiana",
+  "note": "ख़राब केबल बदली गई; लाइटें जल रही हैं।"
+ },
+ {
+  "days_ago": 28,
+  "fixed_after_hours": 160,
+  "text": "Viram Khand Gomti Nagar mein street light nahi jal rahi",
+  "note": "खंभे पर नई लाइट लगाई गई।"
+ },
+ {
+  "days_ago": 14,
+  "fixed_after_hours": 110,
+  "text": "Kapoorthala mein street light kharab padi hai",
+  "note": "ख़राब एलईडी फ़िटिंग बदली गई।"
+ },
+ {
+  "days_ago": 78,
+  "fixed_after_hours": 40,
+  "text": "Aminabad mein naali chok ho gayi hai",
+  "note": "सफ़ाई टीम ने नाली से गाद निकाली।"
+ },
+ {
+  "days_ago": 64,
+  "fixed_after_hours": 72,
+  "text": "Charbagh ke paas naala band pada hai",
+  "note": "जेटिंग मशीन से रुकावट हटाई गई।"
+ },
+ {
+  "days_ago": 50,
+  "fixed_after_hours": 100,
+  "text": "निशातगंज में नाली जाम है",
+  "note": "नाली साफ़ की गई और गाद हटाई गई।"
+ },
+ {
+  "days_ago": 36,
+  "fixed_after_hours": 30,
+  "text": "Blocked drain near Telibagh market",
+  "note": "नाली से गाद निकाली गई।"
+ },
+ {
+  "days_ago": 22,
+  "fixed_after_hours": 60,
+  "text": "Vinay Khand Gomti Nagar mein naali jam hai",
+  "note": "रुकावट हटाई गई; नाली चालू है।"
+ },
+ {
+  "days_ago": 8,
+  "fixed_after_hours": 90,
+  "text": "Jankipuram mein naali jam ho gayi hai",
+  "note": "सफ़ाई टीम ने नाली से गाद निकाली।"
+ },
+ {
+  "days_ago": 86,
+  "fixed_after_hours": 20,
+  "text": "Alambagh mein kai din se kooda nahi uthaya gaya",
+  "note": "कूड़ा उठाया गया; रोज़ का कलेक्शन फिर शुरू।"
+ },
+ {
+  "days_ago": 72,
+  "fixed_after_hours": 30,
+  "text": "Rajajipuram mein kachra pada hai, gaadi nahi aati",
+  "note": "कूड़ा गाड़ी का रूट फिर शुरू; कूड़ा उठाया गया।"
+ },
+ {
+  "days_ago": 58,
+  "fixed_after_hours": 18,
+  "text": "विकास नगर में कूड़ा नहीं उठाया जा रहा",
+  "note": "कूड़ा उठाया गया।"
+ },
+ {
+  "days_ago": 44,
+  "fixed_after_hours": 48,
+  "text": "Garbage not collected in Indira Nagar for three days",
+  "note": "कूड़ा उठाया गया; कलेक्शन फिर शुरू।"
+ },
+ {
+  "days_ago": 30,
+  "fixed_after_hours": 26,
+  "text": "Vibhuti Khand Gomti Nagar mein kooda nahi utha",
+  "note": "कूड़ा उठाया गया।"
+ },
+ {
+  "days_ago": 16,
+  "fixed_after_hours": 36,
+  "text": "Kaiserbagh mein kooda nahi uthaya gaya",
+  "note": "कूड़ा उठाया गया और जगह साफ़ की गई।"
+ }
+]

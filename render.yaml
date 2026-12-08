@@ -1,0 +1,23 @@
+# Arzi on Render: one free web service, built from the Dockerfile in this repository.
+# In Render: New > Blueprint > choose this repository > Apply. Step by step, with the limits: docs/DEPLOY.md
+#
+# The free plan sleeps after 15 minutes without visitors (the next visit waits up to a minute) and keeps no files:
+# each start loads the synthetic demo data again, so the demo is always complete.
+services:
+  - type: web
+    name: arzi
+    runtime: docker
+    plan: free
+    region: singapore              # the closest Render region to Lucknow
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit      # every push to the branch deploys again
+    envVars:
+      - key: ARZI_SEED_DEMO        # load the synthetic demo complaints when the database is empty
+        value: "1"
+      - key: ARZI_ALLOW_ADMIN      # the demo password is public: nobody may clear or reload the data from the web
+        value: "0"
+      - key: ARZI_SESSION_SECRET   # signs officer logins; Render generates it once
+        generateValue: true
+      # To switch the AI on, add GEMINI_API_KEY (as a secret) and ARZI_AI_PROVIDER=gemini in the dashboard.
+      # A free-tier Gemini key is for made-up data only, and anyone can type into a public citizen app.

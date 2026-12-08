@@ -2,6 +2,7 @@
 
 Needs a fresh database with the demo seeded (see README.md in this folder). Exit code 1 if the page logged errors."""
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,16 @@ BASE = f'{API}/console/'
 OUT = os.environ.get('ARZI_SHOTS', str(Path(__file__).resolve().parent / 'shots' / 'console'))
 Path(OUT).mkdir(parents=True, exist_ok=True)
 errors = []
+
+
+def log_in(page, username, password='arzi-demo'):
+    """(v0.5) Officer accounts: log in with a demo account (synthetic data only)."""
+    page.goto(BASE)
+    page.wait_for_selector('#login-user')
+    page.fill('#login-user', username)
+    page.fill('#login-pass', password)
+    page.get_by_role('button', name='Log in').click()
+    page.wait_for_selector('table.tb tbody tr')
 
 
 def ignorable(text: str) -> bool:
@@ -26,13 +37,29 @@ with sync_playwright() as p:
     failed = []
     pg.on('requestfailed', lambda r: 'openstreetmap' not in r.url and failed.append(r.url))
 
-    # 1. queue
+    # 0. (v0.5) the console opens on the officer login: a wrong password is refused, a demo account logs in
     pg.goto(BASE)
+    pg.wait_for_selector('#login-user')
+    pg.fill('#login-user', 'nodal')
+    pg.fill('#login-pass', 'not-the-password')
+    pg.get_by_role('button', name='Log in').click()
+    pg.wait_for_selector('.note.al')
+    print('wrong password:', pg.locator('.note.al').inner_text())
+    print('demo accounts listed:', pg.locator('.login-demo li').count())
+    pg.screenshot(path=f'{OUT}/0_login.png', full_page=True)
+    pg.locator('.login-demo li', has_text='District grievance cell').get_by_role('button').click()
+    pg.get_by_role('button', name='Log in').click()
+
+    # 1. queue
     pg.wait_for_selector('table.tb tbody tr')
     pg.wait_for_timeout(600)
     pg.screenshot(path=f'{OUT}/1_queue.png', full_page=True)
     rows = pg.locator('table.tb tbody tr').count()
     print('queue rows', rows)
+    aged = pg.locator('table.tb tbody tr', has_text='past time limit')    # (v0.6) ageing
+    print('raised by age:', aged.count(), '|', aged.first.inner_text().replace('\n', ' ')[:120] if aged.count() else '')
+    if not aged.count():
+        errors.append('queue: no issue raised for being past its time limit')
     print('stats', pg.locator('.stats').inner_text().replace('\n', ' | '))
     print('review rail', pg.locator('.rail .card').first.inner_text()[:300].replace('\n', ' | '))
 
@@ -49,6 +76,10 @@ with sync_playwright() as p:
     pg.wait_for_timeout(500)
     print('issue url', pg.url)
     print('issue title', pg.locator('h1').inner_text())
+    took = pg.locator('.kv div', has_text='Similar issues took')       # (v0.6) time to fix
+    print('similar issues took:', took.inner_text().replace('\n', ' ') if took.count() else 'missing')
+    if not took.count():
+        errors.append('issue page: no time-to-fix estimate')
     pg.screenshot(path=f'{OUT}/2_issue.png', full_page=True)
     # (v0.5) the words behind each decision, and the responsibility rule with its source
     if not pg.locator('.evd mark.ev').count():
@@ -145,17 +176,12 @@ with sync_playwright() as p:
     import re
     ctx_a = b.new_context(viewport={'width': 1440, 'height': 900})
     ctx_b = b.new_context(viewport={'width': 1440, 'height': 900})
-    ctx_b.add_init_script("localStorage.setItem('arzi.officer.name', 'Meena'); localStorage.setItem('arzi.officer.desk', 'jalkal_lko')")
     a, w = ctx_a.new_page(), ctx_b.new_page()
     for page in (a, w):
         page.on('console', lambda m: m.type in ('error', 'warning') and not ignorable(m.text) and errors.append(f'{m.type}: {m.text}'))
         page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
-    a.goto(BASE)
-    a.wait_for_selector('table.tb tbody tr')
-    a.locator('button.av').click()
-    a.fill('#officer-name', 'Ravi')
-    a.select_option('#officer-desk', 'mvvnl_lko')
-    a.get_by_role('button', name='Save').click()
+    log_in(w, 'jalkal')          # (v0.5) each desk is an account: the desk comes from the login, not a choice
+    log_in(a, 'mvvnl')
     a.wait_for_function("document.querySelector('h1') && document.querySelector('h1').innerText.includes('MVVNL')")
     a.wait_for_timeout(600)
     rows_a = a.locator('table.tb tbody tr').all_inner_texts()
@@ -206,6 +232,34 @@ with sync_playwright() as p:
     ctx_a.close()
     ctx_b.close()
 
+    # 4f. (v0.5) a transfer, a second one that alerts the nodal officer, the alerts page and analytics
+    tok = pg.request.post(f'{API}/api/login', data={'username': 'nodal', 'password': 'arzi-demo'}).json()['token']
+    q = pg.request.get(f'{API}/api/queue', headers={'Authorization': f'Bearer {tok}'}).json()
+    target = next(i for i in q['issues'] if not i['emergency'] and i['status'] in ('open', 'assigned', 'in_progress'))
+    home, away = target['office']['office_id'], ('nn_lko_engineering' if target['office']['office_id'] != 'nn_lko_engineering' else 'jalkal_lko')
+    for dest in (away, home):
+        pg.goto(BASE + '#/issues/' + target['id'])
+        pg.wait_for_selector('.chart')
+        pg.get_by_role('button', name=re.compile('^Not our department')).click()
+        pg.select_option('select[aria-label="Office to transfer to"]', dest)
+        pg.fill('textarea[aria-label="Reason for the transfer"]', 'Checked on site: the asset belongs to the other office')
+        pg.get_by_role('button', name='Transfer', exact=True).click()
+        pg.wait_for_timeout(800)
+    print('transfer toast:', pg.locator('.toast').last.inner_text())
+    if 'nodal officer' not in pg.locator('.toast').last.inner_text():
+        errors.append('the second transfer did not alert the nodal officer')
+    pg.goto(BASE + '#/alerts')
+    pg.wait_for_selector('h1')
+    pg.wait_for_timeout(600)
+    if not pg.locator('tr', has_text='Moved between departments').count():
+        errors.append('alerts: the issue moved twice is not listed')
+    print('alerts:', pg.locator('.chip').filter(has_text='Moved between').first.inner_text())
+    pg.screenshot(path=f'{OUT}/4f_alerts.png', full_page=True)
+    pg.goto(BASE + '#/analytics')
+    pg.wait_for_selector('.bars')
+    print('analytics rows:', pg.locator('table.tb tbody tr').count(), '|', pg.locator('.stats').inner_text().replace('\n', ' | ')[:120])
+    pg.screenshot(path=f'{OUT}/4f_analytics.png', full_page=True)
+
     # 5. audit
     pg.goto(BASE + '#/audit')
     pg.wait_for_selector('table.tb tbody tr')
@@ -255,11 +309,15 @@ with sync_playwright() as p:
     print('alarms', pg.locator('.alarm').count(), [a.replace('\n', ' ') for a in pg.locator('.alarm').all_inner_texts()])
     pg.screenshot(path=f'{OUT}/7_queue_after.png', full_page=True)
 
-    # officer popover with a Hindi name, then check the audit actor
+    # (v0.5) the account popover, then log out: the console returns to the login and the old session is refused
+    print('sidebar officer', pg.locator('.jur').inner_text().replace('\n', ' | '))
     pg.locator('button.av').click()
-    pg.fill('#officer-name', 'नोडल अधिकारी')
-    pg.get_by_role('button', name='Save').click()
-    print('sidebar officer', pg.locator('.jur b').inner_text())
+    pg.screenshot(path=f'{OUT}/8_account.png', full_page=False)
+    pg.locator('.pop').get_by_role('button', name='Log out').click()
+    pg.wait_for_selector('#login-user')
+    if pg.request.get(f'{API}/api/queue', headers={'Authorization': f'Bearer {tok}'}).status != 401:
+        errors.append('logout: the old session still works')
+    print('logged out: back at the login')
 
     b.close()
 

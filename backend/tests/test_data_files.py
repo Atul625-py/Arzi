@@ -72,3 +72,36 @@ def test_lgd_import_names_missing_columns(tmp_path):
     src.write_text('name,code\nA,1\n', encoding='utf-8')
     with pytest.raises(ValueError, match='village_name'):
         import_lgd(src, 'Lucknow', tmp_path / 'out.csv')
+
+
+def test_lgd_import_reads_the_excel_file_from_lgdirectory(tmp_path):
+    """(v0.6) The .xlsx that lgdirectory.gov.in gives: a title row above the header, codes written as numbers, and the
+    Village Category and Status columns (only inhabited Rural villages are imported). Imported villages match only
+    exactly, and a name Arzi reads as a problem word is skipped. Names are invented."""
+    import openpyxl
+    from arzi.lgd import import_lgd
+    from arzi.places import Gazetteer, DATA_DIR
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(['All Villages of Uttar Pradesh (State Code: 9) State'])
+    ws.append(['S.No.', 'District Code', 'District Name (In English)', 'Sub-District Code', 'Sub-District Name (In English)',
+               'Village Code', 'Village Version', 'Village Name (In English)', 'Village Name (In Local)',
+               'Village Category', 'Village Status'])
+    ws.append([1, 162, 'Lucknow', 820, 'Bakshi Ka Talab', 900101.0, 1, 'Testganj Khurd', 'टेस्टगंज खुर्द', 'Rural', 'Inhabitant'])
+    ws.append([2, 162, 'Lucknow', 820, 'Bakshi Ka Talab', 900102.0, 1, 'Townpur Kalan', None, 'Urban', 'Inhabitant'])
+    ws.append([3, 162, 'Lucknow', 821, 'Malihabad', 900103.0, 1, 'Emptypur Khas', None, 'Rural', 'Un-Inhabitant'])
+    ws.append([4, 162, 'Lucknow', 821, 'Malihabad', 900104.0, 1, 'Gaddha', None, 'Rural', 'Inhabitant'])
+    ws.append([5, 163, 'Rae Bareli', 830, 'Bachhrawan', 900105.0, 1, 'Elsewheregarh', None, 'Rural', 'Inhabitant'])
+    src = tmp_path / 'Villageof_Specific_State.xlsx'
+    wb.save(src)
+    out = tmp_path / 'gazetteer_lgd.csv'
+    rep = import_lgd(src, 'Lucknow', out)
+    assert rep['district_rows'] == 4 and rep['imported'] == 1 and rep['with_hindi'] == 1
+    assert rep['skipped_urban'] == ['Townpur Kalan'] and rep['skipped_uninhabited'] == ['Emptypur Khas']
+    assert rep['skipped_word'] == ['Gaddha']
+    gaz = Gazetteer(DATA_DIR / 'gazetteer_lucknow.csv', extra=out)
+    assert gaz.places['lgd_900101'].lgd_code == '900101'                  # not "900101.0"
+    m, _ = gaz.resolve('टेस्टगंज खुर्द गाँव में हैंडपंप खराब है')
+    assert m.name.startswith('Testganj Khurd') and m.area_type == 'rural'
+    m, _ = gaz.resolve('Testgang Khurd gaon mein handpump kharab hai')    # imported villages match only exactly
+    assert not (m.name or '').startswith('Testganj')

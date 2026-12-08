@@ -1,4 +1,4 @@
-.PHONY: install run test tune eval eval-test eval-challenge eval-compare eval-fresh seed reset console console-dev citizen citizen-dev apps api-spec browser-check lgd docker
+.PHONY: install run test tune eval eval-test eval-challenge eval-compare eval-fresh seed reset console console-dev citizen citizen-dev apps api-spec browser-check lgd docker account accounts
 
 install:
 	@python -c "import sys; v = sys.version_info[:2]; sys.exit(0 if (3, 10) <= v <= (3, 14) else 'Arzi needs Python 3.10 to 3.14; this is ' + sys.version.split()[0])"
@@ -37,11 +37,26 @@ eval-compare:
 eval-fresh:
 	cd backend && python -m eval.compare $(abspath $(FILE)) --out eval/results_fresh.json
 
+# The admin tools need the district grievance cell's login (v0.5). By default the demo account, synthetic data only:
+#   make seed ARZI_USER=you ARZI_PASSWORD=...
+ARZI_PORT ?= 8000
+ARZI_USER ?= nodal
+ARZI_PASSWORD ?= arzi-demo
+TOKEN = $$(curl -s -X POST localhost:$(ARZI_PORT)/api/login -H 'Content-Type: application/json' \
+	-d '{"username":"$(ARZI_USER)","password":"$(ARZI_PASSWORD)"}' | python3 -c 'import sys,json; print(json.load(sys.stdin).get("token",""))')
+
 seed:
-	curl -s -X POST localhost:8000/api/admin/seed-demo
+	curl -s -X POST localhost:$(ARZI_PORT)/api/admin/seed-demo -H "Authorization: Bearer $(TOKEN)"
 
 reset:
-	curl -s -X POST localhost:8000/api/admin/reset
+	curl -s -X POST localhost:$(ARZI_PORT)/api/admin/reset -H "Authorization: Bearer $(TOKEN)"
+
+# Officer accounts: make account U=ravi NAME="Ravi Kumar" ROLE=desk OFFICE=mvvnl_lko   (asks for the password)
+account:
+	cd backend && python -m arzi.accounts add $(U) --name "$(NAME)" --role $(ROLE) $(if $(OFFICE),--office $(OFFICE),)
+
+accounts:
+	cd backend && python -m arzi.accounts list
 
 console:
 	cd frontend/console && npm install && npm run build

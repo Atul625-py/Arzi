@@ -1,6 +1,6 @@
 [
  {
-  "_note": "SYNTHETIC demo data for Arzi. People, numbers and events are invented; Lucknow place names are real so routing is realistic. v0.5 adds seven complaints that show incident suggestions (Mahanagar, Kapoorthala, pensions)."
+  "_note": "SYNTHETIC demo data for Arzi. People, numbers and events are invented; Lucknow place names are real so routing is realistic. v0.5 adds seven complaints that show incident suggestions (Mahanagar, Kapoorthala, pensions). v0.6 adds one street light complaint filed 17 days ago, past its 15-day time limit, to show ageing."
  },
  {
   "hours_ago": 92,
@@ -172,5 +172,10 @@
   "hours_ago": 12,
   "channel": "web",
   "text": "मेरी वृद्धावस्था पेंशन चार महीने से नहीं मिली, आलमबाग"
+ },
+ {
+  "hours_ago": 400,
+  "channel": "web",
+  "text": "Aashiana mein hamari gali ki street light kharab hai, theek karwa dijiye"
  }
 ]

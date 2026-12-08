@@ -26,10 +26,17 @@ RISK = 'Aliganj mein deewar kabhi bhi gir sakti hai, bachche paas mein khelte ha
 ROADQ = 'Aliganj mein sadak toot gayi hai, bade bade gaddhe hain'
 
 
+_session = {}
+
+
 def api(path, body=None, officer=False):
+    headers = {'Content-Type': 'application/json'}
+    if officer:      # (v0.5) officer accounts: log in once with the demo nodal account (synthetic data only)
+        if 'token' not in _session:
+            _session['token'] = api('/api/login', {'username': 'nodal', 'password': 'arzi-demo'})['token']
+        headers['Authorization'] = f"Bearer {_session['token']}"
     req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={'Content-Type': 'application/json', **({'X-Arzi-Officer': 'Nodal%20officer'} if officer else {})},
-                                 method='POST' if body is not None else 'GET')
+                                 headers=headers, method='POST' if body is not None else 'GET')
     return json.loads(urllib.request.urlopen(req).read())
 
 
@@ -90,6 +97,13 @@ with sync_playwright() as p:
     ticket = pg.locator('.ticket').inner_text().strip()
     code = pg.locator('.code b').inner_text().strip()
     print('filed:', ticket, code, '|', pg.locator('.done').inner_text()[:260].replace('\n', ' | '))
+    # (v0.6) while you wait: how long similar complaints took, the helpline, the same problem fixed nearby
+    if not pg.locator('.relief').count():
+        errors.append('done screen: no while-you-wait card')
+    else:
+        print('relief:', pg.locator('.relief').first.inner_text().replace('\n', ' | ')[:400])
+        pg.locator('.relief').first.scroll_into_view_if_needed()
+        pg.screenshot(path=f'{OUT}/c05b_relief.png', full_page=True)
     pg.screenshot(path=f'{OUT}/c05_done.png', full_page=True)
     pg.get_by_role('link', name='स्थिति देखें').click()
     pg.wait_for_selector('.timeline li')
@@ -243,6 +257,10 @@ with sync_playwright() as p:
     desk = b.new_page(viewport={'width': 1440, 'height': 900})
     desk.on('console', lambda m: m.type in ('error',) and errors.append(f'console-page {m.type}: {m.text}'))
     desk.goto(f'{API}/console/#/issues/{issue_id}')
+    desk.wait_for_selector('#login-user')          # (v0.5) officer accounts: log in; the link opens after the login
+    desk.fill('#login-user', 'nodal')
+    desk.fill('#login-pass', 'arzi-demo')
+    desk.get_by_role('button', name='Log in').click()
     desk.wait_for_selector('.chart')
     desk.wait_for_timeout(600)
     print('console chips:', desk.locator('.row.wrap.gap6').first.inner_text().replace('\n', ' | '))

@@ -1,4 +1,5 @@
-// Thin client for the Arzi API. Every officer request carries the officer's name (and token, if the API sets one).
+// Thin client for the Arzi API. With officer accounts (v0.5, the default) every request carries the session token
+// from the login; in open mode (development only) it carries the typed officer name instead.
 
 const NAME_KEY = 'arzi.officer.name'
 const TOKEN_KEY = 'arzi.officer.token'
@@ -30,6 +31,31 @@ export function saveOfficer({ name, token, desk }) {
   }
 }
 
+const SESSION_KEY = 'arzi.session' // v0.5: token, name, role and office from the login. Never the password.
+let sessionMemory = null
+
+function fresh(s) {
+  return s && s.token && s.expires * 1000 > Date.now() ? s : null
+}
+
+export function getSession() {
+  try {
+    return fresh(JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'))
+  } catch {
+    return fresh(sessionMemory)
+  }
+}
+
+export function saveSession(s) {
+  sessionMemory = s
+  try {
+    if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s))
+    else localStorage.removeItem(SESSION_KEY)
+  } catch {
+    /* private window: keep it for this visit only */
+  }
+}
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message)
@@ -42,6 +68,8 @@ async function req(path, { method = 'GET', body } = {}) {
   const name = encodeURIComponent(o.name) // allows names in Hindi
   const headers = { 'X-Arzi-Officer': o.token ? `${o.token}:${name}` : name }
   if (o.desk) headers['X-Arzi-Desk'] = o.desk // lists show this office only; changes limited to its issues
+  const session = getSession()
+  if (session) headers.Authorization = `Bearer ${session.token}`
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   let res
   try {
@@ -55,6 +83,10 @@ async function req(path, { method = 'GET', body } = {}) {
   } catch {
     /* empty body */
   }
+  if (res.status === 401 && !path.startsWith('/login')) {
+    saveSession(null) // the session ended or expired: the console shows the login again
+    window.dispatchEvent(new Event('arzi:session-ended'))
+  }
   if (!res.ok) {
     const detail = typeof data?.detail === 'string' ? data.detail : `${res.status} ${res.statusText}`
     throw new ApiError(detail, res.status)
@@ -65,6 +97,8 @@ async function req(path, { method = 'GET', body } = {}) {
 const enc = encodeURIComponent
 
 export const api = {
+  login: (username, password) => req('/login', { method: 'POST', body: { username, password } }),
+  logout: () => req('/logout', { method: 'POST' }),
   queue: () => req('/queue'),
   issue: (id) => req(`/issues/${enc(id)}`),
   postUpdate: (id, text, status) => req(`/issues/${enc(id)}/update`, { method: 'POST', body: { text, status } }),
@@ -72,6 +106,9 @@ export const api = {
   review: () => req('/review'),
   incidents: (status = 'open') => req(`/incidents?status=${enc(status)}`),
   decideIncident: (id, action, reason) => req(`/incidents/${enc(id)}/decision`, { method: 'POST', body: { action, reason } }),
+  transferIssue: (id, office_id, reason) => req(`/issues/${enc(id)}/transfer`, { method: 'POST', body: { office_id, reason } }),
+  alerts: () => req('/alerts'),
+  analytics: (days = 14) => req(`/analytics?days=${days}`),
   decide: (itemId, body) => req(`/review/${itemId}/decision`, { method: 'POST', body }),
   contact: (itemId, reason) => req(`/items/${itemId}/contact`, { method: 'POST', body: { reason } }),
   map: (days) => req(`/map?days=${days}`),

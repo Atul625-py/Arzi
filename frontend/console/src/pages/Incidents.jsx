@@ -23,8 +23,11 @@ export default function Incidents() {
   const counts = data.counts || {}
   return (
     <div>
-      <h1 className="h1">Possibly connected problems</h1>
-      <p className="slate" style={{ maxWidth: 780, margin: '8px 0 14px' }}>
+      <h1 className="h1">
+        Possibly connected problems
+        <span className="hi" lang="hi">जुड़ी हुई समस्याएँ</span>
+      </h1>
+      <p className="sub" style={{ margin: '10px 0 18px' }}>
         Arzi suggests when open problems in the same area and the same days are commonly connected, such as a power cut and
         no water. These are suggestions from links the team wrote down, not findings: you confirm or reject each one, issues
         are never merged, and no office changes.
@@ -76,13 +79,12 @@ export function IncidentCard({ inc, onDone, compact = false }) {
     <div className={`card pad incident ${inc.status}`}>
       <div className="row between wrap">
         <div className="row gap6 wrap">
-          <Icon name="layers" size={18} color="var(--current-d)" />
-          <b>{inc.label_en}</b>
+          <b className="inc-title">{inc.label_en}</b>
           {inc.place_name && <span className="slate">in {inc.place_name}</span>}
           <Chip kind={inc.status === 'confirmed' ? 'cy' : inc.status === 'rejected' ? 'gy' : 'sa'}>
             {inc.status === 'suggested' ? 'Suggestion' : inc.status === 'confirmed' ? 'Confirmed' : 'Not related'}
           </Chip>
-          {offices.length > 1 && <Chip kind="gy" icon="route">{offices.length} offices</Chip>}
+          {offices.length > 1 && <span className="slate">{offices.length} offices</span>}
         </div>
         <span className="mono sm muted">{inc.id}</span>
       </div>

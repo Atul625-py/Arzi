@@ -1,0 +1,618 @@
+id,name_en,name_hi,aliases,kind,parent,area_type,district,block,lat,lon,lgd_code,source,demo
+lgd_143282,Acharamau,अचरामऊ,acharamau|अचरामऊ,village,,rural,Lucknow,,,,143282,"LGD village 143282, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143197,Ahamadpur Khera,अहमदपुर खेड़ा,ahamadpur khera|अहमदपुर खेड़ा,village,,rural,Lucknow,,,,143197,"LGD village 143197, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143199,Akbarpur,,akbarpur,village,,rural,Lucknow,,,,143199,"LGD village 143199, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143240,Aldampur,,aldampur,village,,rural,Lucknow,,,,143240,"LGD village 143240, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143175,Aramba,,aramba,village,,rural,Lucknow,,,,143175,"LGD village 143175, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143250,Arjunpur,,arjunpur,village,,rural,Lucknow,,,,143250,"LGD village 143250, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143210,Asnaha,असनहा,asnaha|असनहा,village,,rural,Lucknow,,,,143210,"LGD village 143210, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143207,Atesua,,atesua,village,,rural,Lucknow,,,,143207,"LGD village 143207, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143287,Atraura,अतरौरा,atraura|अतरौरा,village,,rural,Lucknow,,,,143287,"LGD village 143287, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143171,Bagaha,,bagaha,village,,rural,Lucknow,,,,143171,"LGD village 143171, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143181,Bahadurganj,,bahadurganj,village,,rural,Lucknow,,,,143181,"LGD village 143181, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143169,Bahargaon,,bahargaon,village,,rural,Lucknow,,,,143169,"LGD village 143169, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143242,Bajpur Gangaura,,bajpur gangaura,village,,rural,Lucknow,,,,143242,"LGD village 143242, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143176,Banauga,,banauga,village,,rural,Lucknow,,,,143176,"LGD village 143176, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143192,Bangaon,,bangaon,village,,rural,Lucknow,,,,143192,"LGD village 143192, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143298,Barakhempur,,barakhempur,village,,rural,Lucknow,,,,143298,"LGD village 143298, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143262,Bargadikala,,bargadikala,village,,rural,Lucknow,,,,143262,"LGD village 143262, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143264,Beharkaraundi,,beharkaraundi,village,,rural,Lucknow,,,,143264,"LGD village 143264, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143186,Belava,,belava,village,,rural,Lucknow,,,,143186,"LGD village 143186, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143177,Bhagautipur,,bhagautipur,village,,rural,Lucknow,,,,143177,"LGD village 143177, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143307,Bharawamau,,bharawamau,village,,rural,Lucknow,,,,143307,"LGD village 143307, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143225,Bhargahana,,bhargahana,village,,rural,Lucknow,,,,143225,"LGD village 143225, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143286,Bharsar,,bharsar,village,,rural,Lucknow,,,,143286,"LGD village 143286, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143206,Bhatesua,,bhatesua,village,,rural,Lucknow,,,,143206,"LGD village 143206, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143289,Bhesi,,bhesi,village,,rural,Lucknow,,,,143289,"LGD village 143289, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143211,Bhikharipur,,bhikharipur,village,,rural,Lucknow,,,,143211,"LGD village 143211, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143269,Bikamau Khurd,,bikamau khurd,village,,rural,Lucknow,,,,143269,"LGD village 143269, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143331,Bourumau,बौरू मऊ,bourumau|बौरू मऊ,village,,rural,Lucknow,,,,143331,"LGD village 143331, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143254,Chak Bankat,,chak bankat,village,,rural,Lucknow,,,,143254,"LGD village 143254, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143253,Chak Bibipur,,chak bibipur,village,,rural,Lucknow,,,,143253,"LGD village 143253, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143249,Chak Prithvipur,,chak prithvipur,village,,rural,Lucknow,,,,143249,"LGD village 143249, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143308,Chanda Coder,,chanda coder,village,,rural,Lucknow,,,,143308,"LGD village 143308, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143209,Chandanapur,,chandanapur,village,,rural,Lucknow,,,,143209,"LGD village 143209, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143195,Chandpur Khanipur,,chandpur khanipur,village,,rural,Lucknow,,,,143195,"LGD village 143195, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143182,Chaugava,,chaugava,village,,rural,Lucknow,,,,143182,"LGD village 143182, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143229,Darauna,,darauna,village,,rural,Lucknow,,,,143229,"LGD village 143229, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143243,Dariapur,,dariapur,village,,rural,Lucknow,,,,143243,"LGD village 143243, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143196,Derwa,डेरवा,derwa|डेरवा,village,,rural,Lucknow,,,,143196,"LGD village 143196, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143256,Devari Rokhara,,devari rokhara,village,,rural,Lucknow,,,,143256,"LGD village 143256, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143330,Dhatingra,,dhatingra,village,,rural,Lucknow,,,,143330,"LGD village 143330, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143203,Dhilwansi,ढिलवासी,dhilwansi|ढिलवासी,village,,rural,Lucknow,,,,143203,"LGD village 143203, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143296,Dhinohari,,dhinohari,village,,rural,Lucknow,,,,143296,"LGD village 143296, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143341,Dhobaila,धोबैला,dhobaila|धोबैला,village,,rural,Lucknow,,,,143341,"LGD village 143341, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143274,Digoi,,digoi,village,,rural,Lucknow,,,,143274,"LGD village 143274, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143277,Dingurpur,डींगुरपुर,dingurpur|डींगुरपुर,village,,rural,Lucknow,,,,143277,"LGD village 143277, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143309,Dinkarpur Jhalava,,dinkarpur jhalava,village,,rural,Lucknow,,,,143309,"LGD village 143309, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143332,Duggour,दुग्गौर,duggour|दुग्गौर,village,,rural,Lucknow,,,,143332,"LGD village 143332, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143173,Dughra,दुघरा,dughra|दुघरा,village,,rural,Lucknow,,,,143173,"LGD village 143173, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143280,Durjanpur,,durjanpur,village,,rural,Lucknow,,,,143280,"LGD village 143280, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143336,Farrukhabad,,farrukhabad,village,,rural,Lucknow,,,,143336,"LGD village 143336, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143299,Fatehpur Khamrai,,fatehpur khamrai,village,,rural,Lucknow,,,,143299,"LGD village 143299, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143168,Garha,,garha,village,,rural,Lucknow,,,,143168,"LGD village 143168, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143218,Godhana,,godhana,village,,rural,Lucknow,,,,143218,"LGD village 143218, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143310,Gohanakalan,,gohanakalan,village,,rural,Lucknow,,,,143310,"LGD village 143310, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143180,Gohana Khurd,,gohana khurd,village,,rural,Lucknow,,,,143180,"LGD village 143180, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143190,Gorahi,,gorahi,village,,rural,Lucknow,,,,143190,"LGD village 143190, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143300,Gorwamau,गोरवामऊ,gorwamau|गोरवामऊ,village,,rural,Lucknow,,,,143300,"LGD village 143300, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143237,Gulalpur,,gulalpur,village,,rural,Lucknow,,,,143237,"LGD village 143237, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143303,Hajichak,,hajichak,village,,rural,Lucknow,,,,143303,"LGD village 143303, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143223,Haloopur,,haloopur,village,,rural,Lucknow,,,,143223,"LGD village 143223, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143208,Hanumantpur,,hanumantpur,village,,rural,Lucknow,,,,143208,"LGD village 143208, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143268,Hardhaurpur,,hardhaurpur,village,,rural,Lucknow,,,,143268,"LGD village 143268, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143217,Himmatpur,,himmatpur,village,,rural,Lucknow,,,,143217,"LGD village 143217, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143230,Indara,,indara,village,,rural,Lucknow,,,,143230,"LGD village 143230, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143172,Jamkhanwa,जमखनवाँ,jamkhanwa|जमखनवाँ,village,,rural,Lucknow,,,,143172,"LGD village 143172, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143193,Kamalpur Kayastha,,kamalpur kayastha,village,,rural,Lucknow,,,,143193,"LGD village 143193, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143251,Kamalpur Sirsa,,kamalpur sirsa,village,,rural,Lucknow,,,,143251,"LGD village 143251, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143339,Kamlabad,,kamlabad,village,,rural,Lucknow,,,,143339,"LGD village 143339, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143338,Kamlapur,,kamlapur,village,,rural,Lucknow,,,,143338,"LGD village 143338, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143322,Kapasi,,kapasi,village,,rural,Lucknow,,,,143322,"LGD village 143322, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143170,Karaundi,,karaundi,village,,rural,Lucknow,,,,143170,"LGD village 143170, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143232,Karimnagar,,karimnagar,village,,rural,Lucknow,,,,143232,"LGD village 143232, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143266,Kathwara,,kathwara,village,,rural,Lucknow,,,,143266,"LGD village 143266, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143304,Kaudiyamau,कौडि़यामऊ,kaudiyamau|कौडि़यामऊ,village,,rural,Lucknow,,,,143304,"LGD village 143304, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143231,Khajuri,,khajuri,village,,rural,Lucknow,,,,143231,"LGD village 143231, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143205,Khanpur,,khanpur,village,,rural,Lucknow,,,,143205,"LGD village 143205, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143295,Khantari,,khantari,village,,rural,Lucknow,,,,143295,"LGD village 143295, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143247,Khasrawan,खसरावाँ,khasrawan|खसरावाँ,village,,rural,Lucknow,,,,143247,"LGD village 143247, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143342,Khataiya,,khataiya,village,,rural,Lucknow,,,,143342,"LGD village 143342, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143202,Kishunpur,,kishunpur,village,,rural,Lucknow,,,,143202,"LGD village 143202, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143340,Kodri Bhouli,कोड़री भौली,kodri bhouli|कोड़री भौली,village,,rural,Lucknow,,,,143340,"LGD village 143340, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143241,Kumhrawan,कुम्हरावाँ,kumhrawan|कुम्हरावाँ,village,,rural,Lucknow,,,,143241,"LGD village 143241, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143214,Kunaura,,kunaura,village,,rural,Lucknow,,,,143214,"LGD village 143214, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143220,Kunwarpur,कुंवरपुर,kunwarpur|कुंवरपुर,village,,rural,Lucknow,,,,143220,"LGD village 143220, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143333,Laxmi Pur,,laxmi pur,village,,rural,Lucknow,,,,143333,"LGD village 143333, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143183,Lodhauli,,lodhauli,village,,rural,Lucknow,,,,143183,"LGD village 143183, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143270,Madaripur,,madaripur,village,,rural,Lucknow,,,,143270,"LGD village 143270, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143226,Mahingwa,महिगवाँ,mahingwa|महिगवाँ,village,,rural,Lucknow,,,,143226,"LGD village 143226, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143291,Malhipur,,malhipur,village,,rural,Lucknow,,,,143291,"LGD village 143291, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143185,Malookpur,,malookpur,village,,rural,Lucknow,,,,143185,"LGD village 143185, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143272,Manjhoriya,मझोरिया,manjhoriya|मझोरिया,village,,rural,Lucknow,,,,143272,"LGD village 143272, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143301,Manpur Lala,,manpur lala,village,,rural,Lucknow,,,,143301,"LGD village 143301, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143184,Manpur Raja,,manpur raja,village,,rural,Lucknow,,,,143184,"LGD village 143184, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143189,Marapa,,marapa,village,,rural,Lucknow,,,,143189,"LGD village 143189, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143294,Mavaikala,,mavaikala,village,,rural,Lucknow,,,,143294,"LGD village 143294, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143275,Misrapur,,misrapur,village,,rural,Lucknow,,,,143275,"LGD village 143275, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143236,Mohmmadpur Garhi,,mohmmadpur garhi,village,,rural,Lucknow,,,,143236,"LGD village 143236, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143283,Mohmmadpur Saraia,,mohmmadpur saraia,village,,rural,Lucknow,,,,143283,"LGD village 143283, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143216,Muspipari,,muspipari,village,,rural,Lucknow,,,,143216,"LGD village 143216, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143278,Nagavamau Khurd,,nagavamau khurd,village,,rural,Lucknow,,,,143278,"LGD village 143278, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143279,Naguvamau Kala,,naguvamau kala,village,,rural,Lucknow,,,,143279,"LGD village 143279, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143228,Narosa,,narosa,village,,rural,Lucknow,,,,143228,"LGD village 143228, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143320,Paikaramau,,paikaramau,village,,rural,Lucknow,,,,143320,"LGD village 143320, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143306,Palaka,,palaka,village,,rural,Lucknow,,,,143306,"LGD village 143306, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143235,Palia,,palia,village,,rural,Lucknow,,,,143235,"LGD village 143235, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143344,Pallhari,पल्हरी,pallhari|पल्हरी,village,,rural,Lucknow,,,,143344,"LGD village 143344, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143194,Palpur,,palpur,village,,rural,Lucknow,,,,143194,"LGD village 143194, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143239,Parsahia,,parsahia,village,,rural,Lucknow,,,,143239,"LGD village 143239, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143288,Parsau,,parsau,village,,rural,Lucknow,,,,143288,"LGD village 143288, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143271,Parvatpur,,parvatpur,village,,rural,Lucknow,,,,143271,"LGD village 143271, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143328,Pashchim Gaon,,pashchim gaon,village,,rural,Lucknow,,,,143328,"LGD village 143328, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143352,Pipri,,pipri,village,,rural,Lucknow,,,,143352,"LGD village 143352, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143198,Pirthi Nagar,,pirthi nagar,village,,rural,Lucknow,,,,143198,"LGD village 143198, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143335,Poorab Gaon,,poorab gaon,village,,rural,Lucknow,,,,143335,"LGD village 143335, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143248,Prithvipur,,prithvipur,village,,rural,Lucknow,,,,143248,"LGD village 143248, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143221,Puhuppur,,puhuppur,village,,rural,Lucknow,,,,143221,"LGD village 143221, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143329,Purwa,,purwa,village,,rural,Lucknow,,,,143329,"LGD village 143329, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143224,Raipur Babu,,raipur babu,village,,rural,Lucknow,,,,143224,"LGD village 143224, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143191,Raipur Raja,,raipur raja,village,,rural,Lucknow,,,,143191,"LGD village 143191, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143327,Raitha,,raitha,village,,rural,Lucknow,,,,143327,"LGD village 143327, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143292,Rajapur Salempur,,rajapur salempur,village,,rural,Lucknow,,,,143292,"LGD village 143292, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143319,Rajauli,,rajauli,village,,rural,Lucknow,,,,143319,"LGD village 143319, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143281,Rajpur,,rajpur,village,,rural,Lucknow,,,,143281,"LGD village 143281, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143273,Rampur Behra,रामपुरबहेडा,rampur behra|रामपुरबहेडा,village,,rural,Lucknow,,,,143273,"LGD village 143273, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143227,Rewamau,Revamau,rewamau|Revamau,village,,rural,Lucknow,,,,143227,"LGD village 143227, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143167,Sahadat Nagar,,sahadat nagar,village,,rural,Lucknow,,,,143167,"LGD village 143167, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143334,Sairpur,,sairpur,village,,rural,Lucknow,,,,143334,"LGD village 143334, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143178,Sarai Damu,,sarai damu,village,,rural,Lucknow,,,,143178,"LGD village 143178, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143238,Saranva,,saranva,village,,rural,Lucknow,,,,143238,"LGD village 143238, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143343,Saraura,सरौरा,saraura|सरौरा,village,,rural,Lucknow,,,,143343,"LGD village 143343, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143187,Saray Usrana,,saray usrana,village,,rural,Lucknow,,,,143187,"LGD village 143187, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143293,Sarsava,,sarsava,village,,rural,Lucknow,,,,143293,"LGD village 143293, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143213,Shahpur Najol,,shahpur najol,village,,rural,Lucknow,,,,143213,"LGD village 143213, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143259,Shahpur Raja,,shahpur raja,village,,rural,Lucknow,,,,143259,"LGD village 143259, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143267,Shivkhar,,shivkhar,village,,rural,Lucknow,,,,143267,"LGD village 143267, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143265,Shivpuri,,shivpuri,village,,rural,Lucknow,,,,143265,"LGD village 143265, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143261,Singhamau,,singhamau,village,,rural,Lucknow,,,,143261,"LGD village 143261, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143290,Singhpur,,singhpur,village,,rural,Lucknow,,,,143290,"LGD village 143290, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143302,Siwan,,siwan,village,,rural,Lucknow,,,,143302,"LGD village 143302, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143276,Sonava,,sonava,village,,rural,Lucknow,,,,143276,"LGD village 143276, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143222,Subanshipur,,subanshipur,village,,rural,Lucknow,,,,143222,"LGD village 143222, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143234,Subhan Nagar Arigawan,,subhan nagar arigawan,village,,rural,Lucknow,,,,143234,"LGD village 143234, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143285,Taranpur,,taranpur,village,,rural,Lucknow,,,,143285,"LGD village 143285, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143215,Umariya,,umariya,village,,rural,Lucknow,,,,143215,"LGD village 143215, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143200,Usarna,उसरना,usarna|उसरना,village,,rural,Lucknow,,,,143200,"LGD village 143200, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143174,Yakadiya Kala,,yakadiya kala,village,,rural,Lucknow,,,,143174,"LGD village 143174, tehsil Bakshi Ka Talab (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143034,Adampur,,adampur,village,,rural,Lucknow,,,,143034,"LGD village 143034, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142981,Ahindar,,ahindar,village,,rural,Lucknow,,,,142981,"LGD village 142981, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143105,Ahmedabad,,ahmedabad,village,,rural,Lucknow,,,,143105,"LGD village 143105, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143011,Akbar Pur,,akbar pur,village,,rural,Lucknow,,,,143011,"LGD village 143011, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143042,Amlauli,,amlauli,village,,rural,Lucknow,,,,143042,"LGD village 143042, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143003,Atari,,atari,village,,rural,Lucknow,,,,143003,"LGD village 143003, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143026,Ataria,,ataria,village,,rural,Lucknow,,,,143026,"LGD village 143026, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143127,Ataura,,ataura,village,,rural,Lucknow,,,,143127,"LGD village 143127, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143031,Aumau,,aumau,village,,rural,Lucknow,,,,143031,"LGD village 143031, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142997,Auntgarhi Saura,,auntgarhi saura,village,,rural,Lucknow,,,,142997,"LGD village 142997, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143111,Badaura,,badaura,village,,rural,Lucknow,,,,143111,"LGD village 143111, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143016,Badiya,,badiya,village,,rural,Lucknow,,,,143016,"LGD village 143016, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143160,Bahelia,,bahelia,village,,rural,Lucknow,,,,143160,"LGD village 143160, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143021,Bahraura,,bahraura,village,,rural,Lucknow,,,,143021,"LGD village 143021, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143141,Bakhtiyar Nagar,,bakhtiyar nagar,village,,rural,Lucknow,,,,143141,"LGD village 143141, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143143,Barhi Garhi,,barhi garhi,village,,rural,Lucknow,,,,143143,"LGD village 143143, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143140,Bari Jalalpur,,bari jalalpur,village,,rural,Lucknow,,,,143140,"LGD village 143140, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142993,Barkhorava,,barkhorava,village,,rural,Lucknow,,,,142993,"LGD village 142993, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143007,Basant Pur,,basant pur,village,,rural,Lucknow,,,,143007,"LGD village 143007, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143144,Belgarha,,belgarha,village,,rural,Lucknow,,,,143144,"LGD village 143144, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143087,Bhadesar Mau,,bhadesar mau,village,,rural,Lucknow,,,,143087,"LGD village 143087, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143092,Bhadwana,,bhadwana,village,,rural,Lucknow,,,,143092,"LGD village 143092, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143064,Bhanpur,,bhanpur,village,,rural,Lucknow,,,,143064,"LGD village 143064, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143051,Bhanwar,,bhanwar,village,,rural,Lucknow,,,,143051,"LGD village 143051, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143114,Bhatoia,,bhatoia,village,,rural,Lucknow,,,,143114,"LGD village 143114, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143077,Bhat Purva,,bhat purva,village,,rural,Lucknow,,,,143077,"LGD village 143077, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143008,Bhelam Pur,,bhelam pur,village,,rural,Lucknow,,,,143008,"LGD village 143008, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143129,Bhogalamau,,bhogalamau,village,,rural,Lucknow,,,,143129,"LGD village 143129, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143132,Bhulsi,,bhulsi,village,,rural,Lucknow,,,,143132,"LGD village 143132, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143009,Birpur,,birpur,village,,rural,Lucknow,,,,143009,"LGD village 143009, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143154,Budharia,,budharia,village,,rural,Lucknow,,,,143154,"LGD village 143154, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143069,Chaina,,chaina,village,,rural,Lucknow,,,,143069,"LGD village 143069, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143117,Chandpur,,chandpur,village,,rural,Lucknow,,,,143117,"LGD village 143117, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143050,Chandwara,,chandwara,village,,rural,Lucknow,,,,143050,"LGD village 143050, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143029,Danaur,,danaur,village,,rural,Lucknow,,,,143029,"LGD village 143029, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143125,Datali,,datali,village,,rural,Lucknow,,,,143125,"LGD village 143125, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143066,Daudpur,दाउदपुर,daudpur|दाउदपुर,village,,rural,Lucknow,,,,143066,"LGD village 143066, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143023,Devari Bharat,,devari bharat,village,,rural,Lucknow,,,,143023,"LGD village 143023, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143061,Devari Danda,,devari danda,village,,rural,Lucknow,,,,143061,"LGD village 143061, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143010,Devari Ganja,,devari ganja,village,,rural,Lucknow,,,,143010,"LGD village 143010, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143065,Dhakhava,,dhakhava,village,,rural,Lucknow,,,,143065,"LGD village 143065, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143133,Dheremau,,dheremau,village,,rural,Lucknow,,,,143133,"LGD village 143133, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143019,Didhara,,didhara,village,,rural,Lucknow,,,,143019,"LGD village 143019, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143084,Dilavar Nagar,,dilavar nagar,village,,rural,Lucknow,,,,143084,"LGD village 143084, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143148,Dugauli,,dugauli,village,,rural,Lucknow,,,,143148,"LGD village 143148, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143162,Fatehnagar,,fatehnagar,village,,rural,Lucknow,,,,143162,"LGD village 143162, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143057,Gagan Barauli,गांगन बरौली,gagan barauli|गांगन बरौली,village,,rural,Lucknow,,,,143057,"LGD village 143057, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142991,Gahndo,,gahndo,village,,rural,Lucknow,,,,142991,"LGD village 142991, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143109,Garhi Sajar Khan,,garhi sajar khan,village,,rural,Lucknow,,,,143109,"LGD village 143109, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143035,Garhthamma,,garhthamma,village,,rural,Lucknow,,,,143035,"LGD village 143035, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143119,Gaunda Muajjam Nagar,,gaunda muajjam nagar,village,,rural,Lucknow,,,,143119,"LGD village 143119, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143037,Gauraiya,,gauraiya,village,,rural,Lucknow,,,,143037,"LGD village 143037, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143124,Gaurava,,gaurava,village,,rural,Lucknow,,,,143124,"LGD village 143124, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143094,Ghusauli,,ghusauli,village,,rural,Lucknow,,,,143094,"LGD village 143094, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143013,Godhan,,godhan,village,,rural,Lucknow,,,,143013,"LGD village 143013, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142988,Gopal Pur,,gopal pur,village,,rural,Lucknow,,,,142988,"LGD village 142988, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142985,Gorava Baravki,,gorava baravki,village,,rural,Lucknow,,,,142985,"LGD village 142985, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143083,Gosava,,gosava,village,,rural,Lucknow,,,,143083,"LGD village 143083, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143161,Gukhaura,,gukhaura,village,,rural,Lucknow,,,,143161,"LGD village 143161, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143044,Gumsena,,gumsena,village,,rural,Lucknow,,,,143044,"LGD village 143044, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143147,Habibpur,,habibpur,village,,rural,Lucknow,,,,143147,"LGD village 143147, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143093,Hamira Pur,,hamira pur,village,,rural,Lucknow,,,,143093,"LGD village 143093, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143060,Hasanapur,,hasanapur,village,,rural,Lucknow,,,,143060,"LGD village 143060, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143116,Hasimpur,,hasimpur,village,,rural,Lucknow,,,,143116,"LGD village 143116, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143091,Hatauli,,hatauli,village,,rural,Lucknow,,,,143091,"LGD village 143091, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143089,Ishapur,,ishapur,village,,rural,Lucknow,,,,143089,"LGD village 143089, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143038,Jagdishpur Bujurg,,jagdishpur bujurg,village,,rural,Lucknow,,,,143038,"LGD village 143038, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143095,Jagdishpur Khurd,,jagdishpur khurd,village,,rural,Lucknow,,,,143095,"LGD village 143095, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143165,Jamalnagar,,jamalnagar,village,,rural,Lucknow,,,,143165,"LGD village 143165, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142990,Jamolia,,jamolia,village,,rural,Lucknow,,,,142990,"LGD village 142990, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143070,Jauria,,jauria,village,,rural,Lucknow,,,,143070,"LGD village 143070, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143005,Jindana,,jindana,village,,rural,Lucknow,,,,143005,"LGD village 143005, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143074,Jindaur,,jindaur,village,,rural,Lucknow,,,,143074,"LGD village 143074, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143085,Kahala,,kahala,village,,rural,Lucknow,,,,143085,"LGD village 143085, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143072,Kaithulia,,kaithulia,village,,rural,Lucknow,,,,143072,"LGD village 143072, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143018,Kamalpur Lodhaura,,kamalpur lodhaura,village,,rural,Lucknow,,,,143018,"LGD village 143018, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142987,Kamaluddin Nagar,,kamaluddin nagar,village,,rural,Lucknow,,,,142987,"LGD village 142987, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143104,Kanar,,kanar,village,,rural,Lucknow,,,,143104,"LGD village 143104, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142999,Karend,,karend,village,,rural,Lucknow,,,,142999,"LGD village 142999, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143157,Kasmandikala,,kasmandikala,village,,rural,Lucknow,,,,143157,"LGD village 143157, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143090,Kasmandi Khurd,,kasmandi khurd,village,,rural,Lucknow,,,,143090,"LGD village 143090, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143164,Katauli,,katauli,village,,rural,Lucknow,,,,143164,"LGD village 143164, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143041,Keraura,,keraura,village,,rural,Lucknow,,,,143041,"LGD village 143041, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143120,Khadoha,खड़ौहाँ,khadoha|खड़ौहाँ,village,,rural,Lucknow,,,,143120,"LGD village 143120, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143032,Khakhara,,khakhara,village,,rural,Lucknow,,,,143032,"LGD village 143032, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143146,Khalispur,,khalispur,village,,rural,Lucknow,,,,143146,"LGD village 143146, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142995,Khandsara,खण्डसरा,khandsara|खण्डसरा,village,,rural,Lucknow,,,,142995,"LGD village 142995, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143131,Kharata,,kharata,village,,rural,Lucknow,,,,143131,"LGD village 143131, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143113,Khushal Pur,,khushal pur,village,,rural,Lucknow,,,,143113,"LGD village 143113, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143159,Kithai Para,,kithai para,village,,rural,Lucknow,,,,143159,"LGD village 143159, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143033,Kolava Bhanaura,,kolava bhanaura,village,,rural,Lucknow,,,,143033,"LGD village 143033, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143142,Kukura,,kukura,village,,rural,Lucknow,,,,143142,"LGD village 143142, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143134,Kundara Kala,,kundara kala,village,,rural,Lucknow,,,,143134,"LGD village 143134, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143135,Kundara Khurd,,kundara khurd,village,,rural,Lucknow,,,,143135,"LGD village 143135, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143036,Latifpur,,latifpur,village,,rural,Lucknow,,,,143036,"LGD village 143036, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143145,Ludhausi,,ludhausi,village,,rural,Lucknow,,,,143145,"LGD village 143145, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143025,Madwana,,madwana,village,,rural,Lucknow,,,,143025,"LGD village 143025, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143128,Mahdoia,,mahdoia,village,,rural,Lucknow,,,,143128,"LGD village 143128, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143103,Mahmoodnagar,,mahmoodnagar,village,,rural,Lucknow,,,,143103,"LGD village 143103, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143028,Majhauva,,majhauva,village,,rural,Lucknow,,,,143028,"LGD village 143028, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143166,Malaha,,malaha,village,,rural,Lucknow,,,,143166,"LGD village 143166, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143027,Manjhi Nikrojpur,,manjhi nikrojpur,village,,rural,Lucknow,,,,143027,"LGD village 143027, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143079,Mankauti,,mankauti,village,,rural,Lucknow,,,,143079,"LGD village 143079, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143058,Masirha Hamir,,masirha hamir,village,,rural,Lucknow,,,,143058,"LGD village 143058, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143056,Masirha Ratan,,masirha ratan,village,,rural,Lucknow,,,,143056,"LGD village 143056, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143075,Mavai Kalan,,mavai kalan,village,,rural,Lucknow,,,,143075,"LGD village 143075, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143006,Mawai Khurd,,mawai khurd,village,,rural,Lucknow,,,,143006,"LGD village 143006, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143150,Meethenagar,,meethenagar,village,,rural,Lucknow,,,,143150,"LGD village 143150, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143100,Mohammadnagar Rahmatnagar,,mohammadnagar rahmatnagar,village,,rural,Lucknow,,,,143100,"LGD village 143100, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143099,Mohammadnagar Talukedari,,mohammadnagar talukedari,village,,rural,Lucknow,,,,143099,"LGD village 143099, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142994,Muriyara,,muriyara,village,,rural,Lucknow,,,,142994,"LGD village 142994, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143062,Nabi Panah,,nabi panah,village,,rural,Lucknow,,,,143062,"LGD village 143062, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143048,Naibasti Bhithaura,,naibasti bhithaura,village,,rural,Lucknow,,,,143048,"LGD village 143048, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143101,Nai Basti Dhanewa,,nai basti dhanewa,village,,rural,Lucknow,,,,143101,"LGD village 143101, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143001,Navbasta,,navbasta,village,,rural,Lucknow,,,,143001,"LGD village 143001, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143130,Navi Nagar,,navi nagar,village,,rural,Lucknow,,,,143130,"LGD village 143130, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143102,Nejabhari,,nejabhari,village,,rural,Lucknow,,,,143102,"LGD village 143102, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143022,Pakara,,pakara,village,,rural,Lucknow,,,,143022,"LGD village 143022, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143000,Para Bhadrahi,,para bhadrahi,village,,rural,Lucknow,,,,143000,"LGD village 143000, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143020,Pipari Kurakhar,,pipari kurakhar,village,,rural,Lucknow,,,,143020,"LGD village 143020, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143138,Purava,,purava,village,,rural,Lucknow,,,,143138,"LGD village 143138, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142983,Rahata,,rahata,village,,rural,Lucknow,,,,142983,"LGD village 142983, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143158,Ramgarha,,ramgarha,village,,rural,Lucknow,,,,143158,"LGD village 143158, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143047,Ram Nagar,,ram nagar,village,,rural,Lucknow,,,,143047,"LGD village 143047, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143123,Rampur Basti,,rampur basti,village,,rural,Lucknow,,,,143123,"LGD village 143123, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143045,Ranipara,,ranipara,village,,rural,Lucknow,,,,143045,"LGD village 143045, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143118,Rasulabad,,rasulabad,village,,rural,Lucknow,,,,143118,"LGD village 143118, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143004,Roodan Khera,,roodan khera,village,,rural,Lucknow,,,,143004,"LGD village 143004, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143068,Rusena,,rusena,village,,rural,Lucknow,,,,143068,"LGD village 143068, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143067,Sahijana,,sahijana,village,,rural,Lucknow,,,,143067,"LGD village 143067, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143149,Sahilamau,,sahilamau,village,,rural,Lucknow,,,,143149,"LGD village 143149, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143059,Saibasi,,saibasi,village,,rural,Lucknow,,,,143059,"LGD village 143059, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143152,Salihabad,सालिहाबाद,salihabad|सालिहाबाद,village,,rural,Lucknow,,,,143152,"LGD village 143152, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143040,Sarthara,,sarthara,village,,rural,Lucknow,,,,143040,"LGD village 143040, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142986,Saspan,,saspan,village,,rural,Lucknow,,,,142986,"LGD village 142986, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143088,Sendharava,,sendharava,village,,rural,Lucknow,,,,143088,"LGD village 143088, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143112,Shahjad Pur,,shahjad pur,village,,rural,Lucknow,,,,143112,"LGD village 143112, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143002,Shahmau,,shahmau,village,,rural,Lucknow,,,,143002,"LGD village 143002, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143024,Shahpurgorava,,shahpurgorava,village,,rural,Lucknow,,,,143024,"LGD village 143024, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143012,Shankar Pur,,shankar pur,village,,rural,Lucknow,,,,143012,"LGD village 143012, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143136,Sherpur Bhaiusa,,sherpur bhaiusa,village,,rural,Lucknow,,,,143136,"LGD village 143136, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143163,Shivdaspur,,shivdaspur,village,,rural,Lucknow,,,,143163,"LGD village 143163, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142984,Siswara,,siswara,village,,rural,Lucknow,,,,142984,"LGD village 142984, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143049,Sukkha Khera,,sukkha khera,village,,rural,Lucknow,,,,143049,"LGD village 143049, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143115,Surgaula,,surgaula,village,,rural,Lucknow,,,,143115,"LGD village 143115, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143071,Tarauna,,tarauna,village,,rural,Lucknow,,,,143071,"LGD village 143071, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142992,Thari,,thari,village,,rural,Lucknow,,,,142992,"LGD village 142992, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143155,Tikaitganj,,tikaitganj,village,,rural,Lucknow,,,,143155,"LGD village 143155, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143017,Tikari Kala,,tikari kala,village,,rural,Lucknow,,,,143017,"LGD village 143017, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142989,Tilan,,tilan,village,,rural,Lucknow,,,,142989,"LGD village 142989, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143139,Tilsua,,tilsua,village,,rural,Lucknow,,,,143139,"LGD village 143139, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143078,Tiragavan,,tiragavan,village,,rural,Lucknow,,,,143078,"LGD village 143078, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142982,Umraval,,umraval,village,,rural,Lucknow,,,,142982,"LGD village 142982, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142980,Vahir,,vahir,village,,rural,Lucknow,,,,142980,"LGD village 142980, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143156,Vajidnagar,,vajidnagar,village,,rural,Lucknow,,,,143156,"LGD village 143156, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143054,Vidhishyama,,vidhishyama,village,,rural,Lucknow,,,,143054,"LGD village 143054, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143122,Virahim Pur,,virahim pur,village,,rural,Lucknow,,,,143122,"LGD village 143122, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_142998,Visunpur,,visunpur,village,,rural,Lucknow,,,,142998,"LGD village 142998, tehsil Malihabad (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143758,Abbas Nagar,,abbas nagar,village,,rural,Lucknow,,,,143758,"LGD village 143758, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143726,Achalikhera,,achalikhera,village,,rural,Lucknow,,,,143726,"LGD village 143726, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143671,Adampur Naubasta,,adampur naubasta,village,,rural,Lucknow,,,,143671,"LGD village 143671, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143774,Aghaiya,अघैया,aghaiya|अघैया,village,,rural,Lucknow,,,,143774,"LGD village 143774, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143653,Ahmadpur Ahshsan Ali,अहमदपुर अहसान अली,ahmadpur ahshsan ali|अहमदपुर अहसान अली,village,,rural,Lucknow,,,,143653,"LGD village 143653, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143752,Ahmadpur Ajamli,,ahmadpur ajamli,village,,rural,Lucknow,,,,143752,"LGD village 143752, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143664,Akarhadoo,अकरहदू,akarhadoo|अकरहदू,village,,rural,Lucknow,,,,143664,"LGD village 143664, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143743,Akbarpur Beniganj,,akbarpur beniganj,village,,rural,Lucknow,,,,143743,"LGD village 143743, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143582,Aliya Mau,,aliya mau,village,,rural,Lucknow,,,,143582,"LGD village 143582, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143776,Amiliha Khera,,amiliha khera,village,,rural,Lucknow,,,,143776,"LGD village 143776, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143755,Amwa Murtazapur,अमवा मुर्तजापुर,amwa murtazapur|अमवा मुर्तजापुर,village,,rural,Lucknow,,,,143755,"LGD village 143755, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143666,Aneya Khargapur,,aneya khargapur,village,,rural,Lucknow,,,,143666,"LGD village 143666, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143756,Aslam Nagar,,aslam nagar,village,,rural,Lucknow,,,,143756,"LGD village 143756, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143658,Baghauli,बघौली,baghauli|बघौली,village,,rural,Lucknow,,,,143658,"LGD village 143658, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143785,Baghauna,बघौना,baghauna|बघौना,village,,rural,Lucknow,,,,143785,"LGD village 143785, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143672,Bahrauli,,bahrauli,village,,rural,Lucknow,,,,143672,"LGD village 143672, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143771,Bairisal Pur,,bairisal pur,village,,rural,Lucknow,,,,143771,"LGD village 143771, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143673,Bajgahiya,बजगहिया,bajgahiya|बजगहिया,village,,rural,Lucknow,,,,143673,"LGD village 143673, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143577,Bajoopur,,bajoopur,village,,rural,Lucknow,,,,143577,"LGD village 143577, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143579,Bakhari,,bakhari,village,,rural,Lucknow,,,,143579,"LGD village 143579, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143564,Bakkas,,bakkas,village,,rural,Lucknow,,,,143564,"LGD village 143564, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143593,Baliyakhera,,baliyakhera,village,,rural,Lucknow,,,,143593,"LGD village 143593, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143728,Balsingh Khera,,balsingh khera,village,,rural,Lucknow,,,,143728,"LGD village 143728, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143641,Baruwa,,baruwa,village,,rural,Lucknow,,,,143641,"LGD village 143641, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143711,Barwaliya,बरवलिया,barwaliya|बरवलिया,village,,rural,Lucknow,,,,143711,"LGD village 143711, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143628,Basrhiya,बसरहिया,basrhiya|बसरहिया,village,,rural,Lucknow,,,,143628,"LGD village 143628, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143642,Bastauli,,bastauli,village,,rural,Lucknow,,,,143642,"LGD village 143642, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143625,Bastiya,बस्तिया,bastiya|बस्तिया,village,,rural,Lucknow,,,,143625,"LGD village 143625, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143738,Bhaddi Khera,,bhaddi khera,village,,rural,Lucknow,,,,143738,"LGD village 143738, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143698,Bhadeshwa,,bhadeshwa,village,,rural,Lucknow,,,,143698,"LGD village 143698, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143777,Bhagwan Pur,,bhagwan pur,village,,rural,Lucknow,,,,143777,"LGD village 143777, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143736,Bhajmar Mau,,bhajmar mau,village,,rural,Lucknow,,,,143736,"LGD village 143736, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143694,Bhasanda,,bhasanda,village,,rural,Lucknow,,,,143694,"LGD village 143694, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143602,Bhatpura,Bhatpura,bhatpura|Bhatpura,village,,rural,Lucknow,,,,143602,"LGD village 143602, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143615,Bhatti Barkat Nagar,,bhatti barkat nagar,village,,rural,Lucknow,,,,143615,"LGD village 143615, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143780,Bhatwara,,bhatwara,village,,rural,Lucknow,,,,143780,"LGD village 143780, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143696,Bhaundri,भौंदरी,bhaundri|भौंदरी,village,,rural,Lucknow,,,,143696,"LGD village 143696, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143655,Bhaurakala,भौरा कलां,bhaurakala|भौरा कलां,village,,rural,Lucknow,,,,143655,"LGD village 143655, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143617,Bhaura Khurd,,bhaura khurd,village,,rural,Lucknow,,,,143617,"LGD village 143617, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143766,Bhawa Khera,,bhawa khera,village,,rural,Lucknow,,,,143766,"LGD village 143766, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143703,Bheelam Pur,,bheelam pur,village,,rural,Lucknow,,,,143703,"LGD village 143703, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143745,Birsingh Pur,बिरसिंह पुर,birsingh pur|बिरसिंह पुर,village,,rural,Lucknow,,,,143745,"LGD village 143745, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143768,Bramhedas Pur,,bramhedas pur,village,,rural,Lucknow,,,,143768,"LGD village 143768, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143639,Chamartaliya,,chamartaliya,village,,rural,Lucknow,,,,143639,"LGD village 143639, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143594,Chand Sarai,चाँद सराय,chand sarai|चाँद सराय,village,,rural,Lucknow,,,,143594,"LGD village 143594, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143638,Chauganpur,,chauganpur,village,,rural,Lucknow,,,,143638,"LGD village 143638, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143565,Chaurhiya,,chaurhiya,village,,rural,Lucknow,,,,143565,"LGD village 143565, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143763,Chhatauni,,chhatauni,village,,rural,Lucknow,,,,143763,"LGD village 143763, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143682,Dahiyar,,dahiyar,village,,rural,Lucknow,,,,143682,"LGD village 143682, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143611,Dai Tikar,देई टीकर,dai tikar|देई टीकर,village,,rural,Lucknow,,,,143611,"LGD village 143611, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143784,Dakhina Shekhpur,दखिना शेख पुर,dakhina shekhpur|दखिना शेख पुर,village,,rural,Lucknow,,,,143784,"LGD village 143784, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143634,Dakhinwara,दखिनवारा,dakhinwara|दखिनवारा,village,,rural,Lucknow,,,,143634,"LGD village 143634, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143685,Dalauna,,dalauna,village,,rural,Lucknow,,,,143685,"LGD village 143685, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143715,Danda Sikandarpur,डाड़ा सिकन्दर पुर,danda sikandarpur|डाड़ा सिकन्दर पुर,village,,rural,Lucknow,,,,143715,"LGD village 143715, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143572,Dauda Mau,,dauda mau,village,,rural,Lucknow,,,,143572,"LGD village 143572, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143680,Daudnagar,,daudnagar,village,,rural,Lucknow,,,,143680,"LGD village 143680, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143626,Daudpur Saidapur,,daudpur saidapur,village,,rural,Lucknow,,,,143626,"LGD village 143626, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143737,Dayal Pur,,dayal pur,village,,rural,Lucknow,,,,143737,"LGD village 143737, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143621,Dehra Mau,देहरा मऊ,dehra mau|देहरा मऊ,village,,rural,Lucknow,,,,143621,"LGD village 143621, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143704,Dewariya Bharsawa,डेवरिया भरसवा,dewariya bharsawa|डेवरिया भरसवा,village,,rural,Lucknow,,,,143704,"LGD village 143704, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143721,Dewati,,dewati,village,,rural,Lucknow,,,,143721,"LGD village 143721, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143568,Dhakwa,ढ़ख़वा,dhakwa|ढ़ख़वा,village,,rural,Lucknow,,,,143568,"LGD village 143568, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143697,Dhanuwa Sand,,dhanuwa sand,village,,rural,Lucknow,,,,143697,"LGD village 143697, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143689,Dharmangad Khera,धरमगंद खेड़ा,dharmangad khera|धरमगंद खेड़ा,village,,rural,Lucknow,,,,143689,"LGD village 143689, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143688,Dharmawat Khera,,dharmawat khera,village,,rural,Lucknow,,,,143688,"LGD village 143688, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143635,Dhaurahra,,dhaurahra,village,,rural,Lucknow,,,,143635,"LGD village 143635, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143748,Dighari,डिघारी,dighari|डिघारी,village,,rural,Lucknow,,,,143748,"LGD village 143748, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143667,Dulhapur Husainabad,,dulhapur husainabad,village,,rural,Lucknow,,,,143667,"LGD village 143667, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143575,Faridpur,,faridpur,village,,rural,Lucknow,,,,143575,"LGD village 143575, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143730,Gadhi,गढ़ी,gadhi|गढ़ी,village,,rural,Lucknow,,,,143730,"LGD village 143730, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143716,Gadiyana,,gadiyana,village,,rural,Lucknow,,,,143716,"LGD village 143716, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143583,Gauriya Kala,गौरियांकला,gauriya kala|गौरियांकला,village,,rural,Lucknow,,,,143583,"LGD village 143583, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143720,Gauriya Khurd,गौरिया खुर्द,gauriya khurd|गौरिया खुर्द,village,,rural,Lucknow,,,,143720,"LGD village 143720, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143708,Gautam Khera,,gautam khera,village,,rural,Lucknow,,,,143708,"LGD village 143708, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143675,Ghur Sara,घोड़सारा,ghur sara|घोड़सारा,village,,rural,Lucknow,,,,143675,"LGD village 143675, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143640,Ghuskar,,ghuskar,village,,rural,Lucknow,,,,143640,"LGD village 143640, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143647,Gomi Khera,,gomi khera,village,,rural,Lucknow,,,,143647,"LGD village 143647, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143706,Govindpur,गोविन्दपुर,govindpur|गोविन्दपुर,village,,rural,Lucknow,,,,143706,"LGD village 143706, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143608,Habuapur,,habuapur,village,,rural,Lucknow,,,,143608,"LGD village 143608, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143665,Hardoiya,हरदोइया,hardoiya|हरदोइया,village,,rural,Lucknow,,,,143665,"LGD village 143665, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143775,Hariharpur Patisa,हरिहरपुर पटिसा,hariharpur patisa|हरिहरपुर पटिसा,village,,rural,Lucknow,,,,143775,"LGD village 143775, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143659,Harrai,हर्रई,harrai|हर्रई,village,,rural,Lucknow,,,,143659,"LGD village 143659, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143765,Hasan Pur,,hasan pur,village,,rural,Lucknow,,,,143765,"LGD village 143765, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143624,Ichwaliya,इचवलिया,ichwaliya|इचवलिया,village,,rural,Lucknow,,,,143624,"LGD village 143624, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143687,Indrajeet Khera,ईन्द्र जीत खेड़ा,indrajeet khera|ईन्द्र जीत खेड़ा,village,,rural,Lucknow,,,,143687,"LGD village 143687, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143668,Ismail Nagar,,ismail nagar,village,,rural,Lucknow,,,,143668,"LGD village 143668, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143707,Jabarauli,,jabarauli,village,,rural,Lucknow,,,,143707,"LGD village 143707, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143580,Jahangeer Pur,,jahangeer pur,village,,rural,Lucknow,,,,143580,"LGD village 143580, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143727,Jamalpur Daduri,,jamalpur daduri,village,,rural,Lucknow,,,,143727,"LGD village 143727, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143620,Jamalpur Kurmiyan,,jamalpur kurmiyan,village,,rural,Lucknow,,,,143620,"LGD village 143620, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143786,Jamoriya,,jamoriya,village,,rural,Lucknow,,,,143786,"LGD village 143786, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143633,Jaukhandi,जौखन्डी,jaukhandi|जौखन्डी,village,,rural,Lucknow,,,,143633,"LGD village 143633, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143599,Kabir Pur,,kabir pur,village,,rural,Lucknow,,,,143599,"LGD village 143599, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143746,Kamal Pur Bichlika,,kamal pur bichlika,village,,rural,Lucknow,,,,143746,"LGD village 143746, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143764,Kaneri,,kaneri,village,,rural,Lucknow,,,,143764,"LGD village 143764, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143731,Kankaha,,kankaha,village,,rural,Lucknow,,,,143731,"LGD village 143731, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143761,Kanta Karaundi,काँटा करौंदी,kanta karaundi|काँटा करौंदी,village,,rural,Lucknow,,,,143761,"LGD village 143761, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143652,Kapera Madarpur,,kapera madarpur,village,,rural,Lucknow,,,,143652,"LGD village 143652, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143770,Karan Pur,,karan pur,village,,rural,Lucknow,,,,143770,"LGD village 143770, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143725,Karora,,karora,village,,rural,Lucknow,,,,143725,"LGD village 143725, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143754,Karorwa,,karorwa,village,,rural,Lucknow,,,,143754,"LGD village 143754, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143595,Kasimpur Biruha,कासिमपुर बिरूहा,kasimpur biruha|कासिमपुर बिरूहा,village,,rural,Lucknow,,,,143595,"LGD village 143595, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143587,Kazee Khera,,kazee khera,village,,rural,Lucknow,,,,143587,"LGD village 143587, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143656,Kewali,,kewali,village,,rural,Lucknow,,,,143656,"LGD village 143656, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143674,Khawas Khera,,khawas khera,village,,rural,Lucknow,,,,143674,"LGD village 143674, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143782,Khuddi Khera,,khuddi khera,village,,rural,Lucknow,,,,143782,"LGD village 143782, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143683,Khujauli,,khujauli,village,,rural,Lucknow,,,,143683,"LGD village 143683, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143692,Khujehta,खुजेहटा,khujehta|खुजेहटा,village,,rural,Lucknow,,,,143692,"LGD village 143692, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143699,Kodra Raipur,कोड़रा रायपुर,kodra raipur|कोड़रा रायपुर,village,,rural,Lucknow,,,,143699,"LGD village 143699, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143592,Koriyani,,koriyani,village,,rural,Lucknow,,,,143592,"LGD village 143592, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143722,Kubahra,कुबहरा,kubahra|कुबहरा,village,,rural,Lucknow,,,,143722,"LGD village 143722, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143719,Kudha,कुढ़ा,kudha|कुढ़ा,village,,rural,Lucknow,,,,143719,"LGD village 143719, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143710,Kushmaura,,kushmaura,village,,rural,Lucknow,,,,143710,"LGD village 143710, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143631,Kutubpur,,kutubpur,village,,rural,Lucknow,,,,143631,"LGD village 143631, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143644,Lakhpera,,lakhpera,village,,rural,Lucknow,,,,143644,"LGD village 143644, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143732,Madapur,,madapur,village,,rural,Lucknow,,,,143732,"LGD village 143732, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143741,Madari Khera,,madari khera,village,,rural,Lucknow,,,,143741,"LGD village 143741, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143724,Madar Pur,,madar pur,village,,rural,Lucknow,,,,143724,"LGD village 143724, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143649,Mahurakala,,mahurakala,village,,rural,Lucknow,,,,143649,"LGD village 143649, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143630,Mahura Khurd,,mahura khurd,village,,rural,Lucknow,,,,143630,"LGD village 143630, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143591,Malauli,,malauli,village,,rural,Lucknow,,,,143591,"LGD village 143591, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143567,Malukpur Dhakwa,मलूक पुर ढकवा,malukpur dhakwa|मलूक पुर ढकवा,village,,rural,Lucknow,,,,143567,"LGD village 143567, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143661,Mamai Mau,,mamai mau,village,,rural,Lucknow,,,,143661,"LGD village 143661, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143601,Manghauwa,मगहुवाँ,manghauwa|मगहुवाँ,village,,rural,Lucknow,,,,143601,"LGD village 143601, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143735,Mangtaiya,मंगटइया,mangtaiya|मंगटइया,village,,rural,Lucknow,,,,143735,"LGD village 143735, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143733,Mastipur,,mastipur,village,,rural,Lucknow,,,,143733,"LGD village 143733, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143702,Meenapur,,meenapur,village,,rural,Lucknow,,,,143702,"LGD village 143702, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143729,Menhdauli,मेंहदौली,menhdauli|मेंहदौली,village,,rural,Lucknow,,,,143729,"LGD village 143729, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143760,Mirak Nagar,मीरक नगर,mirak nagar|मीरक नगर,village,,rural,Lucknow,,,,143760,"LGD village 143760, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143705,Miran Pur,,miran pur,village,,rural,Lucknow,,,,143705,"LGD village 143705, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143663,Mitauli Adampur,,mitauli adampur,village,,rural,Lucknow,,,,143663,"LGD village 143663, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143596,Moazzam Nagar,मोअज्जम नगर,moazzam nagar|मोअज्जम नगर,village,,rural,Lucknow,,,,143596,"LGD village 143596, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143637,Mohammadabad,,mohammadabad,village,,rural,Lucknow,,,,143637,"LGD village 143637, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143646,Mohammadpur Garhi,मोहम्मद पुर गढ़ी,mohammadpur garhi|मोहम्मद पुर गढ़ी,village,,rural,Lucknow,,,,143646,"LGD village 143646, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143607,Mohari Kala,,mohari kala,village,,rural,Lucknow,,,,143607,"LGD village 143607, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143606,Mohari Khurd,,mohari khurd,village,,rural,Lucknow,,,,143606,"LGD village 143606, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143677,Mohiddeenpur,,mohiddeenpur,village,,rural,Lucknow,,,,143677,"LGD village 143677, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143753,Nagram,,nagram,village,,rural,Lucknow,,,,143753,"LGD village 143753, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143781,Nandauli,नन्दौली,nandauli|नन्दौली,village,,rural,Lucknow,,,,143781,"LGD village 143781, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143788,Natauli,,natauli,village,,rural,Lucknow,,,,143788,"LGD village 143788, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143772,Nigohan,निगोहाँ,nigohan|निगोहाँ,village,,rural,Lucknow,,,,143772,"LGD village 143772, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143585,Nizampur,,nizampur,village,,rural,Lucknow,,,,143585,"LGD village 143585, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143570,Noorpur Behata,,noorpur behata,village,,rural,Lucknow,,,,143570,"LGD village 143570, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143598,Paharnagar Tikariya,पहाडनगर टिकरिया,paharnagar tikariya|पहाडनगर टिकरिया,village,,rural,Lucknow,,,,143598,"LGD village 143598, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143623,Pahasa,,pahasa,village,,rural,Lucknow,,,,143623,"LGD village 143623, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143651,Panjsara,,panjsara,village,,rural,Lucknow,,,,143651,"LGD village 143651, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143709,Paraspur Thaththa,,paraspur thaththa,village,,rural,Lucknow,,,,143709,"LGD village 143709, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143681,Parehta,परेहटा,parehta|परेहटा,village,,rural,Lucknow,,,,143681,"LGD village 143681, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143679,Pooran Pur,,pooran pur,village,,rural,Lucknow,,,,143679,"LGD village 143679, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143783,Purahiya,पुरहिया,purahiya|पुरहिया,village,,rural,Lucknow,,,,143783,"LGD village 143783, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143742,Raghunath Khera,,raghunath khera,village,,rural,Lucknow,,,,143742,"LGD village 143742, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143645,Rahmatnagar,,rahmatnagar,village,,rural,Lucknow,,,,143645,"LGD village 143645, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143691,Raibhan Khera,राय भान खेड़ा,raibhan khera|राय भान खेड़ा,village,,rural,Lucknow,,,,143691,"LGD village 143691, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143605,Rakeebabad,,rakeebabad,village,,rural,Lucknow,,,,143605,"LGD village 143605, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143769,Rampurgadhi Jamuni,रामपुर गढ़ी जमुनी,rampurgadhi jamuni|रामपुर गढ़ी जमुनी,village,,rural,Lucknow,,,,143769,"LGD village 143769, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143670,Rasoolpur Ashik Ali,,rasoolpur ashik ali,village,,rural,Lucknow,,,,143670,"LGD village 143670, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143584,Rasoolpur Tikniyamau,,rasoolpur tikniyamau,village,,rural,Lucknow,,,,143584,"LGD village 143584, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143779,Ratana Pur,,ratana pur,village,,rural,Lucknow,,,,143779,"LGD village 143779, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143622,Ratiya Mau,रतियामऊ,ratiya mau|रतियामऊ,village,,rural,Lucknow,,,,143622,"LGD village 143622, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143588,Sadarpur Karora,,sadarpur karora,village,,rural,Lucknow,,,,143588,"LGD village 143588, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143614,Sadrapur,सदरापुर,sadrapur|सदरापुर,village,,rural,Lucknow,,,,143614,"LGD village 143614, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143589,Salauli,,salauli,village,,rural,Lucknow,,,,143589,"LGD village 143589, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143648,Salempur,,salempur,village,,rural,Lucknow,,,,143648,"LGD village 143648, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143762,Salempur Achaka,,salempur achaka,village,,rural,Lucknow,,,,143762,"LGD village 143762, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143571,Sallahimau,,sallahimau,village,,rural,Lucknow,,,,143571,"LGD village 143571, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143750,Samesi,समेसी,samesi|समेसी,village,,rural,Lucknow,,,,143750,"LGD village 143750, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143654,Sarai Gudauli,सरई गुदौली,sarai gudauli|सरई गुदौली,village,,rural,Lucknow,,,,143654,"LGD village 143654, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143586,Sarai Karora,सराँय करोरा,sarai karora|सराँय करोरा,village,,rural,Lucknow,,,,143586,"LGD village 143586, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143662,Sarauna,,sarauna,village,,rural,Lucknow,,,,143662,"LGD village 143662, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143676,Sarthuwa,,sarthuwa,village,,rural,Lucknow,,,,143676,"LGD village 143676, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143600,Sathwara,,sathwara,village,,rural,Lucknow,,,,143600,"LGD village 143600, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143660,Selhu Mau,,selhu mau,village,,rural,Lucknow,,,,143660,"LGD village 143660, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143610,Semarapitpur,,semarapitpur,village,,rural,Lucknow,,,,143610,"LGD village 143610, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143590,Semnapur,सेमना पुर,semnapur|सेमना पुर,village,,rural,Lucknow,,,,143590,"LGD village 143590, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143751,Shahmohammadpur Apaeya,,shahmohammadpur apaeya,village,,rural,Lucknow,,,,143751,"LGD village 143751, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143669,Shahzadepur,शहजादे पुर,shahzadepur|शहजादे पुर,village,,rural,Lucknow,,,,143669,"LGD village 143669, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143627,Shekhnapur,शेखनापुर,shekhnapur|शेखनापुर,village,,rural,Lucknow,,,,143627,"LGD village 143627, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143773,Sherpur Lawal,,sherpur lawal,village,,rural,Lucknow,,,,143773,"LGD village 143773, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143643,Shifatnagar,सीफत नगर,shifatnagar|सीफत नगर,village,,rural,Lucknow,,,,143643,"LGD village 143643, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143678,Shivdhara,,shivdhara,village,,rural,Lucknow,,,,143678,"LGD village 143678, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143619,Shivlar,शिवलर,shivlar|शिवलर,village,,rural,Lucknow,,,,143619,"LGD village 143619, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143604,Siddhpura,सिद्धपुरा,siddhpura|सिद्धपुरा,village,,rural,Lucknow,,,,143604,"LGD village 143604, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143603,Sikandarpur Amauliya,,sikandarpur amauliya,village,,rural,Lucknow,,,,143603,"LGD village 143603, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143700,Sisendi,सिसेंड़ी,sisendi|सिसेंड़ी,village,,rural,Lucknow,,,,143700,"LGD village 143700, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143612,Sithauli Kala,,sithauli kala,village,,rural,Lucknow,,,,143612,"LGD village 143612, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143609,Sithauli Khurd,,sithauli khurd,village,,rural,Lucknow,,,,143609,"LGD village 143609, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143701,Sulsa Mau,,sulsa mau,village,,rural,Lucknow,,,,143701,"LGD village 143701, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143574,Suriya Mau,सुरियामऊ,suriya mau|सुरियामऊ,village,,rural,Lucknow,,,,143574,"LGD village 143574, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143723,Tamoriya,,tamoriya,village,,rural,Lucknow,,,,143723,"LGD village 143723, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143734,Tikra,टिकरा,tikra|टिकरा,village,,rural,Lucknow,,,,143734,"LGD village 143734, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143616,Tikra Jugraj,टिकरा जुगराज,tikra jugraj|टिकरा जुगराज,village,,rural,Lucknow,,,,143616,"LGD village 143616, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143767,Uday Pur,,uday pur,village,,rural,Lucknow,,,,143767,"LGD village 143767, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143747,Utrawan,,utrawan,village,,rural,Lucknow,,,,143747,"LGD village 143747, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143695,Uttaar Gaon,,uttaar gaon,village,,rural,Lucknow,,,,143695,"LGD village 143695, tehsil Mohanlalganj (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143407,Ajmatnagar,,ajmatnagar,village,,rural,Lucknow,,,,143407,"LGD village 143407, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143384,Amethiasalempur,,amethiasalempur,village,,rural,Lucknow,,,,143384,"LGD village 143384, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143356,Atrouli,अतरौली,atrouli|अतरौली,village,,rural,Lucknow,,,,143356,"LGD village 143356, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143365,Banshigarhi,,banshigarhi,village,,rural,Lucknow,,,,143365,"LGD village 143365, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143395,Baragoan,,baragoan,village,,rural,Lucknow,,,,143395,"LGD village 143395, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143415,Basrela,,basrela,village,,rural,Lucknow,,,,143415,"LGD village 143415, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143378,Bedhona,बेढ़ौना,bedhona|बेढ़ौना,village,,rural,Lucknow,,,,143378,"LGD village 143378, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143417,Behru,,behru,village,,rural,Lucknow,,,,143417,"LGD village 143417, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143401,Bhaliya,,bhaliya,village,,rural,Lucknow,,,,143401,"LGD village 143401, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143399,Bhatau Jamalpur,,bhatau jamalpur,village,,rural,Lucknow,,,,143399,"LGD village 143399, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143363,Bighapur,,bighapur,village,,rural,Lucknow,,,,143363,"LGD village 143363, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143387,Bighu,बिगहू,bighu|बिगहू,village,,rural,Lucknow,,,,143387,"LGD village 143387, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143375,Chakdadanpur,,chakdadanpur,village,,rural,Lucknow,,,,143375,"LGD village 143375, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143393,Chakperva,,chakperva,village,,rural,Lucknow,,,,143393,"LGD village 143393, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143391,Chilouli,चिलौली,chilouli|चिलौली,village,,rural,Lucknow,,,,143391,"LGD village 143391, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143373,Dashaari,,dashaari,village,,rural,Lucknow,,,,143373,"LGD village 143373, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143388,Dashdoi,,dashdoi,village,,rural,Lucknow,,,,143388,"LGD village 143388, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143459,Devariya,,devariya,village,,rural,Lucknow,,,,143459,"LGD village 143459, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143389,Gohra Mau,,gohra mau,village,,rural,Lucknow,,,,143389,"LGD village 143389, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143362,Gopramau,,gopramau,village,,rural,Lucknow,,,,143362,"LGD village 143362, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143409,Goshalalpur,,goshalalpur,village,,rural,Lucknow,,,,143409,"LGD village 143409, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143397,Gvalpur,,gvalpur,village,,rural,Lucknow,,,,143397,"LGD village 143397, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143358,Jagtapur,,jagtapur,village,,rural,Lucknow,,,,143358,"LGD village 143358, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143406,Jaliyamau,,jaliyamau,village,,rural,Lucknow,,,,143406,"LGD village 143406, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143453,Jugor,,jugor,village,,rural,Lucknow,,,,143453,"LGD village 143453, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143366,Kakrabad,,kakrabad,village,,rural,Lucknow,,,,143366,"LGD village 143366, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143394,Karimabad,,karimabad,village,,rural,Lucknow,,,,143394,"LGD village 143394, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143390,Karjhan,,karjhan,village,,rural,Lucknow,,,,143390,"LGD village 143390, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143419,Kathigera,,kathigera,village,,rural,Lucknow,,,,143419,"LGD village 143419, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143416,Khanpur Mau,,khanpur mau,village,,rural,Lucknow,,,,143416,"LGD village 143416, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143357,Kushbhari,,kushbhari,village,,rural,Lucknow,,,,143357,"LGD village 143357, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143383,Kushmaura Haluapur,कुसमौरा हलुवापुर,kushmaura haluapur|कुसमौरा हलुवापुर,village,,rural,Lucknow,,,,143383,"LGD village 143383, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143400,Kusmi,,kusmi,village,,rural,Lucknow,,,,143400,"LGD village 143400, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143396,Mahtava,,mahtava,village,,rural,Lucknow,,,,143396,"LGD village 143396, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143353,Man Bhouna,,man bhouna,village,,rural,Lucknow,,,,143353,"LGD village 143353, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143454,Mehoura,मेहौरा,mehoura|मेहौरा,village,,rural,Lucknow,,,,143454,"LGD village 143454, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143374,Muhinuddin Pur,,muhinuddin pur,village,,rural,Lucknow,,,,143374,"LGD village 143374, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143379,Muzaffar Nagar,मुजफ्फरनगर,muzaffar nagar|मुजफ्फरनगर,village,,rural,Lucknow,,,,143379,"LGD village 143379, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143452,Narendi,,narendi,village,,rural,Lucknow,,,,143452,"LGD village 143452, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143355,Padra,पड़रा,padra|पड़रा,village,,rural,Lucknow,,,,143355,"LGD village 143355, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143385,Pahiaajampur,,pahiaajampur,village,,rural,Lucknow,,,,143385,"LGD village 143385, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143377,Paliya,,paliya,village,,rural,Lucknow,,,,143377,"LGD village 143377, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143444,Papnamau,,papnamau,village,,rural,Lucknow,,,,143444,"LGD village 143444, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143361,Raniya Mau,,raniya mau,village,,rural,Lucknow,,,,143361,"LGD village 143361, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143376,Saidpur Maheri,,saidpur maheri,village,,rural,Lucknow,,,,143376,"LGD village 143376, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143411,Saiphalpur,,saiphalpur,village,,rural,Lucknow,,,,143411,"LGD village 143411, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143414,Sarai Alipur,,sarai alipur,village,,rural,Lucknow,,,,143414,"LGD village 143414, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143364,Sarsanda,,sarsanda,village,,rural,Lucknow,,,,143364,"LGD village 143364, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143413,Sherpurmau,,sherpurmau,village,,rural,Lucknow,,,,143413,"LGD village 143413, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143458,Sikanderpur Khurd,,sikanderpur khurd,village,,rural,Lucknow,,,,143458,"LGD village 143458, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143360,Sirga Mau,सिरगा मऊ,sirga mau|सिरगा मऊ,village,,rural,Lucknow,,,,143360,"LGD village 143360, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143431,Tendava,,tendava,village,,rural,Lucknow,,,,143431,"LGD village 143431, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143354,Thavar,,thavar,village,,rural,Lucknow,,,,143354,"LGD village 143354, tehsil Sadar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143402,Adampur Indwara,,adampur indwara,village,,rural,Lucknow,,,,143402,"LGD village 143402, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143522,Ahmadpur Urf Kamlapur,,ahmadpur urf kamlapur,village,,rural,Lucknow,,,,143522,"LGD village 143522, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143485,Amavan,,amavan,village,,rural,Lucknow,,,,143485,"LGD village 143485, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143445,Anaura,अनौरा,anaura|अनौरा,village,,rural,Lucknow,,,,143445,"LGD village 143445, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143505,Andhpurdev,,andhpurdev,village,,rural,Lucknow,,,,143505,"LGD village 143505, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143480,Andhpur Umrao,,andhpur umrao,village,,rural,Lucknow,,,,143480,"LGD village 143480, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143500,Bahdanamau,,bahdanamau,village,,rural,Lucknow,,,,143500,"LGD village 143500, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143428,Barkatabad Jahangirabad,,barkatabad jahangirabad,village,,rural,Lucknow,,,,143428,"LGD village 143428, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143511,Benti,,benti,village,,rural,Lucknow,,,,143511,"LGD village 143511, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143483,Bhadoi,,bhadoi,village,,rural,Lucknow,,,,143483,"LGD village 143483, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143538,Bhagu Khera,,bhagu khera,village,,rural,Lucknow,,,,143538,"LGD village 143538, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143503,Bhat Goan,,bhat goan,village,,rural,Lucknow,,,,143503,"LGD village 143503, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143498,Bhatgoan Pande,,bhatgoan pande,village,,rural,Lucknow,,,,143498,"LGD village 143498, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143510,Bhokapur,,bhokapur,village,,rural,Lucknow,,,,143510,"LGD village 143510, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143479,Chakoli,,chakoli,village,,rural,Lucknow,,,,143479,"LGD village 143479, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143524,Chandraval,,chandraval,village,,rural,Lucknow,,,,143524,"LGD village 143524, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143508,Dadoopur,,dadoopur,village,,rural,Lucknow,,,,143508,"LGD village 143508, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143494,Darab Nagar Barkauta,दाराबनगर बरकौता,darab nagar barkauta|दाराबनगर बरकौता,village,,rural,Lucknow,,,,143494,"LGD village 143494, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143531,Dhawanpur,धांवापुर,dhawanpur|धांवापुर,village,,rural,Lucknow,,,,143531,"LGD village 143531, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143469,Dhighiya,,dhighiya,village,,rural,Lucknow,,,,143469,"LGD village 143469, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143433,Fatehganj,,fatehganj,village,,rural,Lucknow,,,,143433,"LGD village 143433, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143403,Gahalwara,,gahalwara,village,,rural,Lucknow,,,,143403,"LGD village 143403, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143504,Garhi Chunoti,,garhi chunoti,village,,rural,Lucknow,,,,143504,"LGD village 143504, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143488,Godoli,,godoli,village,,rural,Lucknow,,,,143488,"LGD village 143488, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143430,Hardoiyalal Nagar,,hardoiyalal nagar,village,,rural,Lucknow,,,,143430,"LGD village 143430, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143496,Haroni,,haroni,village,,rural,Lucknow,,,,143496,"LGD village 143496, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143423,Ibrahim Ganj,,ibrahim ganj,village,,rural,Lucknow,,,,143423,"LGD village 143423, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143539,Jaitikhera,,jaitikhera,village,,rural,Lucknow,,,,143539,"LGD village 143539, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143543,Kalli Poorab,,kalli poorab,village,,rural,Lucknow,,,,143543,"LGD village 143543, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143530,Khasarwara,,khasarwara,village,,rural,Lucknow,,,,143530,"LGD village 143530, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143535,Khatola,,khatola,village,,rural,Lucknow,,,,143535,"LGD village 143535, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143478,Khurrampur,,khurrampur,village,,rural,Lucknow,,,,143478,"LGD village 143478, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143432,Khushal Ganj,,khushal ganj,village,,rural,Lucknow,,,,143432,"LGD village 143432, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143427,Kuda Eat Gaon,,kuda eat gaon,village,,rural,Lucknow,,,,143427,"LGD village 143427, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143527,Kuroni,,kuroni,village,,rural,Lucknow,,,,143527,"LGD village 143527, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143502,Latif Nagar,,latif nagar,village,,rural,Lucknow,,,,143502,"LGD village 143502, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143482,Lonha,,lonha,village,,rural,Lucknow,,,,143482,"LGD village 143482, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143424,Madarpur,,madarpur,village,,rural,Lucknow,,,,143424,"LGD village 143424, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143536,Makhdoompur Kaithi,,makhdoompur kaithi,village,,rural,Lucknow,,,,143536,"LGD village 143536, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143468,Maunda,,maunda,village,,rural,Lucknow,,,,143468,"LGD village 143468, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143484,Mavaipadhiyana,,mavaipadhiyana,village,,rural,Lucknow,,,,143484,"LGD village 143484, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143533,Memoura,मेमौरा,memoura|मेमौरा,village,,rural,Lucknow,,,,143533,"LGD village 143533, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143499,Mirzapur Lutova,,mirzapur lutova,village,,rural,Lucknow,,,,143499,"LGD village 143499, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143405,Naktora,,naktora,village,,rural,Lucknow,,,,143405,"LGD village 143405, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143490,Nanmau,,nanmau,village,,rural,Lucknow,,,,143490,"LGD village 143490, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143493,Narainpur,,narainpur,village,,rural,Lucknow,,,,143493,"LGD village 143493, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143523,Noor Nagar Bhadarsa,नूर नगर भदरसा,noor nagar bhadarsa|नूर नगर भदरसा,village,,rural,Lucknow,,,,143523,"LGD village 143523, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143514,Pahar Pur,,pahar pur,village,,rural,Lucknow,,,,143514,"LGD village 143514, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143476,Palenhada,,palenhada,village,,rural,Lucknow,,,,143476,"LGD village 143476, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143541,Parvar Pashchim,,parvar pashchim,village,,rural,Lucknow,,,,143541,"LGD village 143541, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143542,Parvar Poorab,,parvar poorab,village,,rural,Lucknow,,,,143542,"LGD village 143542, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143481,Piparsand,,piparsand,village,,rural,Lucknow,,,,143481,"LGD village 143481, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143426,Puraina,,puraina,village,,rural,Lucknow,,,,143426,"LGD village 143426, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143471,Pyare Pur,,pyare pur,village,,rural,Lucknow,,,,143471,"LGD village 143471, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143501,Rahimnagar Padhiyana,,rahimnagar padhiyana,village,,rural,Lucknow,,,,143501,"LGD village 143501, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143537,Ratoli,,ratoli,village,,rural,Lucknow,,,,143537,"LGD village 143537, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143418,Revari,,revari,village,,rural,Lucknow,,,,143418,"LGD village 143418, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143491,Sadulla Nagar,,sadulla nagar,village,,rural,Lucknow,,,,143491,"LGD village 143491, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143487,Sahijanpur,,sahijanpur,village,,rural,Lucknow,,,,143487,"LGD village 143487, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143495,Saidpur Purhi,,saidpur purhi,village,,rural,Lucknow,,,,143495,"LGD village 143495, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143421,Sakra,,sakra,village,,rural,Lucknow,,,,143421,"LGD village 143421, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143475,Samda,समदा,samda|समदा,village,,rural,Lucknow,,,,143475,"LGD village 143475, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143425,Saraimuhib,,saraimuhib,village,,rural,Lucknow,,,,143425,"LGD village 143425, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143512,Sarai Sahjadi,,sarai sahjadi,village,,rural,Lucknow,,,,143512,"LGD village 143512, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143526,Shahpur Majhigava,शाहपुर मझिगंवा,shahpur majhigava|शाहपुर मझिगंवा,village,,rural,Lucknow,,,,143526,"LGD village 143526, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0
+lgd_143422,Tej Krishna Khera,,tej krishna khera,village,,rural,Lucknow,,,,143422,"LGD village 143422, tehsil Sarojani Nagar (Villageof_Specific_State_2026-12-08_19-38-51.xlsx)",0

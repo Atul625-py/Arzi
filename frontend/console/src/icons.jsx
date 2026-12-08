@@ -57,16 +57,16 @@ export function Icon({ name, size = 18, color = 'currentColor', sw = 1.7, style 
 
 // The Arzi mark: a citizen's voice (saffron) takes the right branch to the right desk.
 export function LogoMark({ size = 28, dark = true }) {
-  const line = dark ? '#3DD6E0' : '#0E9FB0'
-  const ghost = dark ? '#3B4E78' : '#C9D3E3'
-  const node = dark ? '#FFFFFF' : '#0A1226'
+  const line = dark ? '#8DB6DE' : '#3F6E9A'
+  const ghost = dark ? '#31435F' : '#C9D3E3'
+  const node = dark ? '#ECE6D8' : '#0F1724'
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Arzi" style={{ flex: 'none' }}>
       <path d="M15 44 C 25 44, 25 32, 34 32 C 42 32, 43 45, 51 45" fill="none" stroke={ghost} strokeWidth="5" strokeLinecap="round" />
       <circle cx="51" cy="45" r="4.2" fill="none" stroke={ghost} strokeWidth="2.6" />
       <path d="M15 44 C 25 44, 25 32, 34 32 C 42 32, 43 19, 51 19" fill="none" stroke={line} strokeWidth="5" strokeLinecap="round" />
       <circle cx="51" cy="19" r="6" fill={node} />
-      <circle cx="15" cy="44" r="8" fill="#F59B2B" />
+      <circle cx="15" cy="44" r="8" fill="#E9A23B" />
     </svg>
   )
 }

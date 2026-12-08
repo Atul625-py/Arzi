@@ -113,6 +113,7 @@ def analyze(svc, req: AnalyzeRequest, partner: str) -> dict:
                 'lane': tri.lane, 'priority': tri.priority, 'priority_reasons': tri.reasons,
                 'suggested_office': _office(svc, suggested),
                 'routes_automatically': bool(route.auto) and tri.lane == 'route' and not other_district,
+                'checks': route.checks,
                 'alternatives': [{'office_id': o.office_id, 'name_en': o.office_name, 'reason': o.reason}
                                  for o in route.top3 if o.office_id != suggested][:2],
                 'rule': route.rule, 'confidence': route.confidence,

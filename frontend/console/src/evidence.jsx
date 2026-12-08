@@ -254,3 +254,24 @@ export function plainSignals(s) {
   const place = s.place ? `place known (${s.place})` : 'place not known'
   return `${agree}; ${place}`
 }
+
+// v0.5 adaptive routing: the decision is the list of checks that passed, not a combined score
+export function Checks({ checks, title = 'Routing checks' }) {
+  if (!checks || !checks.length) return null
+  const passed = checks.filter((c) => c.ok).length
+  return (
+    <div className="card pad checks">
+      <div className="sec-t">
+        {title}: {passed} of {checks.length} passed
+      </div>
+      <ul className="checklist">
+        {checks.map((c) => (
+          <li key={c.id} className={c.ok ? (c.warn ? 'warn' : 'ok') : 'no'}>
+            <span className="mark" aria-hidden="true">{c.ok ? (c.warn ? '!' : '✓') : '✗'}</span> {c.text}
+          </li>
+        ))}
+      </ul>
+      <div className="sm muted">Sent automatically only when every check passes; otherwise the nodal officer decides.</div>
+    </div>
+  )
+}

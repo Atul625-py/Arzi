@@ -21,6 +21,13 @@ Status = Literal['filed', 'needs_clarification', 'redirect_suggested', 'emergenc
 
 
 # ---------------------------------------------------------------- what the LLM returns (strict JSON schema)
+class Critique(BaseModel):
+    """The AI critic's answer (v0.5): which of two readings fits the complaint, and the words that decide it."""
+    choice: Literal['A', 'B', 'unsure']
+    reason: str
+    quote: str
+
+
 class Evidence(BaseModel):
     field: str
     quote: str
@@ -97,6 +104,7 @@ class RouteDecision(BaseModel):
     chosen: Optional[OfficeChoice]
     top3: list[OfficeChoice]
     rule: Optional[dict] = None      # v0.5: {id, why, basis, verified, review, note, depends_on}
+    checks: list[dict] = []          # v0.5 adaptive routing: [{id, ok, warn, text}], the reasons for auto or not
 
 
 class Triage(BaseModel):

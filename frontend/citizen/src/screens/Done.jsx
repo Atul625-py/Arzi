@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useT } from '../i18n.js'
 import { useApp } from '../state.js'
 import { Icon } from '../ui.jsx'
+import Relief from './Relief.jsx'
 
 export default function Done() {
   const { t, lang } = useT()
@@ -31,6 +32,10 @@ export default function Done() {
           <p>{t.others(others)}</p>
         </div>
       )}
+
+      {ack.items.map((it) => (
+        <Relief key={`r${it.item_id}`} relief={it.relief} />
+      ))}
 
       <div className="card code">
         <span className="small muted">{t.code}</span>

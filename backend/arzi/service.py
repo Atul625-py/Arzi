@@ -8,6 +8,8 @@ import json
 import re
 import threading
 import uuid
+import logging
+import secrets
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -15,13 +17,15 @@ from sqlalchemy import func, select
 
 from .cluster import BIG_ISSUE, attach, detach, find_best, issue_priority, own_priority
 from .config import DATA_DIR, Settings, settings as default_settings
+from .insights import (ETA_MIN_RESOLVED, ETA_WINDOW_DAYS, NEARBY_DAYS, age_reason, aged_priority, km_quantiles,
+                       span_en)
 from .pii import mask
 from .pipeline import Engine
 from . import incidents as INC
 from . import questions as Q
 from .prompts import PROMPT_VERSION
 from .schemas import ProcessedComplaint
-from .store import (AuditLog, Complaint, Example, Feedback, Incident, Issue, IssueUpdate, Item, Message, ReviewEvent, VaultEntry,
+from .store import (AuditLog, Complaint, Example, Feedback, Incident, Issue, IssueUpdate, Item, Message, Officer, ReviewEvent, VaultEntry,
                     audit, make_session_factory, now, verify_audit_chain)
 from .triage import ORDER, VULNERABLE_HI
 
@@ -70,6 +74,7 @@ class ArziService:
                 db.commit()
             examples = [e.as_dict() for e in db.scalars(select(Example).where(Example.active))]
         self.engine.memory.load(examples)
+        self._accounts_setup()
         self._link_orphan_emergencies()
         self._minimise_vault()
         self._last_purge = None
@@ -166,7 +171,7 @@ class ArziService:
         o = self.router.office(oid)
         raw = self.router.offices[oid]
         return {'office_id': oid, 'name_en': o.office_name, 'name_hi': o.office_name_hi, 'short_en': o.office_short,
-                'department': o.department,
+                'short_hi': raw.get('short_hi') or o.office_name_hi, 'department': o.department,
                 'helpline': o.helpline, 'verified': o.verified, 'sla_days': o.sla_days,
                 'source': raw.get('source'), 'note': raw.get('note')}
 
@@ -222,7 +227,8 @@ class ArziService:
         order = {'sector': 0, 'village': 0, 'locality': 1, 'town': 2, 'block': 3, 'city': 4}
         rows = [{'id': p.id, 'name': gaz.display_name(p), 'name_hi': gaz.display_name(p, hindi=True), 'kind': p.kind,
                  'area_type': p.area_type, 'demo': p.demo} for p in gaz.places.values()]
-        return sorted(rows, key=lambda r: (order.get(r['kind'], 5), r['name']))
+        # the hand-made places first; villages imported from LGD (hundreds) after them, found by search
+        return sorted(rows, key=lambda r: (r['id'].startswith('lgd_'), order.get(r['kind'], 5), r['name']))
 
     # ================================================================ citizen: drafts and read-back
     def transcribe(self, audio: bytes, filename: str) -> str:
@@ -586,7 +592,8 @@ class ArziService:
                           'problem_en': self._label(it.category, it.subcategory),
                           'problem_hi': self._label(it.category, it.subcategory, True), 'place': it.place_name,
                           'office': o, 'issue_id': it.issue_id,
-                          'others_reported': (it.issue.member_count - 1) if it.issue else 0})
+                          'others_reported': (it.issue.member_count - 1) if it.issue else 0,
+                          'relief': self._relief(db, it, now())})
         msg = db.scalar(select(Message).where(Message.complaint_id == c.id, Message.kind == 'ack').order_by(Message.id.desc()))
         has_phone = db.scalar(select(func.count(VaultEntry.id)).where(VaultEntry.complaint_id == c.id,
                                                                      VaultEntry.type == 'PHONE')) or 0
@@ -622,7 +629,7 @@ class ArziService:
                             events.append({'at': _iso(u.created_at), 'en': u.text, 'hi': u.text, 'kind': u.status_after})
                 items.append({'idx': it.idx, 'status': it.status, 'problem_en': self._label(it.category, it.subcategory),
                               'problem_hi': self._label(it.category, it.subcategory, True), 'place': it.place_name,
-                              'office': o, 'issue_id': it.issue_id})
+                              'office': o, 'issue_id': it.issue_id, 'relief': self._relief(db, it, now())})
             msgs = [{'at': _iso(m.created_at), 'kind': m.kind, 'channel': m.channel, 'text': m.text}
                     for m in db.scalars(select(Message).where(Message.complaint_id == c.id, Message.channel == 'sms-simulated').order_by(Message.id))]
             events.sort(key=lambda e: e['at'] or '')
@@ -661,6 +668,235 @@ class ArziService:
             return {'ticket_no': c.ticket_no, 'resolved': resolved, 'reopened': reopened}
 
     # ================================================================ officers: queue, issues, map
+    # ================================================================ v0.6: time to fix and quick relief
+    def _eta(self, db, office_id: str | None, category: str | None, subcategory: str | None, t: datetime,
+             memo: dict | None = None) -> dict | None:
+        """How long similar issues took (see insights.py): Kaplan-Meier over the last ETA_WINDOW_DAYS at the same
+        office, for the same problem, else the same kind of problem, else the whole office, until at least
+        ETA_MIN_RESOLVED were resolved. Issues still open count as not fixed yet."""
+        o = self._office(office_id)
+        if not o:
+            return None
+        out = {'time_limit_days': o.get('sla_days'), 'window_days': ETA_WINDOW_DAYS, 'basis': None, 'cases': 0,
+               'resolved': 0, 'low_hours': None, 'typical_hours': None, 'high_hours': None, 'synthetic': False}
+        levels = ([('same problem', (Issue.category == category, Issue.subcategory == subcategory))] if subcategory else []) + \
+                 ([('same kind of problem', (Issue.category == category,))] if category else []) + [('same office', ())]
+        since = t - timedelta(days=ETA_WINDOW_DAYS)
+        for basis, conds in levels:
+            key = (office_id, basis, category, subcategory)
+            if memo is None or key not in memo:
+                rows = db.execute(select(Issue.created_at, Issue.resolved_at, Issue.status, func.max(Complaint.synthetic))
+                                  .join(Item, Item.issue_id == Issue.id).join(Complaint, Complaint.id == Item.complaint_id)
+                                  .where(Issue.office_id == office_id, Issue.created_at >= since, Issue.status != 'merged',
+                                         *conds).group_by(Issue.id)).all()
+                cases = [(((r[1] if r[2] == 'resolved' and r[1] else t) - r[0]).total_seconds() / 3600,
+                          r[2] == 'resolved' and r[1] is not None) for r in rows]
+                result = (km_quantiles(cases), any(bool(r[3]) for r in rows))
+                if memo is None:
+                    memo = {}
+                memo[key] = result
+            km, synthetic = memo[key]
+            if km and km['resolved'] >= ETA_MIN_RESOLVED and km['q50'] is not None:
+                r1 = (lambda h: round(h, 1) if h is not None else None)  # noqa: E731
+                return {**out, 'basis': basis, 'cases': km['cases'], 'resolved': km['resolved'], 'synthetic': synthetic,
+                        'low_hours': r1(km['q25']), 'typical_hours': r1(km['q50']), 'high_hours': r1(km['q75'])}
+        return out
+
+    def _relief(self, db, it: Item, t: datetime) -> dict | None:
+        """What can help a citizen while they wait, only from what is already theirs or public: the latest officer
+        update on the issue their complaint joined; the same problem fixed nearby in the last NEARBY_DAYS (problems
+        of an area only, with the officer's closing note masked again; never another citizen's complaint); the
+        office's helpline; and how long similar issues took. Shown beside filing, never instead of it."""
+        if it.status == 'emergency' or not it.category:
+            return None
+        from .places import haversine_km
+        iss, o = it.issue, self._office(it.office_id)
+        out = {'latest_update': None, 'fixed_nearby': [], 'helpline': None, 'eta': None}
+        if iss is not None:
+            u = db.scalar(select(IssueUpdate).where(IssueUpdate.issue_id == iss.id, IssueUpdate.officer != 'citizen feedback')
+                          .order_by(IssueUpdate.id.desc()))
+            if u:
+                out['latest_update'] = {'text': mask(u.text).text, 'at': _iso(u.created_at), 'status': u.status_after}
+        if not (it.extraction or {}).get('personal_case') and it.lat is not None:
+            radius = 3.0 if it.area_type == 'urban' else 10.0
+            near = []
+            for r in db.scalars(select(Issue).where(Issue.status == 'resolved', Issue.category == it.category,
+                                                    Issue.resolved_at >= t - timedelta(days=NEARBY_DAYS),
+                                                    Issue.lat.is_not(None))):
+                if (iss is not None and r.id == iss.id) or any((m.extraction or {}).get('personal_case') for m in r.items):
+                    continue
+                km = haversine_km(it.lat, it.lon, r.lat, r.lon)
+                if km > radius:
+                    continue
+                note = db.scalar(select(IssueUpdate).where(IssueUpdate.issue_id == r.id, IssueUpdate.status_after == 'resolved')
+                                 .order_by(IssueUpdate.id.desc()))
+                near.append(((r.subcategory != it.subcategory), round(km, 1), -r.resolved_at.timestamp(), {
+                    'label': self._label(r.category, r.subcategory), 'label_hi': self._label(r.category, r.subcategory, True),
+                    'place_name': r.place_name,
+                    'place_hi': next(((m.place or {}).get('name_hi') for m in r.items if (m.place or {}).get('name_hi')), None),
+                    'km': round(km, 1), 'resolved_at': _iso(r.resolved_at),
+                    'hours_to_fix': round((r.resolved_at - r.created_at).total_seconds() / 3600, 1),
+                    'note': mask(note.text).text if note else None}))
+            out['fixed_nearby'] = [x[3] for x in sorted(near, key=lambda x: x[:3])[:3]]
+        if o and o.get('helpline'):
+            out['helpline'] = {'number': o['helpline'], 'office_en': o['short_en'], 'office_hi': o.get('short_hi'),
+                               'source': o.get('source')}
+        if o:
+            out['eta'] = self._eta(db, it.office_id, it.category, it.subcategory, t)
+        return out
+
+    def seed_history(self, t: datetime) -> int:
+        """(v0.6) Synthetic issues resolved over the last 90 days (data/demo_history.json), so the time-to-fix
+        estimates and "fixed nearby" have something to show in the demo. Each is filed through the real pipeline and
+        resolved by a demo officer with a closing note, both backdated. Run before the open demo complaints, so
+        nothing open can join them."""
+        with self.Session() as db:
+            if db.scalar(select(func.count(Issue.id))):
+                # history filed into a database with issues could join open ones and then close them: only into an
+                # empty database (make reset, then make seed)
+                logging.getLogger('arzi.service').info('demo history skipped: the database already has issues')
+                return 0
+        rows = [r for r in json.loads((DATA_DIR / 'demo_history.json').read_text(encoding='utf-8')) if 'text' in r]
+        done = 0
+        for r in sorted(rows, key=lambda r: -r['days_ago']):
+            at = t - timedelta(days=r['days_ago'])
+            d = self.create_draft(r['text'], channel='web', synthetic=True, at=at)
+            if d.get('ticket_no'):
+                continue
+            try:
+                ack = self.confirm_draft(d['draft_id'], at=at)
+            except Conflict:
+                continue
+            ids = sorted({i['issue_id'] for i in ack.get('items', []) if i.get('issue_id')})
+            fixed = at + timedelta(hours=r['fixed_after_hours'])
+            for iid in ids:
+                self.post_update(iid, 'Demo officer (synthetic history)', r['note'], 'resolved')
+            with self.lock, self.Session() as db:
+                for iid in ids:
+                    iss = db.get(Issue, iid)
+                    iss.resolved_at = fixed
+                    for u in db.scalars(select(IssueUpdate).where(IssueUpdate.issue_id == iid)):
+                        u.created_at = fixed
+                    for m in iss.items:
+                        for msg in db.scalars(select(Message).where(Message.complaint_id == m.complaint_id,
+                                                                    Message.kind == 'resolved')):
+                            msg.created_at = fixed
+                db.commit()
+            done += bool(ids)
+        return done
+
+    # ================================================================ officer accounts (v0.5)
+    def _accounts_setup(self) -> None:
+        from .accounts import DEMO, DEMO_PASSWORD, Sessions, hash_password
+        secret = (self.s.session_secret or '').encode()
+        if not secret:
+            p = self.s.cache_dir / 'session.key'           # development default, like the vault key
+            p.parent.mkdir(parents=True, exist_ok=True)
+            if not p.exists():
+                p.write_bytes(secrets.token_bytes(32))
+            secret = p.read_bytes()
+        self.sessions = Sessions(secret, self.s.session_hours)
+        if self.s.auth_mode != 'accounts':
+            return                                          # open mode (development): no logins, no accounts needed
+        with self.Session() as db:
+            if self.s.demo_accounts and not db.scalar(select(func.count(Officer.username))):
+                for username, name, role, office in DEMO:
+                    db.add(Officer(username=username, name=name, role=role, office_id=office, demo=True,
+                                   password_hash=hash_password(DEMO_PASSWORD)))
+                db.commit()
+
+    @staticmethod
+    def _account_dict(o: Officer) -> dict:
+        return {'username': o.username, 'name': o.name, 'role': o.role, 'office_id': o.office_id, 'demo': o.demo}
+
+    def login(self, username: str, password: str) -> dict:
+        from .accounts import check_password, check_unknown_user
+        with self.lock, self.Session() as db:
+            o = db.get(Officer, (username or '').strip().lower())
+            ok = check_password(password or '', o.password_hash) if o else check_unknown_user(password or '')
+            if not o or not o.active or not ok:
+                audit(db, (username or '?')[:32], 'login_failed', 'officer', (username or '?')[:32], {})
+                db.commit()
+                raise Forbidden('wrong username or password')
+            token, exp = self.sessions.issue(o.username)
+            audit(db, o.name, 'login', 'officer', o.username, {'role': o.role, 'office': o.office_id})
+            db.commit()
+            return {'token': token, 'expires': exp, **self._account_dict(o), 'office': self._office(o.office_id)}
+
+    def account(self, token: str | None) -> dict | None:
+        """The officer a session token belongs to, or None if it is forged, expired, ended by a logout or the account
+        is off."""
+        data = self.sessions.verify(token)
+        if not data:
+            return None
+        with self.Session() as db:
+            o = db.get(Officer, data['u'])
+            if not o or not o.active or (o.sessions_from and data.get('iat', 0) <= o.sessions_from):
+                return None
+            return {**self._account_dict(o), 'office': self._office(o.office_id)}
+
+    def logout(self, username: str) -> None:
+        """End every session of this officer (tokens are signed, not stored, so they end by time)."""
+        import time
+        with self.lock, self.Session() as db:
+            o = db.get(Officer, username)
+            if o:
+                o.sessions_from = time.time()
+                audit(db, o.name, 'logout', 'officer', o.username, {})
+                db.commit()
+
+    def set_password(self, username: str, password: str) -> dict:
+        import time
+        from .accounts import hash_password
+        if len(password) < 10:
+            raise ValueError('password at least 10 characters')
+        with self.lock, self.Session() as db:
+            o = db.get(Officer, username.strip().lower())
+            if not o:
+                raise NotFound('no such account')
+            o.password_hash, o.demo, o.sessions_from = hash_password(password), False, time.time()
+            audit(db, 'admin', 'password_changed', 'officer', o.username, {})
+            db.commit()
+            return self._account_dict(o)
+
+    def disable_account(self, username: str) -> dict:
+        with self.lock, self.Session() as db:
+            o = db.get(Officer, username.strip().lower())
+            if not o:
+                raise NotFound('no such account')
+            o.active = False
+            audit(db, 'admin', 'account_disabled', 'officer', o.username, {})
+            db.commit()
+            return {**self._account_dict(o), 'active': False}
+
+    def _auth_info(self) -> dict:
+        info = {'mode': self.s.auth_mode, 'session_hours': self.s.session_hours, 'demo_accounts': []}
+        if self.s.auth_mode == 'accounts':
+            with self.Session() as db:
+                info['demo_accounts'] = [{**self._account_dict(o), 'office': (self._office(o.office_id) or {}).get('short_en')}
+                                         for o in db.scalars(select(Officer).where(Officer.demo, Officer.active)
+                                                             .order_by(Officer.created_at, Officer.username))]
+        return info
+
+    def add_account(self, username: str, name: str, role: str, office_id: str | None, password: str) -> dict:
+        from .accounts import ROLES, hash_password
+        username = username.strip().lower()
+        if role not in ROLES or (role == 'desk' and office_id not in self.router.offices) or len(password) < 10:
+            raise ValueError('role must be district, desk or admin; a desk needs a known office; password at least 10 characters')
+        with self.lock, self.Session() as db:
+            if db.get(Officer, username):
+                raise Conflict('that username exists')
+            o = Officer(username=username, name=name, role=role, office_id=office_id if role == 'desk' else None,
+                        password_hash=hash_password(password))
+            db.add(o)
+            audit(db, 'admin', 'account_added', 'officer', username, {'role': role, 'office': office_id})
+            db.commit()
+            return self._account_dict(o)
+
+    def list_accounts(self) -> list[dict]:
+        with self.Session() as db:
+            return [self._account_dict(o) for o in db.scalars(select(Officer).order_by(Officer.username))]
+
     # ================================================================ desks (v0.5): one office's view of the console
     # A desk is the office an officer works at. It filters what the officer sees and limits what they can change:
     # a desk updates only its own issues, decides only connected problems that involve it, and leaves routing of
@@ -749,10 +985,15 @@ class ArziService:
         confs = [(m.route or {}).get('confidence', 0) for m in iss.items]
         top = max(iss.items, key=lambda m: ORDER.index(m.priority), default=None)
         sla_left = (iss.sla_due - t).total_seconds() / 3600 if iss.sla_due else None
+        # (v0.6) ageing: past its time limit an issue goes up a level (two past twice the limit), never above P1
+        aged, raised, hours_over = aged_priority(iss.priority, iss.sla_due, (o or {}).get('sla_days'), t,
+                                                 iss.status in ACTIVE_ISSUE)
         return {'id': iss.id, 'category': iss.category, 'category_label': self._label(iss.category),
                 'subcategory': iss.subcategory, 'label': self._label(iss.category, iss.subcategory),
                 'label_hi': self._label(iss.category, iss.subcategory, True), 'place_name': iss.place_name,
-                'area_type': iss.area_type, 'lat': iss.lat, 'lon': iss.lon, 'priority': iss.priority,
+                'area_type': iss.area_type, 'lat': iss.lat, 'lon': iss.lon, 'priority': aged,
+                'priority_before_age': iss.priority, 'raised_by_age': raised,
+                'age_reason': age_reason(iss.priority, aged, hours_over, (o or {}).get('sla_days')) if raised else None,
                 'status': iss.status, 'member_count': iss.member_count, 'vulnerable_count': iss.vulnerable_count,
                 'office': o, 'created_at': _iso(iss.created_at), 'last_seen': _iso(iss.last_seen),
                 'age_hours': round((t - iss.created_at).total_seconds() / 3600, 1),
@@ -761,6 +1002,7 @@ class ArziService:
                 'why': (top.triage or {}).get('reasons', []) if top else [],
                 'summary_en': iss.summary_en, 'summary_hi': iss.summary_hi,
                 'rule': (top.route or {}).get('rule') if top else None,
+                'checks': (top.route or {}).get('checks') or [] if top else [],
                 'own_priority': own_priority(iss),
                 'personal_case': any((m.extraction or {}).get('personal_case') for m in iss.items),
                 'raised_by_reports': iss.priority != own_priority(iss),
@@ -792,7 +1034,9 @@ class ArziService:
             issues = db.scalars(q).all()
             # fairness: a problem raised one level only because many people reported it never goes ahead of one
             # that is as urgent on its own (a single report from a village with few phones is not buried)
-            issues.sort(key=lambda i: (-ORDER.index(i.priority), -ORDER.index(own_priority(i)), -i.member_count,
+            sla = {oid: (self._office(oid) or {}).get('sla_days') for oid in {i.office_id for i in issues}}
+            aged = {i.id: aged_priority(i.priority, i.sla_due, sla.get(i.office_id), t)[0] for i in issues}
+            issues.sort(key=lambda i: (-ORDER.index(aged[i.id]), -ORDER.index(own_priority(i)), -i.member_count,
                                        -i.vulnerable_count, i.created_at))
             unplaced = [] if desk else db.scalars(select(Item).where(Item.status == 'emergency',
                                                                       Item.issue_id.is_(None))).all()
@@ -800,13 +1044,15 @@ class ArziService:
             mine = {v.id: v for k, v in inc.items() if not desk or k in {i.id for i in issues}}
             return {'issues': [self._issue_row(i, t, inc.get(i.id)) for i in issues[:limit]],
                     'desk': self._office(desk) if desk else None,
+                    'alerts_count': len(self._alert_list(db, desk, t)),
                     'incidents_suggested': sum(1 for x in mine.values() if x.status == 'suggested'),
                     'emergencies_without_place': [{'item_id': i.id, 'ticket_no': i.complaint.ticket_no,
                                                    'summary_en': i.summary_en, 'priority': i.priority} for i in unplaced],
                     'stats': self._stats(db, t, desk),
                     'order_rule': ('Safety first. Then urgency of the problem itself: an issue raised one level because '
                                    f'{BIG_ISSUE} or more people reported it never goes ahead of one as urgent on its own. '
-                                   'Then people affected, vulnerable people and time open.')}
+                                   'Then people affected, vulnerable people and time open. An issue past its time limit '
+                                   'goes up one level, two past twice the limit, never above P1.')}
 
     def _stats(self, db, t: datetime, desk: str | None = None) -> dict:
         day = t - timedelta(hours=24)
@@ -871,7 +1117,7 @@ class ArziService:
             related = [self._incident_dict(db, x) for x in db.scalars(select(Incident).where(Incident.status != 'rejected'))
                        if iss.id in x.issue_ids]
             return {**row, 'members': mem, 'series_4h': series, 'why_linked': why, 'updates': updates, 'feedback': feedback,
-                    'incidents': related}
+                    'incidents': related, 'eta': self._eta(db, iss.office_id, iss.category, iss.subcategory, t)}
 
     def _evidence(self, it: Item) -> dict:
         """What the officer needs to see why Arzi decided what it did: the facts with the words behind them, how
@@ -879,6 +1125,7 @@ class ArziService:
         payload = it.complaint.payload or {}
         return {'extraction': it.extraction, 'place': it.place, 'safety': (it.triage or {}).get('safety'),
                 'rule': (it.route or {}).get('rule'), 'signals': (it.route or {}).get('signals'),
+                'checks': (it.route or {}).get('checks') or [],
                 'triage_reasons': (it.triage or {}).get('reasons', []), 'asked': payload.get('asked') or [],
                 'problem_en': self._label(it.category, it.subcategory)}
 
@@ -956,6 +1203,165 @@ class ArziService:
             return {'issue_id': iss.id, 'status': iss.status, 'priority': iss.priority,
                     'sent_to_review': len(to_review), 'review_items': [m.id for m in to_review], 'logged': True}
 
+    # ================================================================ v0.5: transfers, alerts for the nodal officer, analytics
+    def _transfers(self, db) -> dict[str, list[dict]]:
+        """Every transfer, from the audit log (the log is the record; no extra table): {issue_id: [moves in order]}."""
+        out: dict[str, list[dict]] = {}
+        for a in db.scalars(select(AuditLog).where(AuditLog.action == 'issue_transferred').order_by(AuditLog.id)):
+            out.setdefault(a.object_id, []).append({**(a.details or {}), 'at': _iso(a.ts), 'by': a.actor})
+        return out
+
+    def transfer_issue(self, issue_id: str, officer: str, office_id: str, reason: str, desk: str | None = None) -> dict:
+        """'Not our department': the owning desk (or the district cell) moves an issue to another office, with a
+        reason. Logged; the citizens are told; the new office gets a fresh time limit; the move is learned."""
+        reason = (reason or '').strip()
+        if len(reason) < 10:
+            raise ValueError('write why it belongs to another office (at least 10 characters)')
+        if office_id not in self.router.offices:
+            raise ValueError(f'unknown office {office_id!r}')
+        with self.lock, self.Session() as db:
+            iss = db.get(Issue, issue_id)
+            if not iss:
+                raise NotFound('issue not found')
+            self._check_desk(desk, iss.office_id)
+            if iss.status not in ACTIVE_ISSUE:
+                raise Conflict(f'this issue is {iss.status}')
+            if office_id == iss.office_id:
+                raise ValueError('it is already with that office')
+            old, new = iss.office_id, self._office(office_id)
+            done = db.scalar(select(func.count(AuditLog.id)).where(AuditLog.action == 'issue_transferred',
+                                                                   AuditLog.object_id == iss.id)) or 0
+            iss.office_id = office_id
+            iss.sla_due = now() + timedelta(days=new.get('sla_days', 15))
+            told = set()
+            for m in iss.items:
+                m.office_id = office_id
+                c = m.complaint
+                if c.ticket_no and c.id not in told:
+                    told.add(c.id)
+                    self._msg(db, c, 'update', f'Arzi: शिकायत {c.ticket_no} अब {new.get("name_hi") or new["name_en"]} को भेजी गई है।')
+            from_name = (self._office(old) or {}).get('short_en', 'no office')
+            db.add(IssueUpdate(issue_id=iss.id, officer=officer, status_after=iss.status,
+                               text=f'Transferred from {from_name} to {new["short_en"]}: {reason}'))
+            audit(db, officer, 'issue_transferred', 'issue', iss.id,
+                  {'from': old, 'to': office_id, 'reason': reason, 'transfer_no': done + 1})
+            first = next(iter(iss.items), None)
+            if first is not None:          # an officer said which office this kind of complaint belongs to
+                self._learn(db, first, iss.category, iss.subcategory, office_id, officer, 'reroute')
+            db.commit()
+            return {'issue_id': iss.id, 'office_id': office_id, 'transfers': done + 1, 'notified_citizens': len(told),
+                    'nodal_alert': done + 1 >= 2}
+
+    def _alert_list(self, db, desk: str | None, t: datetime) -> list[dict]:
+        moves = self._transfers(db)
+        q = select(Issue).where(Issue.status.in_(ACTIVE_ISSUE))
+        if desk:
+            q = q.where(Issue.office_id == desk)
+        out, memo = [], {}
+        for iss in db.scalars(q):
+            o = self._office(iss.office_id) or {}
+            aged, raised, _h = aged_priority(iss.priority, iss.sla_due, o.get('sla_days'), t)
+            base = {'issue_id': iss.id, 'label': self._label(iss.category, iss.subcategory), 'place_name': iss.place_name,
+                    'office': o.get('short_en'), 'priority': aged}
+            mv = moves.get(iss.id, [])
+            if len(mv) >= 2:
+                chain = [(self._office(mv[0].get('from')) or {}).get('short_en', '?')] + \
+                        [(self._office(m.get('to')) or {}).get('short_en', '?') for m in mv]
+                out.append({**base, 'kind': 'transfers', 'severity': 3,
+                            'text': f'Moved between departments {len(mv)} times: {" → ".join(chain)}'})
+            if iss.sla_due and iss.sla_due < t:
+                out.append({**base, 'kind': 'overdue', 'severity': 2,
+                            'text': f'Past its time limit by {span_en((t - iss.sla_due).total_seconds() / 3600)}'
+                                    + (f'; priority raised from {iss.priority} to {aged}' if raised else '')})
+            elif iss.sla_due and iss.priority in ('P0', 'P1') and iss.sla_due - t < timedelta(hours=24):
+                out.append({**base, 'kind': 'due_soon', 'severity': 1,
+                            'text': f'Urgent, and due within {(iss.sla_due - t).total_seconds() / 3600:.0f} hours'})
+            if iss.sla_due and iss.sla_due > t:      # (v0.6) similar issues usually take longer than the time left
+                eta = self._eta(db, iss.office_id, iss.category, iss.subcategory, t, memo=memo)
+                typical = (eta or {}).get('typical_hours')
+                if typical is not None and iss.created_at + timedelta(hours=typical) > iss.sla_due:
+                    out.append({**base, 'kind': 'likely_late', 'severity': 1,
+                                'text': f"Likely to miss its time limit: similar issues at {o.get('short_en')} usually "
+                                        f"take {span_en(typical)}, and its limit is in {span_en((iss.sla_due - t).total_seconds() / 3600)}"})
+            not_fixed = self._feedback_counts(iss)['not_fixed']
+            if not_fixed:
+                out.append({**base, 'kind': 'reopened', 'severity': 2,
+                            'text': f'{not_fixed} citizen{"s" if not_fixed > 1 else ""} said it is not fixed'})
+        out.sort(key=lambda a: (-a['severity'], a['issue_id']))
+        return out
+
+    def alerts(self, desk: str | None = None) -> dict:
+        """What the district nodal officer should look at now: complaints bouncing between departments (two or more
+        transfers), past their time limit, urgent and due within a day, or reopened by citizens."""
+        with self.Session() as db:
+            items = self._alert_list(db, desk, now())
+        counts: dict[str, int] = {}
+        for a in items:
+            counts[a['kind']] = counts.get(a['kind'], 0) + 1
+        return {'alerts': items, 'counts': counts,
+                'note': 'For the district nodal officer. In this version alerts are shown here only; sending them by '
+                        'SMS is simulated, not connected.'}
+
+    def analytics(self, days: int = 14, desk: str | None = None) -> dict:
+        """Per office: open, overdue, resolved in 7 days, median hours to resolve, reopened, transfers in and out;
+        complaints per day; the most common problems and places."""
+        import statistics
+        t = now()
+        since, week = t - timedelta(days=days), t - timedelta(days=7)
+        with self.Session() as db:
+            moves = self._transfers(db)
+            issues = [i for i in db.scalars(select(Issue).where(Issue.status.not_in(('merged', 'cleared'))))
+                      if not desk or i.office_id == desk]
+            rows: dict[str, dict] = {}
+
+            def row(oid):
+                return rows.setdefault(oid or '-', {'office_id': oid, 'office': (self._office(oid) or {}).get('short_en', 'No office yet'),
+                                                    'open': 0, 'overdue': 0, 'resolved_7d': 0, 'hours': [], 'reopened': 0,
+                                                    'transfers_in': 0, 'transfers_out': 0})
+            for i in issues:
+                r = row(i.office_id)
+                if i.status in ACTIVE_ISSUE:
+                    r['open'] += 1
+                    r['overdue'] += bool(i.sla_due and i.sla_due < t)
+                if i.status == 'resolved' and i.resolved_at:
+                    r['resolved_7d'] += i.resolved_at >= week
+                    r['hours'].append((i.resolved_at - i.created_at).total_seconds() / 3600)
+                r['reopened'] += bool(self._feedback_counts(i)['not_fixed'])
+            for mv in moves.values():
+                for m in mv:
+                    if not desk or m.get('from') == desk:
+                        row(m.get('from'))['transfers_out'] += 1
+                    if not desk or m.get('to') == desk:
+                        row(m.get('to'))['transfers_in'] += 1
+            for r in rows.values():
+                h = r.pop('hours')
+                r['median_hours_to_resolve'] = round(statistics.median(h), 1) if h else None
+            q = select(Item).where(Item.created_at >= since)
+            if desk:
+                q = q.where(Item.office_id == desk)
+            recent = db.scalars(q).all()
+            per_day: dict[str, int] = {}
+            for it in recent:
+                per_day[it.created_at.date().isoformat()] = per_day.get(it.created_at.date().isoformat(), 0) + 1
+            daily = [{'date': (t - timedelta(days=k)).date().isoformat(),
+                      'complaints': per_day.get((t - timedelta(days=k)).date().isoformat(), 0)} for k in range(days - 1, -1, -1)]
+            probs: dict[str, int] = {}
+            for it in recent:
+                if it.category:
+                    lab = self._label(it.category, it.subcategory)
+                    probs[lab] = probs.get(lab, 0) + 1
+            places: dict[str, int] = {}
+            for i in issues:
+                if i.status in ACTIVE_ISSUE and i.place_name:
+                    places[i.place_name] = places.get(i.place_name, 0) + i.member_count
+        top = lambda d: [{'label': k, 'count': v} for k, v in sorted(d.items(), key=lambda kv: -kv[1])[:6]]  # noqa: E731
+        return {'days': days, 'desk': self._office(desk) if desk else None,
+                'offices': sorted(rows.values(), key=lambda r: (-r['open'], -r['overdue'], r['office'])),
+                'daily': daily, 'top_problems': top(probs), 'top_places': top(places),
+                'totals': {'open': sum(r['open'] for r in rows.values()), 'overdue': sum(r['overdue'] for r in rows.values()),
+                           'resolved_7d': sum(r['resolved_7d'] for r in rows.values()),
+                           'transfers': sum(len(m) for m in moves.values())}}
+
     def map_data(self, days: float = 7, desk: str | None = None) -> dict:
         t = now()
         since = t - timedelta(days=days)
@@ -989,17 +1395,50 @@ class ArziService:
                             'top3': route.get('top3', []), 'triage_reasons': tri.get('reasons', []),
                             'followup': tri.get('followup'), 'redirect': tri.get('redirect'),
                             'emergency_cleared': tri.get('emergency_cleared'), 'safety': tri.get('safety'),
-                            'rule': route.get('rule'), 'asked': (it.complaint.payload or {}).get('asked') or [],
+                            'rule': route.get('rule'), 'checks': route.get('checks') or [],
+                            'asked': (it.complaint.payload or {}).get('asked') or [],
                             'suggested_issue_id': it.suggested_issue_id, 'similarity': it.similarity,
                             'similar_decisions': similar})
             return out
 
-    def _learn(self, db, it: Item, category: str, subcategory: str | None, office_id: str, reviewer: str, source: str):
-        ex = Example(text=it.knn_text or it.complaint.text_masked, category=category, subcategory=subcategory,
-                     office_id=office_id, area_type=it.area_type, source=source, reviewer=reviewer, item_id=it.id)
+    def _learn(self, db, it: Item, category: str, subcategory: str | None, office_id: str, reviewer: str,
+               source: str) -> str:
+        """Learn from a person's decision, with bounded memory (v0.5):
+        - a near-copy of a learned example that teaches the same thing is not stored again (the old one is refreshed);
+        - a near-copy that teaches something different is retired, because the latest person's decision wins;
+        - each problem sub-type keeps at most learn_cap learned examples; the oldest are retired first.
+        Retired examples stay in the database (active = False), so nothing a person decided is deleted."""
+        text = it.knn_text or it.complaint.text_masked
+        mem = self.engine.memory
+        vec = self.engine.embedder.embed([text])[0]
+        label = (category, subcategory, office_id)
+        same, other = [], []
+        for _sim, e in mem.near(vec, self.s.learn_dup_sim):
+            if e.get('source') in ('review', 'reroute') and e.get('id'):
+                (same if (e['category'], e.get('subcategory'), e.get('office_id')) == label else other).append(e['id'])
+        if other:
+            self._retire(db, other)
+        if same:
+            old = db.get(Example, same[0])
+            old.created_at, old.reviewer = now(), reviewer
+            return 'refreshed'
+        ex = Example(text=text, category=category, subcategory=subcategory, office_id=office_id,
+                     area_type=it.area_type, source=source, reviewer=reviewer, item_id=it.id)
         db.add(ex)
         db.flush()
-        self.engine.memory.add(ex.as_dict())
+        mem.add(ex.as_dict(), vector=vec)
+        sub = Example.subcategory.is_(None) if subcategory is None else Example.subcategory == subcategory
+        ids = db.scalars(select(Example.id).where(Example.active, Example.source.in_(('review', 'reroute')),
+                                                  Example.category == category, sub)
+                         .order_by(Example.created_at.desc(), Example.id.desc())).all()
+        if len(ids) > self.s.learn_cap:
+            self._retire(db, ids[self.s.learn_cap:])
+        return 'replaced' if other else 'added'
+
+    def _retire(self, db, ids: list[int]) -> None:
+        for e in db.scalars(select(Example).where(Example.id.in_(ids))):
+            e.active = False
+        self.engine.memory.remove(set(ids))
 
     def _route_item(self, db, it: Item, category: str, subcategory: str | None, office_id: str, reviewer: str) -> None:
         cat_changed = (category, subcategory) != (it.category, it.subcategory)
@@ -1140,12 +1579,16 @@ class ArziService:
                        'embedder': self.engine.embedder.name,
                        'thresholds': ('tuned on the development split' if self.s.thresholds_tuned(self.engine.embedder.name)
                                       else 'provisional: run python -m eval.tune_thresholds and set the values it prints')},
+                'auth': self._auth_info(),
+                'memory': {**self.engine.memory.size(), 'cap_per_subtype': self.s.learn_cap,
+                           'duplicate_similarity': self.s.learn_dup_sim},
                 'integration': {'api': '/api/v1/analyze', 'demo_key_enabled': not self.s.partner_keys and self.s.partner_demo_key}}
 
     def reset(self) -> None:
         from .store import Base
+        keep = {'officers'}                                  # officer accounts survive a demo reset
         with self.lock:
-            Base.metadata.drop_all(self.db)
+            Base.metadata.drop_all(self.db, tables=[t for t in Base.metadata.sorted_tables if t.name not in keep])
             Base.metadata.create_all(self.db)
         self.__init__(self.s, self.engine.llm.client)
 
@@ -1153,6 +1596,7 @@ class ArziService:
         """File the synthetic demo complaints through the real pipeline, backdated so the dashboard has history."""
         rows = [r for r in json.loads((DATA_DIR / 'demo_complaints.json').read_text(encoding='utf-8')) if 'text' in r]
         filed, t = [], now()
+        history = self.seed_history(t) if self.s.demo_history else 0   # (v0.6) resolved issues first
         for r in sorted(rows, key=lambda r: -r.get('hours_ago', 0)):
             at = t - timedelta(hours=r.get('hours_ago', 0))
             d = self.create_draft(r['text'], channel=r.get('channel', 'web'), synthetic=True, at=at,
@@ -1163,4 +1607,4 @@ class ArziService:
                 except Conflict:
                     continue
             filed.append(d['draft_id'])
-        return {'filed': len(filed)}
+        return {'filed': len(filed), 'history': history}

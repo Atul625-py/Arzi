@@ -4,6 +4,7 @@ import { api } from '../api.js'
 import { errorText, useT } from '../i18n.js'
 import { STATUS_TONE, statusOf, store, when } from '../state.js'
 import { Alert, BackBar, Chip, Icon, Spinner } from '../ui.jsx'
+import Relief from './Relief.jsx'
 
 const DOT = {
   filed: 'ok',
@@ -93,6 +94,8 @@ export default function Track() {
             </div>
             {st && <Chip tone={STATUS_TONE[st]}>{t[`st_${st}`]}</Chip>}
           </div>
+
+          {!d.resolved && d.items.map((it) => <Relief key={`r${it.idx}`} relief={it.relief} showUpdate={false} />)}
 
           <ol className="timeline">
             {d.events.map((e, k) => (

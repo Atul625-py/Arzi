@@ -1,10 +1,19 @@
-# Never send secrets, local data or build output into the image
+# Never send secrets, local data, raw downloads or build output into the image
 .env
+**/.env
 backend/.env
 **/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.key
 **/vault.key
+**/session.key
 backend/data/cache
 backend/eval/results_*.json
+**/*.xlsx
+**/*.xls
+**/LGD*.zip
+**/*.log
 **/node_modules
 **/dist
 **/__pycache__
@@ -12,5 +21,6 @@ backend/eval/results_*.json
 **/.pytest_cache
 .venv
 venv
+**/.venv
 .git
 frontend/e2e/shots

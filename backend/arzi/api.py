@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, 
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import partner as P
 from .config import settings
@@ -34,7 +34,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title='Arzi API', version='0.5.0', lifespan=lifespan,
+app = FastAPI(title='Arzi API', version='0.6.0', lifespan=lifespan,
               description='Universal Intake, Triage & Routing Engine. All demo data is synthetic.')
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get('ARZI_CORS_ORIGINS', '*').split(','),
                    allow_methods=['*'], allow_headers=['*'])
@@ -45,11 +45,11 @@ def service() -> ArziService:
     return svc
 
 
-def officer(x_arzi_officer: str | None = Header(default=None)) -> str:
-    """Optional shared token for officer endpoints (set ARZI_OFFICER_TOKEN). Header value: name, or token:name
-    when a token is set. The name is URL-encoded so it can be written in Hindi."""
+def _open_name(raw: str | None) -> str:
+    """Open mode (ARZI_AUTH=open, development only): the officer types a name; ARZI_OFFICER_TOKEN, if set, is a
+    shared token sent as token:name. The name is URL-encoded so it can be written in Hindi."""
     token = os.environ.get('ARZI_OFFICER_TOKEN')
-    raw = x_arzi_officer or ''
+    raw = raw or ''
     if not token:
         return unquote(raw.split(':', 1)[-1]) or 'officer'
     if not raw or raw.split(':', 1)[0] != token:
@@ -57,13 +57,41 @@ def officer(x_arzi_officer: str | None = Header(default=None)) -> str:
     return (unquote(raw.split(':', 1)[1]) if ':' in raw else '') or 'officer'
 
 
-def desk(x_arzi_desk: str | None = Header(default=None, description='(v0.5) The office the officer works at (an '
-                                      'office_id). Lists show that office only; changes are limited to its issues. '
-                                      'Empty = the district grievance cell. A view, not a login.')) -> str | None:
+def account(authorization: str | None = Header(default=None, description='(v0.5) Bearer <session token> from '
+                                               'POST /api/login'),
+            x_arzi_officer: str | None = Header(default=None, description='Open mode only (ARZI_AUTH=open, '
+                                                'development): the officer name, URL-encoded')) -> dict:
+    """Who is calling. With accounts (the default) this is the officer the session token belongs to; the role and
+    office come from the account, never from the request."""
+    if svc.s.auth_mode != 'accounts':
+        return {'username': None, 'name': _open_name(x_arzi_officer), 'role': 'district', 'office_id': None,
+                'demo': False}
+    raw = (authorization or '').strip()
+    acc = svc.account(raw[7:].strip() if raw.lower().startswith('bearer ') else '')
+    if not acc:
+        raise HTTPException(401, 'Log in first: the session is missing, has ended or has expired.',
+                            headers={'WWW-Authenticate': 'Bearer'})
+    return acc
+
+
+def officer(acc: dict = Depends(account)) -> str:
+    """The officer's name, for the audit log."""
+    return acc['name']
+
+
+def desk(x_arzi_desk: str | None = Header(default=None, description='(v0.5) For the district grievance cell: show '
+                                      'one office (an office_id) as a view. A desk account always works at its own '
+                                      'office, taken from the account.'),
+         acc: dict = Depends(account)) -> str | None:
     value = (x_arzi_desk or '').strip()
-    if not value or value == 'district':
+    value = '' if value == 'district' else value
+    if acc['role'] == 'desk':
+        if value and value != acc['office_id']:
+            raise HTTPException(403, f"This account works at the {acc['office_id']} desk; it cannot act as another desk.")
+        return acc['office_id']
+    if not value:
         return None
-    if svc is None or value not in svc.router.offices:
+    if value not in svc.router.offices:
         raise HTTPException(400, f'unknown desk {value!r}: use an office_id from /api/offices, or leave it empty')
     return value
 
@@ -160,6 +188,7 @@ limit_steps = RateLimit(30, 60)        # answering the question and confirming
 limit_preview = RateLimit(90, 60)      # chips while typing (debounced by the app)
 limit_feedback = RateLimit(10, 60)
 limit_track = RateLimit(60, 60)
+limit_login = RateLimit(10, 60)        # login attempts from one address
 
 
 # ---------------------------------------------------------------- citizen
@@ -289,8 +318,40 @@ class IncidentDecision(BaseModel):
     reason: str = ''                 # required to reject
 
 
+class TransferBody(BaseModel):
+    office_id: str = Field(..., description='The office it belongs to (an office_id from /api/offices)')
+    reason: str = Field(..., min_length=1, description='Why it belongs there (at least 10 characters); logged')
+
+
 class ClearEmergency(BaseModel):
     reason: str                      # at least 10 characters; kept in the audit log, not shown to citizens
+
+
+class LoginBody(BaseModel):
+    username: str = Field(..., min_length=1, max_length=32)
+    password: str = Field(..., min_length=1, max_length=200)
+
+
+@app.post('/api/login', tags=['officer'], summary='(v0.5) Log in as an officer; returns a session token that expires')
+def login(body: LoginBody, s: ArziService = Depends(service), _: None = Depends(limit_login)):
+    if s.s.auth_mode != 'accounts':
+        raise HTTPException(400, 'logins are off: this server runs in open mode (ARZI_AUTH=open, development only)')
+    try:
+        return s.login(body.username, body.password)
+    except Forbidden as e:
+        raise HTTPException(401, str(e)) from None
+
+
+@app.get('/api/me', tags=['officer'], summary='(v0.5) The logged-in officer: name, role and office')
+def me(acc: dict = Depends(account), s: ArziService = Depends(service)):
+    return {**acc, 'auth': s.s.auth_mode}
+
+
+@app.post('/api/logout', tags=['officer'], summary='(v0.5) End this officer\'s sessions')
+def logout(acc: dict = Depends(account), s: ArziService = Depends(service)):
+    if acc.get('username'):
+        s.logout(acc['username'])
+    return {'ok': True}
 
 
 @app.get('/api/queue', tags=['officer'], summary='Issues ranked by priority')
@@ -314,6 +375,24 @@ def issue_update(issue_id: str, body: UpdateBody, s: ArziService = Depends(servi
 def clear_emergency(issue_id: str, body: ClearEmergency, s: ArziService = Depends(service),
                     actor: tuple = Depends(acting)):
     return _run(s.clear_emergency, issue_id, actor[0], body.reason, desk=actor[1])
+
+
+@app.post('/api/issues/{issue_id}/transfer', tags=['officer'],
+          summary="'Not our department': move an issue to the office it belongs to (reason required, logged)")
+def transfer(issue_id: str, body: TransferBody, s: ArziService = Depends(service), actor: tuple = Depends(acting)):
+    return _run(s.transfer_issue, issue_id, actor[0], body.office_id, body.reason, desk=actor[1])
+
+
+@app.get('/api/alerts', tags=['officer'],
+         summary='For the nodal officer: issues moved between departments twice or more, overdue, due soon or reopened')
+def alerts(s: ArziService = Depends(service), who: str = Depends(officer), office: str | None = Depends(desk)):
+    return s.alerts(desk=office)
+
+
+@app.get('/api/analytics', tags=['officer'], summary='Per office: open, overdue, resolved, time to resolve, reopened, transfers')
+def analytics(days: int = Query(14, ge=1, le=90), s: ArziService = Depends(service), who: str = Depends(officer),
+              office: str | None = Depends(desk)):
+    return s.analytics(days, desk=office)
 
 
 @app.get('/api/incidents', tags=['officer'],
@@ -399,14 +478,22 @@ def categories(s: ArziService = Depends(service)):
     return s.categories()
 
 
+def _admin_tools_on() -> bool:
+    """Reset and seed are for rehearsals. ARZI_ALLOW_ADMIN=0 turns them off, as on a public server where the demo
+    accounts' password is printed on the login page."""
+    return os.environ.get('ARZI_ALLOW_ADMIN', '1') == '1'
+
+
 @app.get('/api/health', tags=['admin'])
 def health(s: ArziService = Depends(service)):
-    return s.health()
+    return {**s.health(), 'admin_tools': _admin_tools_on()}
 
 
-def _admin_allowed():
-    if os.environ.get('ARZI_ALLOW_ADMIN', '1') != '1':
-        raise HTTPException(403, 'admin endpoints disabled')
+def _admin_allowed(acc: dict = Depends(account)):
+    if not _admin_tools_on():
+        raise HTTPException(403, 'Loading and clearing demo data are turned off on this server (ARZI_ALLOW_ADMIN=0).')
+    if acc['role'] not in ('district', 'admin'):
+        raise HTTPException(403, 'only the district grievance cell can reset or seed the demo')
 
 
 @app.post('/api/admin/reset', tags=['admin'], summary='Wipe the database (development only)')

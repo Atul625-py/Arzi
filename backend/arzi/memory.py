@@ -18,10 +18,31 @@ class ExampleMemory:
         self.items = list(examples)
         self.mat = self.embedder.embed([e['text'] for e in self.items]) if self.items else None
 
-    def add(self, example: dict) -> None:
-        v = self.embedder.embed([example['text']])
+    def add(self, example: dict, vector=None) -> None:
+        v = self.embedder.embed([example['text']]) if vector is None else np.asarray(vector, dtype=np.float32).reshape(1, -1)
         self.items.append(example)
         self.mat = v if self.mat is None else np.vstack([self.mat, v])
+
+    def remove(self, ids: set) -> int:
+        """(v0.5) Drop retired examples from memory; returns how many went."""
+        keep = [i for i, e in enumerate(self.items) if e.get('id') not in ids]
+        gone = len(self.items) - len(keep)
+        if gone:
+            self.items = [self.items[i] for i in keep]
+            self.mat = self.mat[keep] if keep else None
+        return gone
+
+    def near(self, vector, min_sim: float) -> list[tuple[float, dict]]:
+        """Examples at least this similar to a vector, most similar first."""
+        if self.mat is None or not len(self.items):
+            return []
+        sims = self.mat @ np.asarray(vector, dtype=self.mat.dtype)
+        return sorted(((float(sims[i]), self.items[i]) for i in np.where(sims >= min_sim)[0]), key=lambda t: -t[0])
+
+    def size(self) -> dict:
+        learned = sum(1 for e in self.items if e.get('source') in ('review', 'reroute'))
+        return {'examples': len(self.items), 'learned': learned,
+                'vectors_mb': round((self.mat.nbytes if self.mat is not None else 0) / 1e6, 2)}
 
     def neighbours(self, text: str, k: int = 10, min_sim: float = 0.15) -> list[tuple[float, dict]]:
         if self.mat is None or not len(self.items):

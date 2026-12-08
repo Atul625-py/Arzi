@@ -5,6 +5,47 @@ existed before it (results of 5 and 6 December, unchanged below). Every complain
 this project, not taken from any real grievance system. The engine ran **offline** (keyword rules and the hash
 embedder, no OpenAI calls); the AI path has still not been evaluated.
 
+**v0.6 (phases 12 to 15: ageing, time to fix, quick relief, LGD villages) changes no routing or triage decision at
+filing, so the numbers below stand.** The 617 imported LGD villages were checked against all 386 evaluation and demo
+complaints: none found a different place, and the routing counts are unchanged. Ageing raises an open issue's priority later, once it is past its time limit.
+
+## v0.5, night of 8 to 9 December 2026: adaptive routing (HACKATHON.md phase 8)
+
+**What changed:** a complaint now goes to an office without a person only when every named check passes (evidence,
+two readers agree, place, office, rule, deciding facts, no conflicting rule). The v0.4 gate, the lower of the
+reader's confidence and the kNN vote times the place score, is gone from the decision (`ARZI_ROUTING=legacy` keeps
+it for comparison). kNN still supplies worked examples, similar complaints and suggestions.
+
+**How it was measured:** the same complaints and counts as below, with the engine offline. Offline there is one
+reader (the keyword rules), so the "readers" check passes on a clear keyword match (strong or medium) and the AI
+critic never runs. Measured by 00:59 on 9 December.
+
+| Set | Routing | Right office first | Sent without a person | Right when sent alone | Right next step |
+| --- | --- | --- | --- | --- | --- |
+| Development (211) | old gate | 99.5% | 91.4% | 99.4% | 95.3% |
+| Development (211) | named checks | 99.5% | 95.7% (179 of 187) | 99.4% (178 of 179) | 98.1% |
+| Test split (89) | old gate | 95.1% | 74 of 82 (90.2%) | 73 of 74 (98.6%) | 89.9% |
+| Test split (89) | named checks | 95.1% | 77 of 82 (93.9%) | 75 of 77 (97.4%) | 93.3% |
+| Challenge set (51) | old gate | 97.3% | 34 of 37 (91.9%) | 34 of 34 (100%) | 94.1% |
+| Challenge set (51) | named checks | 97.3% | 35 of 37 (94.6%) | 35 of 35 (100%) | 96.1% |
+
+"Right next step" counts the lane (send, ask one question, a person, emergency, redirect) against the label.
+
+**What the checks let through that the old gate held back:** on the test split, a burst pipeline at the Hazratganj
+crossing and low water pressure in a Gosainganj village (both right), and "जानकीपुरम में नाले के पास कूड़े का ढेर लगा
+है" (a heap of garbage next to a drain), sent to Nagar Nigam engineering for the drain when the label says
+sanitation for the garbage: **the one new wrong office**. On the challenge set, a new transformer after last year's
+fire, which v0.5 had held back (listed as a miss below), now goes straight to MVVNL.
+
+**Tried and not kept:** requiring a strong keyword match offline removed that wrong office but held back far more
+right ones (test split: 62 of 82 sent instead of 77; challenge set: 26 of 37 instead of 35). With the AI on, the
+garbage complaint is the case the second reader and the critic exist for: the AI and the keyword rules would name
+different problems, so either the critic chooses with a quote or a person decides.
+
+**Not measured yet:** the same table with Gemini as the AI reader (`make eval-compare` on a machine that reaches
+Google, paced for the free tier with `ARZI_LLM_MIN_INTERVAL_S`, for example 4 for at most 15 calls a minute), which adds the "checks without the critic" row and the critic's own
+count of calls.
+
 ## v0.5, 8 December 2026 (built at the hackathon)
 
 ### How it was measured

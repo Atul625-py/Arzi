@@ -8,6 +8,8 @@ BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
 os.environ['OPENAI_API_KEY'] = ''          # tests never call the real API
 os.environ['ARZI_EMBED_PROVIDER'] = 'hash'
+os.environ['ARZI_DEMO_HISTORY'] = '0'     # faster; tests/test_time_to_fix.py turns the synthetic history on
+os.environ['ARZI_AUTH'] = 'open'          # most tests act as an officer by name; tests/test_accounts.py covers logins
 
 
 @pytest.fixture()

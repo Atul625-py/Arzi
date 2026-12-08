@@ -158,7 +158,9 @@ def fmt(pair) -> str:
 def table(results: dict) -> str:
     lines = ['| System | Right office first | Sent without a person | Right when sent alone | Emergencies caught | False emergency alarms |',
              '|---|---|---|---|---|---|']
-    names = {'keyword': 'Keyword lookup', 'knn': 'kNN alone', 'v042': 'Arzi v0.4.2 (before the hackathon)', 'v05': 'Arzi v0.5 (now)'}
+    names = {'keyword': 'Keyword lookup', 'knn': 'kNN alone', 'v042': 'Arzi v0.4.2 (before the hackathon)',
+             'v05_legacy': 'Arzi v0.5, old gate (reader + kNN)', 'v05_nocritic': 'Arzi v0.5, checks without critic',
+             'v05': 'Arzi v0.5, adaptive (checks, critic on disagreement)'}
     for key, s in results.items():
         caught = fmt(s['p0_caught']) if s['safety_rules'] else 'none (no safety rules)'
         lines.append(f"| {names[key]} | {fmt(s['routing_top1'])} | {fmt(s['auto'])} | {fmt(s['auto_correct'])} | {caught} | "
@@ -218,7 +220,14 @@ def main():
     m042 = run_v042(a.path, a.split, Path(a.v042))
     if m042:
         results['v042'] = score_eval(rows, m042)
-    m05 = run_v05(a.path, a.split, Settings())['metrics']
+    def variant(mode: str, critic: str) -> dict:
+        st = Settings()
+        st.routing_mode, st.critic = mode, critic
+        return run_v05(a.path, a.split, st)['metrics']
+    results['v05_legacy'] = score_eval(rows, variant('legacy', 'off'))
+    if Settings().llm_enabled:      # without a key there is no AI reader, so no disagreement and no critic
+        results['v05_nocritic'] = score_eval(rows, variant('adaptive', 'off'))
+    m05 = variant('adaptive', 'auto')
     results['v05'] = score_eval(rows, m05)
     lat = latency(rows)
     print(f"\nComparison on {a.path} ({a.split or 'all rows'}, {len(rows)} complaints, "

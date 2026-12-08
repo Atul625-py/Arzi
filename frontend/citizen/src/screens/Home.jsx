@@ -40,7 +40,7 @@ export default function Home() {
       <header className="top">
         <div className="brand">
           <LogoMark />
-          <span>arzi</span>
+          <span lang="hi">अर्ज़ी</span>
         </div>
         <LangToggle />
       </header>
@@ -51,7 +51,7 @@ export default function Home() {
 
       <button className="speak" onClick={() => go('/voice')}>
         <span className="mic">
-          <Icon name="mic" size={30} color="#9a5305" sw={2} />
+          <Icon name="mic" size={46} color="#251703" sw={1.9} />
         </span>
         <span>
           <b>{t.speak}</b>
@@ -59,18 +59,34 @@ export default function Home() {
         </span>
       </button>
 
-      <div className="two">
-        <button className="card opt" onClick={() => go('/type')}>
-          <Icon name="type" size={24} />
-          <b>{t.type}</b>
-          <small>{t.typeSub}</small>
-        </button>
-        <button className="card opt" onClick={() => go('/photo')}>
-          <Icon name="camera" size={24} />
-          <b>{t.photo}</b>
-          <small>{t.photoSub}</small>
-        </button>
-      </div>
+      <ul className="ways">
+        <li>
+          <button className="way" onClick={() => go('/type')}>
+            <span>
+              <b>{t.type}</b>
+              <small>{t.typeSub}</small>
+            </span>
+            <Icon name="chevron" size={18} />
+          </button>
+        </li>
+        <li>
+          <button className="way" onClick={() => go('/photo')}>
+            <span>
+              <b>{t.photo}</b>
+              <small>{t.photoSub}</small>
+            </span>
+            <Icon name="chevron" size={18} />
+          </button>
+        </li>
+        <li>
+          <Link className="way" to="/track">
+            <span>
+              <b>{t.trackOther}</b>
+            </span>
+            <Icon name="chevron" size={18} />
+          </Link>
+        </li>
+      </ul>
 
       {mine.length > 0 && (
         <section className="mine">
@@ -94,9 +110,6 @@ export default function Home() {
           })}
         </section>
       )}
-      <Link className="textlink" to="/track">
-        {t.trackOther}
-      </Link>
 
       <div className="grow" />
       <p className="privacy-line">

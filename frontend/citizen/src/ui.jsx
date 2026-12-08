@@ -68,10 +68,10 @@ export function Icon({ name, size = 20, color = 'currentColor', sw = 1.8, style 
 export function LogoMark({ size = 26 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Arzi" style={{ flex: 'none' }}>
-      <path d="M15 44 C 25 44, 25 32, 34 32 C 42 32, 43 45, 51 45" fill="none" stroke="#C9D3E3" strokeWidth="5" strokeLinecap="round" />
-      <path d="M15 44 C 25 44, 25 32, 34 32 C 42 32, 43 19, 51 19" fill="none" stroke="#0E9FB0" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="51" cy="19" r="6" fill="#0A1226" />
-      <circle cx="15" cy="44" r="8" fill="#F59B2B" />
+      <path d="M15 44 C 25 44, 25 32, 34 32 C 42 32, 43 45, 51 45" fill="none" stroke="#36496B" strokeWidth="5" strokeLinecap="round" />
+      <path d="M15 44 C 25 44, 25 32, 34 32 C 42 32, 43 19, 51 19" fill="none" stroke="#93BDE6" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="51" cy="19" r="6" fill="#EEE8DA" />
+      <circle cx="15" cy="44" r="8" fill="#EDA33A" />
     </svg>
   )
 }
@@ -229,7 +229,7 @@ export function PlacePicker({ onPick, onClose }) {
               <span className="pname">{lang === 'hi' ? p.name_hi : p.name}</span>
               <span className="pkind">
                 {t[`kind_${p.kind}`] || p.kind}
-                {p.demo ? ` · ${t.demoMark}` : ''}
+                {p.demo ? `, ${t.demoMark}` : ''}
               </span>
             </button>
           </li>

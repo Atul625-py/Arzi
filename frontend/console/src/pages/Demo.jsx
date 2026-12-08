@@ -81,7 +81,10 @@ export default function Demo() {
   return (
     <div className="with-rail">
       <div className="col">
-        <h1 className="h1">Demo tools</h1>
+        <h1 className="h1">
+          Demo tools
+          <span className="hi" lang="hi">डेमो</span>
+        </h1>
         <p className="sub">
           For rehearsals: file a complaint exactly as a citizen would, through the real pipeline, and watch it appear in the queue. The
           citizen app itself is at{' '}
@@ -220,29 +223,38 @@ export default function Demo() {
       <aside className="rail">
         <div className="card pad">
           <div className="sec-t">Database</div>
-          <div className="sm slate" style={{ marginBottom: 10 }}>Load 27 synthetic complaints, backdated over four days, so every screen has data.</div>
-          <div className="row wrap gap6">
-            <button className="btn b-pri b-sm" disabled={busy} onClick={seed}>
-              <Icon name="refresh" size={14} />
-              Load demo complaints
-            </button>
-            <button className={`btn b-sm ${armed ? 'b-al' : 'b-out'}`} disabled={busy} onClick={reset}>
-              <Icon name="trash" size={14} />
-              {armed ? 'Click again to clear' : 'Clear everything'}
-            </button>
-          </div>
+          {h && h.admin_tools === false ? (
+            <div className="sm slate">
+              Loading and clearing data are turned off on this public server, because anyone can log in with the demo accounts. The
+              synthetic demo data is loaded again whenever the server restarts.
+            </div>
+          ) : (
+            <>
+              <div className="sm slate" style={{ marginBottom: 10 }}>Load 27 synthetic complaints, backdated over four days, so every screen has data.</div>
+              <div className="row wrap gap6">
+                <button className="btn b-pri b-sm" disabled={busy} onClick={seed}>
+                  <Icon name="refresh" size={14} />
+                  Load demo complaints
+                </button>
+                <button className={`btn b-sm ${armed ? 'b-al' : 'b-out'}`} disabled={busy} onClick={reset}>
+                  <Icon name="trash" size={14} />
+                  {armed ? 'Click again to clear' : 'Clear everything'}
+                </button>
+              </div>
+            </>
+          )}
         </div>
         <div className="card pad">
           <div className="sec-t">System</div>
           {h ? (
             <div className="kv">
-              <div><span>Understanding</span><b>{h.llm ? `OpenAI ${h.llm_model}` : 'Keyword rules (no API key)'}</b></div>
+              <div><span>Understanding</span><b>{h.llm ? `${h.ai?.provider === 'gemini' ? 'Gemini' : 'OpenAI'} ${h.llm_model}` : 'Keyword rules (no API key)'}</b></div>
               <div><span>Matching</span><b>{h.embedder}</b></div>
               <div><span>Complaints</span><b>{h.counts.complaints}</b></div>
               <div><span>Issues</span><b>{h.counts.issues}</b></div>
               <div><span>Learned examples</span><b>{h.counts.examples}</b></div>
               <div><span>AI calls (cached)</span><b>{h.llm_stats.calls} ({h.llm_stats.cache_hits})</b></div>
-              <div><span>Tokens in / out</span><b className="mono">{h.llm_stats.input_tokens} / {h.llm_stats.output_tokens}</b></div>
+              <div><span>Tokens in / out</span><b>{h.llm_stats.input_tokens} / {h.llm_stats.output_tokens}</b></div>
             </div>
           ) : (
             <div className="sm slate">Waiting for the API.</div>
@@ -251,7 +263,7 @@ export default function Demo() {
         <div className="card pad navy">
           <div className="sec-t">For the live demo</div>
           <div className="rv-d">
-            1. Clear, then load the demo complaints. 2. File the water outage: it joins the Gomti Nagar issue. 3. File the live wire: it goes to
+            {h && h.admin_tools === false ? '1. The demo complaints are already loaded.' : '1. Clear, then load the demo complaints.'} 2. File the water outage: it joins the Gomti Nagar issue. 3. File the live wire: it goes to
             the top of the queue. 4. In Human review, decide one held complaint (route it, or split one that names two problems). 5. Open the
             Gomti Nagar issue and post one update to everyone.
           </div>

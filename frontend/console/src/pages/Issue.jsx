@@ -4,7 +4,7 @@ import { api } from '../api.js'
 import { useData } from '../data.js'
 import { usePoll } from '../hooks.js'
 import { Icon } from '../icons.jsx'
-import { Asked, EvidenceText, Facts, RuleCard } from '../evidence.jsx'
+import { Checks, Asked, EvidenceText, Facts, RuleCard } from '../evidence.jsx'
 import { IncidentCard } from './Incidents.jsx'
 import { Chip, Loading, Masked, Pr, StatusChip, useToast } from '../ui.jsx'
 import { ago, AREA, CHANNEL_ICON, clock, hoursLabel, LANG, num, shortOffice, STATUS } from '../format.js'
@@ -12,7 +12,10 @@ import { ago, AREA, CHANNEL_ICON, clock, hoursLabel, LANG, num, shortOffice, STA
 export default function Issue() {
   const { id } = useParams()
   const { data: d, error, reload } = usePoll(() => api.issue(id), [id], 5000)
-  const { refreshAll, officer } = useData()
+  const { refreshAll, officer, offices } = useData()
+  const [moving, setMoving] = useState(false)
+  const [moveTo, setMoveTo] = useState('')
+  const [moveWhy, setMoveWhy] = useState('')
   const toast = useToast()
   const [form, setForm] = useState(null) // null | 'update' | 'resolve'
   const [text, setText] = useState('')
@@ -32,6 +35,22 @@ export default function Issue() {
     setForm(kind)
     setStatus(kind === 'resolve' ? 'resolved' : d.status === 'open' ? 'assigned' : 'in_progress')
     setText(kind === 'resolve' ? 'Work completed and checked on site.' : '')
+  }
+
+  async function transfer() {
+    setBusy(true)
+    try {
+      const r = await api.transferIssue(d.id, moveTo, moveWhy.trim())
+      toast(r.nodal_alert ? `Transferred. This is transfer ${r.transfers}: the nodal officer is alerted.` : 'Transferred. Logged.')
+      setMoving(false)
+      setMoveWhy('')
+      refreshAll()
+      reload()
+    } catch (e) {
+      toast(e.message, 'err')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function send() {
@@ -88,6 +107,11 @@ export default function Issue() {
           <h1 className="h1">
             {d.label}
             {d.place_name ? `, ${d.place_name}` : ', place not given'}
+            {d.label_hi && (
+              <span className="hi" lang="hi">
+                {d.label_hi}
+              </span>
+            )}
           </h1>
           <span className="mono sm muted">{d.id}</span>
         </div>
@@ -98,7 +122,7 @@ export default function Issue() {
             grievance cell can update it.
           </div>
         )}
-        <div className="row wrap gap6" style={{ margin: '12px 0 18px' }}>
+        <div className="meta-line">
           <Pr p={d.priority} title={d.why.join('\n')} />
           {d.emergency && <Chip kind="al" icon="alert">Emergency</Chip>}
           <Chip kind="cy" icon="cluster">{d.member_count} linked</Chip>
@@ -161,8 +185,7 @@ export default function Issue() {
               <div key={k} title={plural(v, 'complaint')}>
                 <i
                   style={{
-                    height: v ? `${(v / max) * 100}%` : 3,
-                    opacity: v ? 1 : 0.3,
+                    height: v ? `${(v / max) * 100}%` : 0,
                     background: k === d.series_4h.length - 1 ? 'var(--saffron)' : undefined,
                   }}
                 />
@@ -182,7 +205,7 @@ export default function Issue() {
           </div>
           <table className="tb">
             <thead>
-              <tr><th /><th>Language</th><th>What they said</th><th>Where</th><th>When</th><th>Similarity</th></tr>
+              <tr><th /><th>Language</th><th>What they said</th><th>Where</th><th>When</th><th className="num">Similarity</th></tr>
             </thead>
             <tbody>
               {d.members.map((m, k) => (
@@ -194,7 +217,7 @@ export default function Issue() {
                   <td><Masked text={m.text_masked} className="clip" /></td>
                   <td className="sm">{m.place_name || '–'}</td>
                   <td className="sm muted" style={{ whiteSpace: 'nowrap' }}>{ago(m.created_at)}</td>
-                  <td className="mono sm">{m.similarity == null ? 'first' : num(m.similarity)}</td>
+                  <td className="sm num">{m.similarity == null ? 'first' : num(m.similarity)}</td>
                 </tr>
               ))}
             </tbody>
@@ -217,8 +240,12 @@ export default function Issue() {
           {d.members.map((m, k) => (
             <details key={m.item_id} className="evd" open={d.members.length === 1 || k === d.members.length - 1}>
               <summary>
-                <span className="mono sm">{m.ticket_no}</span> · {m.problem_en}
-                {m.place_name ? `, ${m.place_name}` : ''} · {ago(m.created_at)}
+                <span className="mono sm">{m.ticket_no}</span>
+                <span className="sum-sep">
+                  {m.problem_en}
+                  {m.place_name ? `, ${m.place_name}` : ''}
+                </span>
+                <span className="sum-sep muted">{ago(m.created_at)}</span>
               </summary>
               <EvidenceText text={m.text_masked} ex={m.extraction} place={m.place} safety={m.safety} />
               <Facts ex={m.extraction} place={m.place} safety={m.safety} problem={m.problem_en} asked={m.asked} />
@@ -227,6 +254,33 @@ export default function Issue() {
           ))}
         </div>
 
+        {d.status !== 'resolved' && !form && canChange && !moving && (
+          <button className="btn b-out" style={{ marginBottom: 10 }} onClick={() => setMoving(true)}>
+            <Icon name="route" size={15} /> Not our department: transfer…
+          </button>
+        )}
+        {moving && (
+          <div className="card pad transfer">
+            <div className="sec-t">Transfer to the office it belongs to</div>
+            <select className="inp" value={moveTo} onChange={(e) => setMoveTo(e.target.value)} aria-label="Office to transfer to">
+              <option value="">Choose the office…</option>
+              {offices
+                .filter((x) => x.office_id !== o?.office_id)
+                .map((x) => (
+                  <option key={x.office_id} value={x.office_id}>
+                    {x.short_en}
+                  </option>
+                ))}
+            </select>
+            <textarea className="inp" style={{ marginTop: 8 }} value={moveWhy} onChange={(e) => setMoveWhy(e.target.value)}
+              placeholder="Why it belongs there, for example: the pipe is under a national highway" aria-label="Reason for the transfer" />
+            <div className="row wrap gap6" style={{ marginTop: 8 }}>
+              <button className="btn b-out" onClick={() => setMoving(false)}>Cancel</button>
+              <button className="btn b-pri" disabled={busy || !moveTo || moveWhy.trim().length < 10} onClick={transfer}>Transfer</button>
+              <span className="sm slate">Logged; the citizens are told; two transfers alert the nodal officer.</span>
+            </div>
+          </div>
+        )}
         {d.status !== 'resolved' && !form && canChange && (
           <div className="row wrap gap6">
             <button className="btn b-pri" onClick={() => openForm('update')}>
@@ -281,6 +335,11 @@ export default function Issue() {
               ahead of an issue that is {d.priority} on its own.
             </div>
           )}
+          {d.raised_by_age > 0 && (
+            <div className="note sa" style={{ marginBottom: 8 }}>
+              {d.age_reason}. On time it would be {d.priority_before_age}.
+            </div>
+          )}
           {d.why.length === 0 && <div className="sm slate">No rule or signal raised it.</div>}
           <ul className="why">
             {d.why.map((w, k) => (
@@ -291,6 +350,7 @@ export default function Issue() {
           </ul>
         </div>
 
+        <Checks checks={d.checks} />
         <RuleCard rule={d.rule} />
 
         <div className="card pad">
@@ -327,7 +387,7 @@ export default function Issue() {
           {o?.name_hi && <div className="sm slate">{o.name_hi}</div>}
           <div className="kv" style={{ marginTop: 8 }}>
             {o?.department && <div><span>Department</span><b>{o.department}</b></div>}
-            {o?.helpline && <div><span>Helpline</span><b className="mono">{o.helpline}</b></div>}
+            {o?.helpline && <div><span>Helpline</span><b>{o.helpline}</b></div>}
             <div><span>Area</span><b>{AREA[d.area_type] || 'Not given'}</b></div>
             <div>
               <span>Time limit</span>
@@ -335,7 +395,25 @@ export default function Issue() {
                 {d.sla_hours_left == null ? '–' : d.sla_hours_left < 0 ? 'Overdue' : `${hoursLabel(d.sla_hours_left)} left`}
               </b>
             </div>
+            {d.eta && (
+              <div>
+                <span>Similar issues took</span>
+                <b>
+                  {d.eta.typical_hours == null
+                    ? 'Not enough data'
+                    : d.eta.low_hours != null && d.eta.high_hours != null
+                      ? `${hoursLabel(d.eta.low_hours)} to ${hoursLabel(d.eta.high_hours)}`
+                      : `half within ${hoursLabel(d.eta.typical_hours)}`}
+                </b>
+              </div>
+            )}
           </div>
+          {d.eta && d.eta.typical_hours != null && (
+            <div className="sm slate" style={{ marginTop: 6 }}>
+              Middle half of {d.eta.cases} issues at this office ({d.eta.basis}, last {d.eta.window_days} days; {d.eta.resolved} resolved,
+              the rest counted as still open){d.eta.synthetic ? '; synthetic demo data' : ''}.
+            </div>
+          )}
           <div className={`note ${o?.verified ? 'cy' : 'sa'}`} style={{ marginTop: 8 }}>
             {o?.verified ? 'Office confirmed from a public source.' : 'Not yet confirmed from a public source.'}
           </div>
@@ -358,7 +436,7 @@ export default function Issue() {
             {d.feedback.comments.map((c, k) => (
               <div key={k} className="rvi">
                 <Masked text={c.text} />
-                <div className="sm muted" style={{ marginTop: 4 }}>{c.resolved ? 'Fixed' : 'Not fixed'} · {clock(c.at)}</div>
+                <div className="sm muted" style={{ marginTop: 4 }}>{c.resolved ? 'Fixed' : 'Not fixed'}, {clock(c.at)}</div>
               </div>
             ))}
           </div>

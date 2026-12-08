@@ -8,7 +8,8 @@ import { Icon } from '../icons.jsx'
 import { ApiDown, Pr } from '../ui.jsx'
 import { shortOffice } from '../format.js'
 
-const COLOR = { P0: '#E5484D', P1: '#DD7F12', P2: '#0E9FB0', P3: '#8A94A8' }
+// the console's signal colours: red for danger, saffron for urgent, steel for the rest, dim for low
+const COLOR = { P0: '#EF6351', P1: '#E9A23B', P2: '#8DB6DE', P3: '#7D899D' }
 const WINDOWS = [
   [1, '24 h'],
   [7, '7 days'],
@@ -74,7 +75,7 @@ export default function MapPage() {
     g.clearLayers()
     for (const p of data.points) {
       if (hidden.has(p.category)) continue
-      L.circleMarker([p.lat, p.lon], { radius: 3, stroke: false, fillColor: '#0E9FB0', fillOpacity: 0.35, interactive: false }).addTo(g)
+      L.circleMarker([p.lat, p.lon], { radius: 3, stroke: false, fillColor: '#8DB6DE', fillOpacity: 0.3, interactive: false }).addTo(g)
     }
     // Labels stay on only when zoomed in far enough for them not to pile up; emergencies are always labelled.
     const labelled = new Set(
@@ -119,7 +120,10 @@ export default function MapPage() {
       <div className="col">
         <div className="row between wrap" style={{ alignItems: 'flex-end' }}>
           <div>
-            <h1 className="h1">Hotspots</h1>
+            <h1 className="h1">
+              Hotspots
+              <span className="hi" lang="hi">समस्याओं का नक्शा</span>
+            </h1>
             <p className="sub">
               Lucknow district. Each circle is one issue, not one complaint; its size is the number of linked complaints. Hover a circle for its
               name, or zoom in to see labels.
@@ -160,16 +164,15 @@ export default function MapPage() {
                 <div className="sm slate">{i.label}</div>
               </div>
               <span className="row gap6">
-                <Icon name="cluster" size={14} color="var(--current-d)" />
                 <b>{i.member_count}</b>
               </span>
             </Link>
           ))}
         </div>
         {biggest && (
-          <div className="card pad" style={{ background: '#e0f6f8', borderColor: '#bfe9ee' }}>
-            <div className="sec-t" style={{ color: '#0b6e7a' }}>Largest issue in this window</div>
-            <div style={{ color: '#0b4e57', fontSize: 13.5, lineHeight: 1.5 }}>
+          <div className="card pad">
+            <div className="sec-t">Largest issue in this window</div>
+            <div style={{ fontSize: 13.5, lineHeight: 1.55 }}>
               {biggest.label} in {biggest.place_name}: {biggest.member_count} complaints over {Math.max(1, Math.round(biggest.age_hours))} hours
               {biggest.vulnerable_count ? `, ${biggest.vulnerable_count} mentioning vulnerable people` : ''}.
             </div>
@@ -177,10 +180,10 @@ export default function MapPage() {
         )}
         <div className="card pad">
           <div className="sec-t">Legend</div>
-          <div className="lg"><span className="dot" style={{ borderColor: COLOR.P0, background: '#E5484D33' }} />Emergency (P0)</div>
-          <div className="lg"><span className="dot" style={{ borderColor: COLOR.P1, background: '#DD7F1233' }} />High (P1)</div>
-          <div className="lg"><span className="dot" style={{ borderColor: COLOR.P2, background: '#0E9FB033' }} />Normal (P2)</div>
-          <div className="lg"><span className="dot" style={{ width: 6, height: 6, border: 0, background: '#0E9FB0', opacity: 0.6 }} />One complaint</div>
+          <div className="lg"><span className="dot" style={{ borderColor: COLOR.P0, background: `${COLOR.P0}33` }} />Emergency (P0)</div>
+          <div className="lg"><span className="dot" style={{ borderColor: COLOR.P1, background: `${COLOR.P1}33` }} />High (P1)</div>
+          <div className="lg"><span className="dot" style={{ borderColor: COLOR.P2, background: `${COLOR.P2}33` }} />Normal (P2)</div>
+          <div className="lg"><span className="dot" style={{ width: 6, height: 6, border: 0, background: COLOR.P2, opacity: 0.6 }} />One complaint</div>
           <div className="sm muted" style={{ marginTop: 6 }}>Coordinates are approximate. All data is synthetic.</div>
         </div>
       </aside>

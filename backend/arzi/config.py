@@ -46,6 +46,13 @@ def _by_provider(openai_default: str, gemini_default: str) -> str:
     return gemini_default if _provider() == 'gemini' else openai_default
 
 
+def _public_url() -> str:
+    """Where citizens open the app, for tracking links: ARZI_PUBLIC_URL if set; on Render, the service's own address
+    (Render sets RENDER_EXTERNAL_URL); otherwise this computer."""
+    render = _env('RENDER_EXTERNAL_URL')
+    return _env('ARZI_PUBLIC_URL') or (f"{render.rstrip('/')}/app" if render else 'http://localhost:8000/app')
+
+
 # An .env copied from an older template still names OpenAI models; with Gemini those calls would fail.
 OPENAI_MODEL_PREFIXES = ('gpt-', 'chatgpt', 'o1', 'o3', 'o4', 'text-embedding-', 'whisper')
 GEMINI_DEFAULTS = {'llm_model': 'gemini-3.5-flash-lite', 'vision_model': 'gemini-3.5-flash-lite',
@@ -84,9 +91,14 @@ class Settings:
     db_url: str = field(default_factory=lambda: _env('ARZI_DB_URL', f"sqlite:///{BACKEND_DIR / 'arzi.db'}"))
     cache_dir: Path = field(default_factory=lambda: Path(_env('ARZI_CACHE_DIR', str(DATA_DIR / 'cache'))))
     vault_key: str | None = field(default_factory=lambda: _env('ARZI_VAULT_KEY'))
-    public_base_url: str = field(default_factory=lambda: _env('ARZI_PUBLIC_URL', 'http://localhost:8000/app'))
+    public_base_url: str = field(default_factory=_public_url)
     rate_limit: bool = field(default_factory=lambda: _env('ARZI_RATE_LIMIT', '1') not in ('0', 'false', 'no'))
     # ---- integration API (v0.5): name:key pairs, comma-separated. With none set, the demo key works (see docs/API.md)
+    # ---- officer accounts (v0.5): accounts = log in with a role and an office; open = a typed name (development only)
+    auth_mode: str = field(default_factory=lambda: (_env('ARZI_AUTH', 'accounts') or 'accounts').lower())
+    session_secret: str | None = field(default_factory=lambda: _env('ARZI_SESSION_SECRET'))
+    session_hours: float = field(default_factory=lambda: _f('ARZI_SESSION_HOURS', 12.0))
+    demo_accounts: bool = field(default_factory=lambda: _env('ARZI_DEMO_ACCOUNTS', '1') not in ('0', 'false', 'no'))
     partner_keys: str | None = field(default_factory=lambda: _env('ARZI_PARTNER_KEYS'))
     partner_demo_key: bool = field(default_factory=lambda: _env('ARZI_PARTNER_DEMO_KEY', '1') not in ('0', 'false', 'no'))
     partner_rate_per_min: int = field(default_factory=lambda: int(_env('ARZI_PARTNER_RATE', '120')))
@@ -98,7 +110,17 @@ class Settings:
     district_code: str = field(default_factory=lambda: _env('ARZI_DISTRICT_CODE', 'LKO'))
 
     # ---- decision thresholds (tune on the development split, never on the test split) ----
+    # (v0.5) bounded memory: at most this many learned examples per problem sub-type (oldest retired first), and a
+    # new example this similar to a learned one is not stored twice
+    # (v0.6) the demo also files synthetic issues resolved over the last 90 days (data/demo_history.json)
+    demo_history: bool = field(default_factory=lambda: _env('ARZI_DEMO_HISTORY', '1') not in ('0', 'false', 'no'))
+    learn_cap: int = field(default_factory=lambda: int(_f('ARZI_LEARN_CAP', 200)))
+    learn_dup_sim: float = field(default_factory=lambda: _f('ARZI_LEARN_DUP', 0.95))
     gate_threshold: float = field(default_factory=lambda: _f('ARZI_GATE_THRESHOLD', 0.5))   # tuned on the dev split, offline
+    # adaptive (v0.5): routing by named checks, the keyword rules as a second reader, a critic only on disagreement;
+    # legacy: the v0.4 gate (min of the reader's and the kNN's confidence, times the place score), kept for comparison
+    routing_mode: str = field(default_factory=lambda: (_env('ARZI_ROUTING', 'adaptive') or 'adaptive').lower())
+    critic: str = field(default_factory=lambda: (_env('ARZI_CRITIC', 'auto') or 'auto').lower())   # auto | off
     place_threshold: float = field(default_factory=lambda: _f('ARZI_PLACE_THRESHOLD', 0.75))
     knn_k: int = field(default_factory=lambda: int(_env('ARZI_KNN_K', '7')))
     knn_power: float = field(default_factory=lambda: _f('ARZI_KNN_POWER', 4.0))   # sharper weight for closer neighbours

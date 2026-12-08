@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { useData } from '../data.js'
 import { Icon } from '../icons.jsx'
-import { Asked, EvidenceText, Facts, RuleCard, plainSignals } from '../evidence.jsx'
+import { Checks, Asked, EvidenceText, Facts, RuleCard, plainSignals } from '../evidence.jsx'
 import { Chip, Empty, Loading, Masked, Pr, useToast } from '../ui.jsx'
 import { ago, AREA, CHANNEL_ICON, LANG, num, shortOffice } from '../format.js'
 
@@ -13,7 +13,10 @@ export default function Review() {
   if (deskOffice)
     return (
       <div>
-        <h1 className="h1">Human review</h1>
+        <h1 className="h1">
+          Human review
+          <span className="hi" lang="hi">अधिकारी की जाँच</span>
+        </h1>
         <div className="note gy" style={{ marginTop: 14, maxWidth: 720 }}>
           Choosing the office for a complaint Arzi would not route on its own is the district grievance cell's job, so the
           {' '}{deskOffice.short_en} desk does not act here. Switch the desk to the district grievance cell (officer button, top
@@ -28,7 +31,10 @@ export default function Review() {
 
   return (
     <div>
-      <h1 className="h1">Human review</h1>
+      <h1 className="h1">
+          Human review
+          <span className="hi" lang="hi">अधिकारी की जाँच</span>
+        </h1>
       <p className="sub">
         Complaints the system would not route on its own. Your choice is saved as a labelled example, so similar complaints route
         better next time.
@@ -219,6 +225,7 @@ function Detail({ it, onDone }) {
         </div>
 
         <div className="stack">
+          <Checks checks={it.checks} />
           <RuleCard rule={it.rule} />
           <div className="card pad">
             <div className="sec-t">Why it was not routed automatically</div>
@@ -226,23 +233,23 @@ function Detail({ it, onDone }) {
             <div className="kv small-nums">
               <div>
                 <span>{s.extractor === 'llm' ? 'AI model says' : 'Keyword rules say'}</span>
-                <b>{catLabel(s.model_category)} <span className="mono cyan">{num(s.p_model)}</span></b>
+                <b>{catLabel(s.model_category)} <span className="cyan">{num(s.p_model)}</span></b>
               </div>
               <div>
                 <span>Similar past complaints say</span>
                 <b>
-                  {catLabel(s.knn_category)} <span className="mono cyan">{num(s.knn_top_share ?? (s.agree ? s.p_knn : null))}</span>
+                  {catLabel(s.knn_category)} <span className="cyan">{num(s.knn_top_share ?? (s.agree ? s.p_knn : null))}</span>
                 </b>
               </div>
               {s.model_category && s.knn_category && s.model_category !== s.knn_category && (
                 <div>
                   <span>Their support for {catLabel(s.model_category)}</span>
-                  <b className="mono cyan">{num(s.p_knn)}</b>
+                  <b className="cyan">{num(s.p_knn)}</b>
                 </div>
               )}
               <div>
                 <span>Place</span>
-                <b>{s.place || 'Not recognised'} <span className="mono cyan">{num(s.place_score)}</span></b>
+                <b>{s.place || 'Not recognised'} <span className="cyan">{num(s.place_score)}</span></b>
               </div>
               <div>
                 <span>Decision</span>
@@ -347,7 +354,7 @@ function Detail({ it, onDone }) {
                 <div key={k} className={k ? 'rvi' : ''}>
                   <div className="sm" style={{ color: '#3a4560' }}>{n.text}</div>
                   <div className="sm slate" style={{ marginTop: 2 }}>
-                    {catLabel(n.category)} to {shortOffice(offById[n.office_id])} <span className="mono">({num(n.sim)})</span>
+                    {catLabel(n.category)} to {shortOffice(offById[n.office_id])} <span className="slate">({num(n.sim)})</span>
                   </div>
                 </div>
               ))}

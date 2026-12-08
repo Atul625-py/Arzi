@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useRef, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api.js'
 import { errorText, useT } from '../i18n.js'
 import { useApp } from '../state.js'
 import { Alert, BackBar, CallButtons, CATEGORY_ICON, Chip, Icon, PlacePicker, requestGps } from '../ui.jsx'
+
+const PREVIEW_MIN_CHARS = 12 // fewer calls while typing (v0.5)
+const PREVIEW_PAUSE_MS = 800
 
 export default function TypeScreen() {
   const { t, lang } = useT()
@@ -21,15 +24,32 @@ export default function TypeScreen() {
   const place = app.chosenPlace
   const full = useMemo(() => (place ? `${text.trim()}\nजगह: ${place.name_hi}` : text.trim()), [text, place])
 
-  // "Understanding as you type": keyword rules only, nothing saved, at most every half second.
+  // "Understanding as you type": keyword rules only, nothing saved. To keep server calls few (v0.5): only after a
+  // pause of 0.8 seconds, only from 12 characters, the same text is never asked twice, and an answer that arrives
+  // after the text has changed again is ignored.
+  const previewCache = useRef(new Map())
+  const latestAsked = useRef('')
   useEffect(() => {
-    if (text.trim().length < 3) {
+    if (text.trim().length < PREVIEW_MIN_CHARS) {
       setPreview(null)
       return undefined
     }
+    const key = `${full}|${app.gps ? `${app.gps.lat},${app.gps.lon}` : ''}`
+    if (previewCache.current.has(key)) {
+      setPreview(previewCache.current.get(key))
+      return undefined
+    }
     const id = setTimeout(() => {
-      api.preview(full, app.gps).then(setPreview).catch(() => {})
-    }, 450)
+      latestAsked.current = key
+      api
+        .preview(full, app.gps)
+        .then((p) => {
+          if (previewCache.current.size > 50) previewCache.current.clear()
+          previewCache.current.set(key, p)
+          if (latestAsked.current === key) setPreview(p)
+        })
+        .catch(() => {})
+    }, PREVIEW_PAUSE_MS)
     return () => clearTimeout(id)
   }, [full, app.gps, text])
 

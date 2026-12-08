@@ -22,7 +22,9 @@ road_type:
     - {id: lane, hi: 'गली या कॉलोनी की सड़क', en: 'A lane or colony road'}
     - {id: main_road, hi: 'शहर या कस्बे की मुख्य सड़क', en: 'A main road of the city or town', area: urban}
     - {id: village_road, hi: 'गाँव तक जाने वाली सड़क', en: 'A road to or between villages', area: rural}
-    - {id: highway, hi: 'हाईवे (राष्ट्रीय या राज्य राजमार्ग)', en: 'A highway (national or state)'}
+    - {id: national_highway, hi: 'राष्ट्रीय राजमार्ग (NH)', en: 'A national highway (NH)'}
+    - {id: state_highway, hi: 'राज्य राजमार्ग (SH)', en: 'A state highway (SH)'}
+    - {id: highway, hi: 'हाईवे, पता नहीं कौन-सा', en: 'A highway, not sure which'}
   why_hi: अलग-अलग सड़कें अलग विभागों की होती हैं।
   why_en: Different kinds of road belong to different offices.
 
