@@ -1,4 +1,7 @@
-# Arzi v0.4.2
+# Arzi v0.5 (built at the AI Kaushal hackathon, 8 to 9 December 2026)
+
+**What is new since v0.4.2 is listed in [HACKATHON.md](HACKATHON.md)**: only those features are part of the
+hackathon submission and demo. The rest of this file describes the whole system.
 
 **Every voice, the right desk.** Arzi is the AI intake, triage and routing engine for Uttar Pradesh's public
 grievances (AI Kaushal 2026, use case *Universal Intake, Triage & Routing Engine*). This repository holds the
@@ -12,7 +15,7 @@ All demo complaints, people and numbers are **synthetic**. Lucknow place names a
 |---|---|
 | Masking of Aadhaar (Verhoeff check), phone, email, PAN, names in letters | Built, tested |
 | Offline rules extractor (Hindi, Hinglish, English; splits multi-problem complaints, keeps the citizen's order) | Built, tested, evaluated |
-| Triage: safety rules (P0), hazards (P1 floor), scope redirects, one follow-up question, priority with reasons | Built, tested, evaluated |
+| Triage: safety rules (P0), hazards (P1 floor), scope redirects, follow-up questions, priority with reasons | Built, tested, evaluated |
 | Places: both scripts, sector beats locality, GPS nearest, urban or rural | Built, tested (hand-made gazetteer of 35 places) |
 | Routing table and confidence gate (model and kNN must agree, place must resolve) with the top three for reviewers | Built, tested; gate tuned to 0.5 on the dev split |
 | Learning memory: reviewer decisions become labelled examples at once | Built, tested |
@@ -25,9 +28,19 @@ All demo complaints, people and numbers are **synthetic**. Lucknow place names a
 | Citizen app (React PWA, Hindi first, English toggle): voice, typing, photo, read-back, tracking | Built; every path checked in a headless browser at phone size |
 | Officer console (React + Leaflet): queue, issue page, hotspot map, human review, audit log, demo tools | Built; every page checked in a headless browser |
 | 300 labelled synthetic complaints, evaluation with a held-out test split | Built; results below |
-| Office list | 15 of 18 offices verified from public sources, each with its source |
+| Office list | 16 of 19 offices verified from public sources, each with its source |
+| Emergencies in context | v0.5: a danger phrase is an emergency only when it is happening now; past, denied or possible danger is read as such, and Arzi asks "is anyone in danger right now?" when unsure. Only an officer clears an emergency, with a logged reason |
+| Questions that change the decision | v0.5: at most two, and only when an answer would change the office, the priority or the lane; the citizen sees why it is asked |
+| Evidence for officers | v0.5: the words behind each fact highlighted in the masked complaint; facts nobody said marked "Not said"; the rule and its source |
+| Personal cases | v0.5: two people's pensions, certificates or ration cards are never merged into one issue |
+| Privacy | v0.5: only phone numbers are sealed, and deleted 30 days after the problem is resolved; voice transcripts and photo text are not cached |
+| Connected problems | v0.5: suggests when open problems in different departments are commonly connected (a power cut and no water in one area); an officer confirms or rejects; nothing is merged |
+| Integration API | v0.5: `POST /api/v1/analyze` for existing systems (API key, rate limit, repeat-safe, batch, hand-off); a simulated example portal at `/partner/` |
+| Responsibility rules | v0.5: every routing rule has an id, a reason and what it rests on (`data/routing.yaml`); the kind of road decides Nagar Nigam, PWD, Gram Panchayat or NHAI |
+| Comparison with simple methods and v0.4.2 | v0.5: a 51-complaint challenge set written by the developer (not independent) and `eval/compare.py`; results below |
+| Docker | v0.5: `Dockerfile` and `docker-compose.yml` written and the compose file validated; **the image has not been built yet** (no Docker daemon in the build workspace) |
 | LGD village import | Importer built and tested on a made-up file; **not yet run on a real LGD download** |
-| API contract | Frozen at v0.4 in `docs/API.md` and `docs/openapi.json`, guarded by a test |
+| API contract | v0.5 in `docs/API.md` and `docs/openapi.json` (28 paths), guarded by a test |
 
 ## Quick start
 
@@ -51,9 +64,10 @@ cd backend && ARZI_SEED_DEMO=1 uvicorn arzi.api:app --reload --port 8000
 |---|---|
 | http://localhost:8000/app/ | Citizen app (try it at phone size in the browser's device mode) |
 | http://localhost:8000/console/ | Officer console (http://localhost:8000/ redirects here) |
+| http://localhost:8000/partner/ | A **simulated** department portal that uses the integration API (not a government site) |
 | http://localhost:8000/docs | Interactive API docs |
 
-With `ARZI_SEED_DEMO=1` the first start files 27 synthetic complaints so the queue, map and review screens have
+With `ARZI_SEED_DEMO=1` the first start files 34 synthetic complaints so the queue, map and review screens have
 data. While changing a front end, `make citizen-dev` (http://localhost:5175/app/) or `make console-dev`
 (http://localhost:5174/console/) reload on save and forward `/api` to port 8000.
 
@@ -62,9 +76,13 @@ Wi-Fi (`http://192.168.x.x:8000`) does not. For the demo, either use the laptop 
 server behind HTTPS (for example a tunnel) and set `ARZI_PUBLIC_URL` to that address so tracking links in the
 SMS text point to it. Typing, the place list and tracking work over plain HTTP.
 
+**With Docker** (written at the hackathon, not yet built, so check it first): `docker compose up --build`, then the
+same addresses. Settings come from `backend/.env` at run time; no key or database goes into the image.
+
 ```bash
-make test           # 61 tests, about 10 seconds
+make test           # 157 tests, about 20 seconds
 make eval           # development split of the 300 synthetic complaints
+make eval-compare   # v0.5 against a keyword lookup, kNN alone and v0.4.2 (see backend/eval/RESULTS.md)
 make browser-check  # both apps driven in Chromium (needs: pip install playwright; python -m playwright install chromium)
 ```
 
@@ -138,24 +156,40 @@ views, 10 feedbacks. They live in memory and reset on restart; `ARZI_RATE_LIMIT=
 
 ## Evaluation
 
-300 synthetic complaints written for this project (`backend/data/eval/synthetic_300.jsonl`: 113 Hinglish, 98 Hindi,
+**v0.5 against simpler methods and against v0.4.2**, on the same complaints, offline (`make eval-compare`):
+
+| | Keyword lookup | kNN alone | v0.4.2 | v0.5 |
+|---|---|---|---|---|
+| Challenge set: right office first (of 37) | 23 | 24 | 31 | 36 |
+| Challenge set: emergencies caught (of 12) | 12 | none | 10 | 12 |
+| Challenge set: false emergency alarms | 9 | 0 | 7 | 0 |
+| Test split: right office first (of 82) | 66 | 65 | 78 | 78 |
+| Test split: emergencies caught (of 5) | 5 | none | 3 | 5 (regression check) |
+
+The challenge set (`backend/data/eval/challenge_v05.jsonl`, 51 complaints) was written by the developer for the
+behaviours v0.5 targets, so it shows what changed, not field accuracy; two bugs it found were fixed before these
+numbers. The two test emergencies v0.4.2 missed became rules at the hackathon, so the test split is now a check that
+nothing broke. Full tables, a breakdown by behaviour, speed and caveats: [`backend/eval/RESULTS.md`](backend/eval/RESULTS.md).
+
+**The 300-complaint set.** 300 synthetic complaints written for this project (`backend/data/eval/synthetic_300.jsonl`: 113 Hinglish, 98 Hindi,
 89 English), labelled from the written policy and split by duplicate group: 211 for development, 89 held out.
 The engine ran **offline** (keyword rules and the hash embedder); the OpenAI path is not evaluated yet. Mistakes on
 the development part were studied and fixed; the test part was scored once, after all changes.
 
-| Metric | Development (211) | Test (89, scored once) |
+| Metric | Development (211), v0.4.2 / v0.5 | Test (89), v0.4.2 / v0.5 |
 |---|---|---|
-| Category accuracy | 98.1% | 89.9% |
-| First suggested office right | 98.9% | 95.1% |
-| Right office in the top three | 100% | 97.6% |
-| Sent to an office automatically | 91.4% | 90.2% |
-| Accuracy of automatic routing | 98.8% | 98.6% |
-| Urgent (P0/P1) recall | 100% | 89.7% |
-| Emergency (P0) recall | 100% | 60% (3 of 5) |
-| Emergency false alarms | 0 | 0 |
-| Duplicate precision / recall | 96.4% / 92.0% | 93.5% / 80.6% |
+| Category accuracy | 98.1% / 98.1% | 89.9% / 89.9% |
+| First suggested office right | 98.9% / 99.5% | 95.1% / 95.1% |
+| Right office in the top three | 100% / 100% | 97.6% / 97.6% |
+| Sent to an office automatically | 91.4% / 91.4% | 90.2% / 90.2% |
+| Accuracy of automatic routing | 98.8% / 99.4% | 98.6% / 98.6% |
+| Urgent (P0/P1) recall | 100% / 100% | 89.7% / 93.1% |
+| Emergency (P0) recall | 100% / 100% | 60% (3 of 5) / 100%, see above |
+| Emergency false alarms | 0 / 0 | 0 / 0 |
+| Duplicate precision / recall | 96.4% / 92.0%, both | 93.5% / 80.6%, both |
 
-What this says: automatic routing is right about 99% of the time when it happens; the keyword rules generalise
+The v0.5 development gain is one complaint that was a known development error (tuning, not a measured gain).
+What the v0.4.2 numbers said: automatic routing is right about 99% of the time when it happens; the keyword rules generalise
 less well than the development numbers suggest (90% against 98%); and **emergencies are the weak spot offline**:
 the two missed test emergencies ("strong smell of gas", "a child fell into an open borewell") used phrasings the
 lists did not have. That is why the AI may raise an emergency the rules miss, and checking it is the first job when
@@ -170,9 +204,14 @@ Officers can review and change these without touching code:
 - `data/categories.yaml`: 10 categories, keywords and subcategories in three languages
 - `data/emergency.yaml`: life-safety phrases with helplines, plus hazards that set a P1 floor
 - `data/scope.yaml`: requests IGRS does not take as grievances, and where to send them
-- `data/offices.yaml`: 18 offices; `verified: true` (15 of them) only with a public source, recorded next to it,
+- `data/offices.yaml`: 19 offices; `verified: true` (16 of them) only with a public source, recorded next to it,
   and a `note` saying what the source does not settle
-- `data/routing.yaml`: category x subcategory x urban or rural to offices, with the reason shown to reviewers
+- `data/routing.yaml`: 29 responsibility rules (problem type, subcategory, urban or rural, and facts such as the kind
+  of road), each with an id, the reason officers see, what it rests on and whether that is a public source
+- `data/questions.yaml`: the questions Arzi may ask and their answers ("is anyone in danger right now?", the kind of
+  road, how many people, since when, vulnerable people)
+- `data/incident_links.yaml`: seven links between problems in different departments and the pension-backlog rule,
+  written by the team and labelled as not official rules
 - `data/gazetteer_lucknow.csv`: 35 places: localities, Gomti Nagar sectors, the 8 blocks, and 3 invented demo villages
 - `data/seed_examples.jsonl`: 57 labelled synthetic examples for the kNN vote
 
@@ -198,22 +237,23 @@ next step is joining Hindi names by LGD code (UP's Bhulekh village list has both
 Each office in `data/offices.yaml` carries `source` (where it was checked, 5 December 2026) and `note` (what is
 still open). The console shows both on the issue page.
 
-- Verified (15): Jal Kal, Jal Jeevan Mission, MVVNL, the three Nagar Nigam desks and PWD (Lucknow's City Development
+- Verified (16): Jal Kal, Jal Jeevan Mission, MVVNL, the three Nagar Nigam desks and PWD (Lucknow's City Development
   Plan summary on lmc.up.nic.in), Gram Panchayat (UP Panchayat Raj Act 1947, section 15), District Supply Office,
   Social Welfare, Women Welfare (District Probation Officer), Divyangjan office, Tehsil (UP Revenue Code 2006,
-  section 24), CMO, Basic Shiksha Adhikari.
+  section 24), CMO, Basic Shiksha Adhikari, and (added 8 December) NHAI's Project Implementation Unit, Lucknow.
 - Not verified (3): the duty officer's desk (added in v0.4.2 for emergencies no department covers; the alert to it
   is simulated), the District Malaria Officer (the office exists, but in the city fogging may be the Nagar
   Nigam's) and the district grievance cell (IGRS and 1076 are confirmed, Lucknow's cell page was not found).
 - Helplines are shown to officers only where a government site or a news report gives them: 1533 (city civic
-  helpline), 1912 (electricity), 18001212164 (rural water), 14568 (Kalyan Saathi, pensions), 1076 (CM Helpline).
+  helpline), 1912 (electricity), 18001212164 (rural water), 14568 (Kalyan Saathi, pensions), 1076 (CM Helpline),
+  1033 (national highways).
 
 ## When the OpenAI credits arrive
 
 1. Put the key and the model names you were given in `backend/.env`. Every model name is configurable.
 2. Check `GET /api/health`: `llm` should be `true` and the embedder `openai`.
 3. Run the stub-free checks: about 20 typed complaints, 10 Hinglish voice notes and 5 handwritten letters, plus the
-   two emergencies the rules missed.
+   challenge set (`make eval-challenge`), so the AI's own "danger now" reading is measured.
 4. Re-run `make eval`. Every response is cached under `data/cache`, so re-runs cost nothing. `llm_stats` in
    `/api/health` and in the eval output show tokens used.
 5. Cosine scales differ between embedders, so re-tune `ARZI_MERGE_OPENAI`, `ARZI_HINT_OPENAI` and
@@ -225,12 +265,17 @@ still open). The console shows both on the issue page.
 - **Offline embedder:** it shares keyword lists with the rules extractor, so offline the two routing signals are not
   fully independent. `ARZI_EMBED_PROVIDER=e5` (see `requirements-optional.txt`) gives an independent offline signal;
   it has not been measured because the model could not be downloaded in the build environment.
-- **The evaluation set is synthetic and team-written,** labelled from the same policy the routing table encodes.
-  It measures whether Arzi follows the policy, not whether the policy matches every office's practice.
+- **The evaluation sets are synthetic and written by the people who built Arzi,** labelled from the same policy the
+  routing table encodes. They measure whether Arzi follows the policy, not whether the policy matches every office's
+  practice. The v0.5 challenge set was written by the developer and found two bugs that were then fixed, so it is no
+  longer unseen. A set written by someone who has not seen the rules is the next step (`make eval-fresh FILE=...`).
 - **Coordinates are approximate,** villages in the hand-made gazetteer are marked demo, and LGD codes are empty
   until a real LGD file is imported.
-- **Simulated in the MVP:** SMS and WhatsApp delivery (messages are stored and shown), the duty-officer page, and the
-  IGRS hand-off. Officer access is a shared token; there are no accounts.
+- **Simulated in the MVP:** SMS and WhatsApp delivery (messages are stored and shown), the duty-officer page, the
+  IGRS hand-off and the partner portal at `/partner/`. The integration API is real, but no government system calls
+  it. Officer access is a shared token; there are no accounts.
+- **Docker:** the files are written and the compose file validates, but the image has not been built; build it once on
+  a laptop before the demo depends on it.
 - **Rate limits are per address and in memory:** fine for one server, not for several behind a load balancer.
 - **Map tiles** come from OpenStreetMap and need internet; without it issues still appear on a blank background.
 - **Dependencies:** Python 3.12 and newer get the exact versions Arzi was built and evaluated with; 3.10 and 3.11 get
@@ -243,6 +288,6 @@ still open). The console shows both on the issue page.
 | Lane | Owner of | Next |
 |---|---|---|
 | A Intake and speech | `frontend/citizen` | Live voice tests with the key; HTTPS for the phone demo |
-| B AI core and integration | `backend/arzi/*`, prompts, thresholds | Live OpenAI checks; re-tune the gate and merge thresholds on dev |
-| C Data and evaluation | `backend/data/*`, `backend/eval/*` | Import a real LGD file; add the missed emergency phrasings; a fresh test set for the next round |
+| B AI core and integration | `backend/arzi/*`, prompts, thresholds | Live OpenAI checks; re-tune the gate and merge thresholds on dev; build the Docker image once |
+| C Data and evaluation | `backend/data/*`, `backend/eval/*` | Import a real LGD file; a fresh set written by someone who has not seen the rules (`make eval-fresh`) |
 | D Officer console | `frontend/console` | Rehearse the demo path; filters by office |

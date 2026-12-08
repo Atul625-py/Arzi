@@ -44,6 +44,12 @@ def ground(x: Extraction, text: str, gaz: Gazetteer) -> tuple[Extraction, list[s
         if issue.scale != 'unknown' and 'scale' not in fields:
             notes.append(f'problem {n}: scale set to unknown (no supporting words)')
             issue.scale = 'unknown'
+        if issue.road_type is not None and ('road_type' not in fields or issue.category != 'roads'):
+            notes.append(f'problem {n}: dropped the kind of road (no supporting words)')
+            issue.road_type = None
+    if x.danger is not None and x.danger.now == 'yes' and not (x.danger.quote and _quote_ok(x.danger.quote, hay)):
+        notes.append('danger: the AI said "danger now" without words from the complaint; treated as unsure')
+        x.danger.now, x.danger.quote = 'unsure', None    # unsure still makes Arzi ask; it never lowers urgency
     if any(i.place_text is None for i in x.issues) and 'place' not in x.missing and not text_place.name:
         x.missing.append('place')
     return x, notes

@@ -1,5 +1,6 @@
-"""The only module that talks to OpenAI. Every call has a timeout, a cache and a clear failure, so the
-pipeline can fall back to rules or local models instead of stopping."""
+"""The only module that talks to OpenAI. Every call has a timeout and a clear failure, so the pipeline can fall
+back to rules or local models instead of stopping. Extraction answers are cached on disk; their input is masked
+text. Voice transcripts and photo text are never cached, because they are not masked yet when they come back."""
 from __future__ import annotations
 
 import base64
@@ -9,7 +10,7 @@ import logging
 
 from .config import Settings
 from .prompts import ASR_HINT, HANDWRITING_SYSTEM, build_extraction_messages
-from .schemas import Extraction
+from .schemas import Extraction, ExtractionLLM
 
 log = logging.getLogger('arzi.llm')
 
@@ -31,6 +32,23 @@ class LLMClient:
         self.cache_dir = settings.cache_dir / 'llm'
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.stats = {'calls': 0, 'cache_hits': 0, 'errors': 0, 'input_tokens': 0, 'output_tokens': 0}
+        self.purged = self._purge_raw_transcripts()
+
+    def _purge_raw_transcripts(self) -> int:
+        """Before v0.5 voice transcripts and photo text were cached here BEFORE masking, so phone or Aadhaar
+        numbers a citizen spoke or wrote sat on disk. Only masked text may reach the cache: delete those files."""
+        n = 0
+        for f in self.cache_dir.glob('*.json'):
+            try:
+                v = json.loads(f.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                continue
+            if isinstance(v, dict) and 'text' in v and 'issues' not in v:
+                f.unlink(missing_ok=True)
+                n += 1
+        if n:
+            log.warning('deleted %d cached raw transcripts (made before v0.5)', n)
+        return n
 
     @property
     def available(self) -> bool:
@@ -60,7 +78,7 @@ class LLMClient:
     def extract(self, text: str, catalogue: str, examples: list[dict]) -> Extraction:
         if not self.available:
             raise LLMError('LLM not configured')
-        messages = build_extraction_messages(text, catalogue, examples)
+        messages = build_extraction_messages(text, catalogue, examples)   # text is already masked
         key = self._key('extract', self.s.llm_model, messages)
         cached = self._get(key)
         if cached:
@@ -71,7 +89,7 @@ class LLMClient:
             self.stats['calls'] += 1
             try:
                 resp = self.client.chat.completions.parse(model=self.s.llm_model, messages=messages,
-                                                          response_format=Extraction, **kw)
+                                                          response_format=ExtractionLLM, **kw)
                 self._usage(resp)
                 msg = resp.choices[0].message
                 if getattr(msg, 'refusal', None):
@@ -93,12 +111,9 @@ class LLMClient:
 
     # ---------------------------------------------------------------- handwriting
     def read_handwriting(self, image: bytes, mime: str = 'image/jpeg') -> str:
+        """Photo -> text. Never cached: the text is not masked yet (masking runs on it next, in the pipeline)."""
         if not self.available:
             raise LLMError('LLM not configured')
-        key = self._key('ocr', self.s.vision_model, hashlib.sha256(image).hexdigest())
-        cached = self._get(key)
-        if cached:
-            return cached['text']
         url = f'data:{mime};base64,{base64.b64encode(image).decode()}'
         self.stats['calls'] += 1
         try:
@@ -110,16 +125,11 @@ class LLMClient:
             self.stats['errors'] += 1
             raise LLMError(f'handwriting reading failed: {type(e).__name__}: {e}') from e
         self._usage(resp)
-        text = (resp.choices[0].message.content or '').strip()
-        self._put(key, {'text': text})
-        return text
+        return (resp.choices[0].message.content or '').strip()
 
     # ---------------------------------------------------------------- speech
     def transcribe(self, audio: bytes, filename: str = 'note.webm', language: str | None = 'hi') -> str:
-        key = self._key('asr', self.s.asr_model, language, hashlib.sha256(audio).hexdigest())
-        cached = self._get(key)
-        if cached:
-            return cached['text']
+        """Voice -> text. Never cached, for the same reason as photos: the transcript is not masked yet."""
         errors = []
         if self.available:
             for model in (self.s.asr_model, self.s.asr_fallback_model):
@@ -127,9 +137,7 @@ class LLMClient:
                 try:
                     kw = {'language': language} if language else {}
                     r = self.client.audio.transcriptions.create(model=model, file=(filename, audio), prompt=ASR_HINT, **kw)
-                    text = (getattr(r, 'text', None) or str(r)).strip()
-                    self._put(key, {'text': text, 'model': model})
-                    return text
+                    return (getattr(r, 'text', None) or str(r)).strip()
                 except Exception as e:   # noqa: BLE001
                     self.stats['errors'] += 1
                     errors.append(f'{model}: {type(e).__name__}')
@@ -141,9 +149,7 @@ class LLMClient:
                 f.write(audio)
                 f.flush()
                 segs, _ = WhisperModel('small', compute_type='int8').transcribe(f.name, language=language)
-                text = ' '.join(s.text.strip() for s in segs).strip()
-            self._put(key, {'text': text, 'model': 'faster-whisper-small'})
-            return text
+                return ' '.join(s.text.strip() for s in segs).strip()
         except ImportError:
             errors.append('local: faster-whisper not installed')
         except Exception as e:   # noqa: BLE001

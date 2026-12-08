@@ -179,6 +179,37 @@ class VaultEntry(Base):
     key_version: Mapped[int] = mapped_column(Integer, default=1)
 
 
+class Incident(Base):
+    """v0.5: a SUGGESTION that open issues may be one incident (a power cut and no water in the same area), from the
+    reviewed links in data/incident_links.yaml. A person confirms or rejects it. Issues are never merged by it."""
+    __tablename__ = 'incidents'
+    id: Mapped[str] = mapped_column(String(24), primary_key=True)
+    seq: Mapped[int] = mapped_column(Integer, index=True)
+    kind: Mapped[str] = mapped_column(String(12))                 # link | backlog
+    link_id: Mapped[str] = mapped_column(String(48), index=True)
+    issue_ids: Mapped[list] = mapped_column(JSON)
+    place_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    evidence: Mapped[list] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(12), default='suggested', index=True)   # suggested | confirmed | rejected
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    decided_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class PartnerRequest(Base):
+    """v0.5: one call to POST /api/v1/analyze, kept for 24 hours so a repeated call returns the same answer without
+    being analysed again. Holds the response only, whose text is already masked; never the original complaint."""
+    __tablename__ = 'partner_requests'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    partner: Mapped[str] = mapped_column(String(48), index=True)
+    external_reference: Mapped[str] = mapped_column(String(64), index=True)
+    request_hash: Mapped[str] = mapped_column(String(64), index=True)
+    response: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now, index=True)
+
+
 class AuditLog(Base):
     """Append-only, hash-chained: changing an old entry breaks every later hash."""
     __tablename__ = 'audit_log'

@@ -346,6 +346,7 @@ ration_pds:
     card:
       label_en: Ration card problem
       label_hi: राशन कार्ड की समस्या
+      individual: true     # one person's own case: never merged with other people's
       ask_en: Fix the ration card
       ask_hi: राशन कार्ड ठीक करें
       phrases: ["ration card", "राशन कार्ड", "card nahi", "कार्ड नहीं", "naam kat*", "नाम कट*"]
@@ -362,6 +363,8 @@ ration_pds:
       ask_hi: राशन दिलवाएँ
       phrases: ["nahi mila", "नहीं मिला", "nahi diya", "नहीं दिया", "not received", "not given", mana, मना]
 
+# individual: true marks a person's own case (their pension, their land record). Two such complaints are not the
+# same problem unless the words say it affects many people (a pension camp not held, "sabhi logon ki pension").
 pensions_welfare:
   label_en: Pensions and welfare
   label_hi: पेंशन और कल्याण योजनाएँ
@@ -377,24 +380,28 @@ pensions_welfare:
     widow:
       label_en: Widow pension
       label_hi: विधवा पेंशन
+      individual: true     # one person's own case: never merged with other people's
       ask_en: Release the widow pension
       ask_hi: विधवा पेंशन दिलवाएँ
       phrases: [vidhwa, विधवा, widow, "nirashrit mahila", "निराश्रित महिला"]
     disability:
       label_en: Disability pension
       label_hi: दिव्यांग पेंशन
+      individual: true     # one person's own case: never merged with other people's
       ask_en: Release the disability pension
       ask_hi: दिव्यांग पेंशन दिलवाएँ
       phrases: [divyang, दिव्यांग, viklang, विकलांग, disability, disabled]
     scholarship:
       label_en: Scholarship
       label_hi: छात्रवृत्ति
+      individual: true     # one person's own case: never merged with other people's
       ask_en: Release the scholarship
       ask_hi: छात्रवृत्ति दिलवाएँ
       phrases: [scholarship, छात्रवृत्ति, chhatravritti]
     old_age:
       label_en: Old age pension
       label_hi: वृद्धावस्था पेंशन
+      individual: true     # one person's own case: never merged with other people's
       ask_en: Release the old age pension
       ask_hi: वृद्धावस्था पेंशन दिलवाएँ
       phrases: [vridha, वृद्धा, vriddha, "old age", budhapa, बुढ़ापा, वृद्धावस्था, pension, पेंशन]
@@ -439,24 +446,28 @@ land_revenue:
     certificate:
       label_en: Income, caste or residence certificate
       label_hi: आय, जाति या निवास प्रमाण पत्र
+      individual: true     # one person's own case: never merged with other people's
       ask_en: Issue the certificate
       ask_hi: प्रमाण पत्र जारी करें
       phrases: ["praman patra", "प्रमाण पत्र", certificate]
     measurement:
       label_en: Land measurement
       label_hi: पैमाइश
+      individual: true     # one person's own case: never merged with other people's
       ask_en: Measure the land
       ask_hi: ज़मीन की पैमाइश करवाएँ
       phrases: [paimaish, पैमाइश, naap, नाप, measurement, boundary, demarcation]
     mutation:
       label_en: Mutation or inheritance entry
       label_hi: दाखिल खारिज या वरासत
+      individual: true     # one person's own case: never merged with other people's
       ask_en: Complete the mutation
       ask_hi: दाखिल खारिज या वरासत दर्ज करें
       phrases: ["dakhil kharij", "दाखिल खारिज", mutation, varasat, वरासत]
     records_error:
       label_en: Error in land records
       label_hi: खतौनी में गलती
+      individual: true     # one person's own case: never merged with other people's
       ask_en: Correct the land record
       ask_hi: खतौनी ठीक करें
       phrases: [khatauni, खतौनी, galat, गलत, error, galti, गलती, रकबा, "wrong owner", "wrong name", "land record*", "रिकॉर्ड"]

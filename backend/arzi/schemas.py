@@ -12,6 +12,8 @@ CaseType = Literal['grievance', 'emergency', 'rti', 'court_case', 'suggestion', 
 Scale = Literal['individual', 'several_households', 'neighbourhood', 'unknown']
 Vulnerable = Literal['elderly', 'children', 'disability', 'pregnant', 'sick']
 Confidence = Literal['high', 'medium', 'low']
+# the kind of road decides who owns it (routing.yaml): a city lane is the Nagar Nigam's, a national highway NHAI's
+RoadType = Literal['lane', 'main_road', 'highway', 'national_highway', 'state_highway', 'village_road']
 Priority = Literal['P0', 'P1', 'P2', 'P3']
 Lane = Literal['emergency', 'redirect', 'split', 'clarify', 'join_issue', 'route', 'review']
 AreaType = Literal['urban', 'rural', 'unknown']
@@ -36,6 +38,13 @@ class IssueX(BaseModel):
     summary_en: str
     summary_hi: str
     evidence: list[Evidence]
+    road_type: Optional[RoadType] = None     # v0.5: only for road problems, only when the complaint says it
+
+
+class Danger(BaseModel):
+    """The AI's own reading of "is anyone in danger right now?". It can only raise urgency (see triage.py)."""
+    now: Literal['yes', 'no', 'unsure']
+    quote: Optional[str]
 
 
 class Extraction(BaseModel):
@@ -43,6 +52,12 @@ class Extraction(BaseModel):
     language: Literal['hi', 'hi-Latn', 'en', 'mixed']
     issues: list[IssueX]
     missing: list[str]
+    danger: Optional[Danger] = None      # filled by the AI only; the keyword rules leave it empty
+
+
+class ExtractionLLM(Extraction):
+    """What the model must return: the same contract, with the danger reading required."""
+    danger: Danger
 
 
 # ---------------------------------------------------------------- what the pipeline adds
@@ -81,6 +96,7 @@ class RouteDecision(BaseModel):
     signals: dict
     chosen: Optional[OfficeChoice]
     top3: list[OfficeChoice]
+    rule: Optional[dict] = None      # v0.5: {id, why, basis, verified, review, note, depends_on}
 
 
 class Triage(BaseModel):
@@ -93,6 +109,10 @@ class Triage(BaseModel):
     reasons: list[str] = []
     followup: Optional[dict] = None   # {field, hi, en}: one question to ask the citizen
     redirect: Optional[dict] = None
+    safety: Optional[dict] = None     # how each safety-rule phrase was read (now, possible, past, denied)
+    ask: Optional[str] = None         # id of a question whose answer would change the decision (questions.py)
+    ask_why: Optional[dict] = None    # {en, hi}: why Arzi asks, from what each answer would change
+    ask_effects: list[dict] = []      # [{option, office, priority, lane}]: the decision each answer would lead to
 
 
 class ProcessedIssue(BaseModel):

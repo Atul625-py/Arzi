@@ -1,0 +1,60 @@
+# Questions Arzi may ask the citizen before filing (arzi/questions.py).
+# Arzi asks one only when the answer would change what happens to the complaint: the office, the priority or the
+# lane. At most two per complaint, never once it is an emergency, and the citizen can always skip.
+# Option ids yes/no are quoted: unquoted, YAML reads them as true/false.
+
+danger_now:
+  text_hi: क्या अभी किसी की जान को ख़तरा है?
+  text_en: Is anyone in danger right now?
+  options:
+    - {id: 'yes', hi: 'हाँ, अभी ख़तरा है', en: 'Yes, right now'}
+    - {id: 'no', hi: 'नहीं, अभी ख़तरा नहीं', en: 'No, not right now'}
+  why_hi: आपकी बात में ख़तरे का ज़िक्र है, पर यह साफ़ नहीं कि ख़तरा अभी है या नहीं।
+  why_en: Your words mention a danger, but not whether it is happening right now.
+
+# ---- decision questions (v0.5 phase 2). Arzi tries every option through its own rules first and asks only if an
+# option would change the office, the priority or the lane; the one that changes the most is asked first.
+# area: limits an option to urban or rural places.
+road_type:
+  text_hi: यह कैसी सड़क है?
+  text_en: What kind of road is it?
+  options:
+    - {id: lane, hi: 'गली या कॉलोनी की सड़क', en: 'A lane or colony road'}
+    - {id: main_road, hi: 'शहर या कस्बे की मुख्य सड़क', en: 'A main road of the city or town', area: urban}
+    - {id: village_road, hi: 'गाँव तक जाने वाली सड़क', en: 'A road to or between villages', area: rural}
+    - {id: highway, hi: 'हाईवे (राष्ट्रीय या राज्य राजमार्ग)', en: 'A highway (national or state)'}
+  why_hi: अलग-अलग सड़कें अलग विभागों की होती हैं।
+  why_en: Different kinds of road belong to different offices.
+
+scope:
+  text_hi: यह समस्या कितने लोगों को है?
+  text_en: Who has this problem?
+  options:
+    - {id: house, hi: 'सिर्फ़ मेरे घर में', en: 'Only my house'}
+    - {id: lane, hi: 'कई घरों में, पूरी गली में', en: 'Several houses, the whole lane'}
+    - {id: area, hi: 'पूरे मोहल्ले या गाँव में', en: 'The whole locality or village'}
+  why_hi: ज़्यादा लोगों की समस्या को पहले देखा जाता है।
+  why_en: A problem that affects more people is handled sooner.
+
+since:
+  text_hi: यह समस्या कब से है?
+  text_en: Since when has this been a problem?
+  options:
+    - {id: today, hi: 'आज से', en: 'Since today'}
+    - {id: few_days, hi: '2–3 दिन से', en: '2 or 3 days'}
+    - {id: week, hi: 'एक हफ़्ते से ज़्यादा', en: 'More than a week'}
+    - {id: month, hi: 'एक महीने से ज़्यादा', en: 'More than a month'}
+  why_hi: बहुत दिनों से चल रही समस्या को पहले देखा जाता है।
+  why_en: A problem that has lasted long is handled sooner.
+
+vulnerable:
+  text_hi: क्या इससे कोई बुज़ुर्ग, छोटा बच्चा, दिव्यांग या बीमार व्यक्ति ज़्यादा परेशान है?
+  text_en: Is anyone hit harder than others, such as an elderly person, a small child, a person with a disability or someone ill?
+  options:
+    - {id: elderly, hi: 'बुज़ुर्ग', en: 'An elderly person'}
+    - {id: children, hi: 'छोटे बच्चे', en: 'Small children'}
+    - {id: disability, hi: 'दिव्यांग', en: 'A person with a disability'}
+    - {id: sick, hi: 'बीमार व्यक्ति', en: 'Someone ill'}
+    - {id: none, hi: 'कोई नहीं', en: 'No one'}
+  why_hi: जिनको ज़्यादा परेशानी है, उनकी समस्या पहले देखी जाती है।
+  why_en: Problems that hit vulnerable people harder are handled sooner.

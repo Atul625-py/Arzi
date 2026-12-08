@@ -1,4 +1,4 @@
-.PHONY: install run test eval eval-test seed reset console console-dev citizen citizen-dev apps api-spec browser-check lgd
+.PHONY: install run test eval eval-test eval-challenge eval-compare eval-fresh seed reset console console-dev citizen citizen-dev apps api-spec browser-check lgd docker
 
 install:
 	@python -c "import sys; v = sys.version_info[:2]; sys.exit(0 if (3, 10) <= v <= (3, 14) else 'Arzi needs Python 3.10 to 3.14; this is ' + sys.version.split()[0])"
@@ -17,6 +17,20 @@ eval:
 # Held-out split: score it once per round of changes, never tune on it
 eval-test:
 	cd backend && python -m eval.eval data/eval/synthetic_300.jsonl --split test
+
+# v0.5 challenge set: 51 complaints written by the developer on 8 Dec 2026 (not independent)
+eval-challenge:
+	cd backend && python -m eval.eval data/eval/challenge_v05.jsonl
+
+# Five systems on the same complaints (keyword lookup, kNN alone, v0.4.2, v0.5; AI alone needs a key).
+# v0.4.2 must sit next to this folder:  git worktree add ../arzi-v042-baseline v0.4.2-pre-hackathon
+eval-compare:
+	cd backend && python -m eval.compare data/eval/synthetic_300.jsonl --split test --out eval/results_v05_compare_test.json
+	cd backend && python -m eval.compare data/eval/challenge_v05.jsonl --out eval/results_v05_compare_challenge.json
+
+# A set written by someone who has not seen the rules:  make eval-fresh FILE=path/to/set.jsonl
+eval-fresh:
+	cd backend && python -m eval.compare $(abspath $(FILE)) --out eval/results_fresh.json
 
 seed:
 	curl -s -X POST localhost:8000/api/admin/seed-demo
@@ -48,3 +62,7 @@ browser-check:
 # Import LGD villages: make lgd FILE=path/to/villages.csv
 lgd:
 	cd backend && python -m arzi.lgd $(abspath $(FILE)) --district Lucknow
+
+# One container with both web apps (written 8 Dec 2026, not yet built: see the note in the Dockerfile)
+docker:
+	docker compose up --build

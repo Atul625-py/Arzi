@@ -90,16 +90,30 @@ export default function Queue() {
             <table className="tb click">
               <thead>
                 <tr>
-                  <th>Priority</th><th>Issue</th><th>Place</th><th>Office</th><th>Linked</th><th>Route confidence</th><th>Status</th>
+                  <th>Priority</th><th>Issue</th><th>Place</th><th>Office</th><th>Linked</th><th>How sure</th><th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((i) => (
                   <tr key={i.id} className={i.emergency ? 'em' : ''} onClick={() => nav(`/issues/${i.id}`)}>
-                    <td><Pr p={i.priority} title={i.why.join('\n')} /></td>
+                    <td>
+                      <Pr p={i.priority} title={i.why.join('\n')} />
+                      {i.raised_by_reports && (
+                        <div className="sm muted nw" title={`Raised one level by ${i.member_count} reports; ${i.own_priority} on its own`}>
+                          ↑ {i.member_count} reports
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <div className="t1">{i.label}</div>
                       <div className="id">{i.id}</div>
+                      {i.incident && (
+                        <div style={{ marginTop: 3 }} title={`${i.incident.label_en} (${i.incident.status === 'confirmed' ? 'confirmed' : 'suggested'})`}>
+                          <Chip kind={i.incident.status === 'confirmed' ? 'cy' : 'sa'} icon="layers">
+                            {i.incident.status === 'confirmed' ? 'Part of an incident' : 'Possibly connected'}
+                          </Chip>
+                        </div>
+                      )}
                     </td>
                     <td>
                       {i.place_name || 'Place not given'}
@@ -121,7 +135,10 @@ export default function Queue() {
                         <b>{i.member_count}</b>
                       </span>
                     </td>
-                    <td><Conf v={i.route_confidence} /></td>
+                    <td>
+                      <div className="sm nw">{i.route_confidence == null ? '–' : i.route_confidence >= 0.5 ? 'Signals agree' : 'A person checked'}</div>
+                      <Conf v={i.route_confidence} />
+                    </td>
                     <td>
                       <StatusChip s={i.status} />
                       {i.reopened && (

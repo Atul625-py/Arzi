@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { useData } from '../data.js'
 import { Icon } from '../icons.jsx'
+import { Asked, EvidenceText, Facts, RuleCard, plainSignals } from '../evidence.jsx'
 import { Chip, Empty, Loading, Masked, Pr, useToast } from '../ui.jsx'
 import { ago, AREA, CHANNEL_ICON, LANG, num, shortOffice } from '../format.js'
 
@@ -138,6 +139,12 @@ function Detail({ it, onDone }) {
         <span className="mono sm muted">{it.ticket_no}</span>
       </div>
 
+      {it.emergency_cleared && (
+        <div className="note gy">
+          <b>Was an emergency; an officer cleared it.</b> {it.emergency_cleared.by}: {it.emergency_cleared.reason}. Still urgent
+          (P1): choose the office.
+        </div>
+      )}
       {it.redirect && (
         <div className="note sa" style={{ marginTop: 14 }}>
           <b>The citizen filed this anyway.</b> It looked like: {it.redirect.label_en}. Suggested channel: {it.redirect.channel_en}.
@@ -153,17 +160,15 @@ function Detail({ it, onDone }) {
       <div className="grid2" style={{ marginTop: 14 }}>
         <div className="stack">
           <div className="card pad">
-            <div className="sec-t">What the citizen sent</div>
-            <Masked text={it.text_masked} />
-            <div className="sec-t" style={{ marginTop: 14 }}>Extracted</div>
-            <div className="kv">
-              <div><span>Problem</span><b>{it.label}</b></div>
-              <div><span>Place</span><b>{it.place?.name || 'Not recognised'}</b></div>
-              <div><span>Duration</span><b>{x.duration_days ? `${x.duration_days} day${x.duration_days === 1 ? '' : 's'}` : 'Not stated'}</b></div>
-              <div><span>Vulnerable</span><b>{x.vulnerable?.length ? x.vulnerable.join(', ') : 'None mentioned'}</b></div>
-              <div><span>Asked for</span><b>{x.ask || 'Not stated'}</b></div>
+            <div className="sec-t">What the citizen sent, and the words behind each decision</div>
+            <EvidenceText text={it.text_masked} ex={x} place={it.place} safety={it.safety} />
+            <div className="sec-t" style={{ marginTop: 14 }}>How Arzi read it</div>
+            <Facts ex={x} place={it.place} safety={it.safety} problem={it.label} asked={it.asked} />
+            <div className="kv" style={{ marginTop: 8 }}>
+              <div><span>Asked for</span><b>{x.ask || 'Not said'}</b></div>
               <div><span>Masked</span><b>{masked} identifier{masked === 1 ? '' : 's'}</b></div>
             </div>
+            <Asked asked={it.asked} />
             {it.triage_reasons?.length > 0 && (
               <div className="row wrap gap6" style={{ marginTop: 10 }}>
                 {it.triage_reasons.map((r) => <Chip key={r}>{r}</Chip>)}
@@ -203,9 +208,11 @@ function Detail({ it, onDone }) {
         </div>
 
         <div className="stack">
+          <RuleCard rule={it.rule} />
           <div className="card pad">
             <div className="sec-t">Why it was not routed automatically</div>
-            <div className="kv">
+            <div className="plain-signals">{plainSignals(s)}. {it.reason}</div>
+            <div className="kv small-nums">
               <div>
                 <span>{s.extractor === 'llm' ? 'AI model says' : 'Keyword rules say'}</span>
                 <b>{catLabel(s.model_category)} <span className="mono cyan">{num(s.p_model)}</span></b>

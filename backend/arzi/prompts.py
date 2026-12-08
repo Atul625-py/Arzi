@@ -1,7 +1,7 @@
 """Prompts, kept in one file so the team can version and review them."""
 from __future__ import annotations
 
-PROMPT_VERSION = 'extract-v1'
+PROMPT_VERSION = 'extract-v3'   # v2 (8 Dec 2026): the danger reading; v3: the kind of road
 
 EXTRACTION_SYSTEM = """You read citizen grievances from Uttar Pradesh, India. They are written or spoken in Hindi, Hinglish \
 (Hindi in Latin letters) or English, and may be transcripts of voice notes or of handwritten letters. You turn each one \
@@ -14,8 +14,8 @@ Rules:
 1. Never invent facts. If the complaint does not say something, use null (scale: "unknown", vulnerable: []) and add \
 the field name to `missing` ("problem", "place" or "duration").
 2. For every field you fill other than category, category_confidence and the summaries, add an `evidence` item: \
-field = "place", "duration", "scale", "vulnerable", "subcategory" or "ask", and quote = the exact words from the \
-complaint, copied in their original script. Do not translate quotes.
+field = "place", "duration", "scale", "vulnerable", "subcategory", "road_type" or "ask", and quote = the exact words \
+from the complaint, copied in their original script. Do not translate quotes.
 3. category must be one of the ids listed below, or null if none fits. subcategory must be one of that category's ids.
 4. If the complaint describes separate problems (for example no water AND a broken street light), return one item per \
 problem in `issues`, at most 3. A place mentioned only as a location ("sadak par taar gira hai") is not a separate \
@@ -35,6 +35,14 @@ complaint. Do not add a city or district the complaint does not name.
 11. summary_en: one plain English sentence with the problem and the place. summary_hi: the same in simple Hindi \
 (Devanagari).
 12. category_confidence: "high" if the category is obvious, "medium" if likely, "low" if a guess.
+14. road_type, for road problems only, and only if the complaint says it: "national_highway" (NH, national \
+highway, Kisan Path), "state_highway", "highway" (a highway, national or state not said), "village_road" (a road to or \
+between villages), "main_road", or "lane" (a lane, gali, colony or mohalla road). Otherwise null.
+13. danger: is anyone's life or safety at risk RIGHT NOW? now = "yes" only if the complaint says the danger is \
+happening now (a fire burning, a live wire lying on a street, someone trapped, a gas smell now); "no" if no danger is \
+described, or it is over ("pichle saal aag lagi thi", "ab theek hai"), or denied ("koi ghayal nahi"); "unsure" if a \
+danger is only possible or the words do not say whether it is happening now. quote = the exact words that decide it, \
+copied from the complaint, or null.
 
 Categories:
 {catalogue}

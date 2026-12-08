@@ -50,6 +50,15 @@ with sync_playwright() as p:
     print('issue url', pg.url)
     print('issue title', pg.locator('h1').inner_text())
     pg.screenshot(path=f'{OUT}/2_issue.png', full_page=True)
+    # (v0.5) the words behind each decision, and the responsibility rule with its source
+    if not pg.locator('.evd mark.ev').count():
+        errors.append('issue page: no highlighted evidence')
+    rule = pg.locator('.card', has_text='Responsibility rule')
+    if not rule.count():
+        errors.append('issue page: no responsibility rule card')
+    else:
+        print('rule card:', rule.first.inner_text().replace('\n', ' | ')[:160])
+    print('facts:', pg.locator('.evd .facts').last.inner_text().replace('\n', ' | ')[:220])
 
     # post an update to every linked citizen
     pg.get_by_role('button', name='Post update to all').click()
@@ -78,6 +87,10 @@ with sync_playwright() as p:
     n_review = pg.locator('.rq').count()
     print('review items', n_review)
     pg.screenshot(path=f'{OUT}/4_review.png', full_page=True)
+    if n_review and not pg.locator('.ev-text').count():
+        errors.append('review page: no evidence text')
+    if n_review:
+        print('review reading:', pg.locator('.plain-signals').first.inner_text())
     if n_review:
         print('review detail head', pg.locator('.review .h1').inner_text())
         print('suggestions', [s.replace('\n', ' / ') for s in pg.locator('.sugg').all_inner_texts()])
@@ -98,6 +111,34 @@ with sync_playwright() as p:
         print('route toast', pg.locator('.toast').last.inner_text())
         pg.wait_for_timeout(800)
         print('review items after', pg.locator('.rq').count())
+
+    # 4c. (v0.5) connected problems: suggestions an officer confirms or rejects; issues are never merged
+    pg.goto(BASE + '#/incidents')
+    pg.wait_for_selector('.incident')
+    pg.wait_for_timeout(500)
+    cards = pg.locator('.incident')
+    print('incident suggestions:', cards.count(), '|', ' / '.join(cards.nth(k).locator('b').first.inner_text() for k in range(cards.count())))
+    pg.screenshot(path=f'{OUT}/4c_incidents.png', full_page=True)
+    power = pg.locator('.incident', has_text='Power cut and no water')
+    if not power.count():
+        errors.append('the Mahanagar power cut and no water suggestion is missing')
+    else:
+        power.get_by_role('button', name='Confirm: one incident').click()
+        pg.wait_for_timeout(700)
+    sewer = pg.locator('.incident', has_text='Sewage overflow')
+    if sewer.count():
+        sewer.get_by_role('button', name='Not related…').click()
+        sewer.locator('input').fill('Different lines: the sewer is on the main road, the supply line is inside the colony')
+        sewer.get_by_role('button', name='Not related').click()
+        pg.wait_for_timeout(700)
+    pg.get_by_role('button', name='Confirmed (1)').click()
+    pg.wait_for_selector('.incident.confirmed')
+    pg.locator('.incident.confirmed a').first.click()
+    pg.wait_for_selector('.chart')
+    pg.wait_for_timeout(500)
+    if not pg.locator('.incident.confirmed').count():
+        errors.append('issue page: the confirmed incident is not shown')
+    pg.screenshot(path=f'{OUT}/4d_issue_incident.png', full_page=True)
 
     # 5. audit
     pg.goto(BASE + '#/audit')

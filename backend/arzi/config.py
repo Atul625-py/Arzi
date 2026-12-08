@@ -57,6 +57,12 @@ class Settings:
     vault_key: str | None = field(default_factory=lambda: _env('ARZI_VAULT_KEY'))
     public_base_url: str = field(default_factory=lambda: _env('ARZI_PUBLIC_URL', 'http://localhost:8000/app'))
     rate_limit: bool = field(default_factory=lambda: _env('ARZI_RATE_LIMIT', '1') not in ('0', 'false', 'no'))
+    # ---- integration API (v0.5): name:key pairs, comma-separated. With none set, the demo key works (see docs/API.md)
+    partner_keys: str | None = field(default_factory=lambda: _env('ARZI_PARTNER_KEYS'))
+    partner_demo_key: bool = field(default_factory=lambda: _env('ARZI_PARTNER_DEMO_KEY', '1') not in ('0', 'false', 'no'))
+    partner_rate_per_min: int = field(default_factory=lambda: int(_env('ARZI_PARTNER_RATE', '120')))
+    # a citizen's sealed phone number is deleted this many days after every problem in the complaint is resolved
+    contact_retention_days: float = field(default_factory=lambda: _f('ARZI_CONTACT_RETENTION_DAYS', 30.0))
 
     # ---- jurisdiction ----
     district: str = field(default_factory=lambda: _env('ARZI_DISTRICT', 'Lucknow'))

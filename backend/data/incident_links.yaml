@@ -1,0 +1,77 @@
+# Incident links (v0.5): problems, often in different departments, that are commonly connected.
+#
+# When two open issues match a link, in the same area and within window_days, Arzi SUGGESTS they may be one
+# incident. A person confirms or rejects the suggestion. Nothing is merged, no issue changes office, and no cause is
+# claimed: the "why" says how the two can be connected, not that they are.
+# Written by the team from common knowledge of how city services depend on each other. These are not official
+# rules or findings, and every screen that shows a suggestion says so.
+
+window_days: 7
+
+links:
+  - id: POWER-WATER
+    a: {category: electricity, subcategory: outage}
+    b: {category: water_supply, subcategory: outage}
+    label_en: Power cut and no water
+    label_hi: बिजली कटौती और पानी बंद
+    why_en: Water pumps stop when the power goes, so the power cut may explain the missing water.
+    why_hi: बिजली जाने पर पानी के पंप रुक जाते हैं, इसलिए पानी न आने की वजह बिजली कटौती हो सकती है।
+
+  - id: SEWER-DIRTY-WATER
+    a: {category: drainage_sewer, subcategory: sewer_overflow}
+    b: {category: water_supply, subcategory: quality}
+    label_en: Sewage overflow and dirty tap water
+    label_hi: सीवर का बहाव और गंदा नल का पानी
+    why_en: Sewage overflowing near water pipes can get into drinking water, which is a health risk.
+    why_hi: पानी की पाइप के पास बहता सीवर पीने के पानी में मिल सकता है, जो सेहत के लिए ख़तरा है।
+
+  - id: DRAIN-WATERLOGGING
+    a: {category: drainage_sewer, subcategory: drain_blocked}
+    b: {category: drainage_sewer, subcategory: waterlogging}
+    label_en: Blocked drain and waterlogging
+    label_hi: नाली जाम और जलभराव
+    why_en: A blocked drain can leave water standing in the streets nearby.
+    why_hi: जाम नाली से आसपास की गलियों में पानी भर सकता है।
+
+  - id: GARBAGE-DRAIN
+    a: {category: sanitation, subcategory: not_lifted}
+    b: {category: drainage_sewer, subcategory: drain_blocked}
+    label_en: Garbage not lifted and a blocked drain
+    label_hi: कूड़ा न उठना और नाली जाम
+    why_en: Garbage that is not picked up can choke drains.
+    why_hi: न उठाया गया कूड़ा नालियों को जाम कर सकता है।
+
+  - id: WATERLOGGING-MOSQUITO
+    a: {category: drainage_sewer, subcategory: waterlogging}
+    b: {category: public_health, subcategory: vector}
+    label_en: Waterlogging and mosquitoes
+    label_hi: जलभराव और मच्छर
+    why_en: Standing water breeds mosquitoes.
+    why_hi: रुके हुए पानी में मच्छर पनपते हैं।
+
+  - id: ROAD-LEAK
+    a: {category: roads, subcategory: '*'}
+    b: {category: water_supply, subcategory: leakage}
+    label_en: Road damage and a leaking pipe
+    label_hi: टूटी सड़क और लीक होती पाइप
+    why_en: Road digging can break a water pipe, and a leaking pipe can damage the road.
+    why_hi: सड़क की खुदाई से पानी की पाइप टूट सकती है, और लीक होती पाइप सड़क को ख़राब कर सकती है।
+
+  - id: POWER-STREETLIGHT
+    a: {category: electricity, subcategory: outage}
+    b: {category: street_lighting, subcategory: not_working}
+    label_en: Power cut and street lights off
+    label_hi: बिजली कटौती और स्ट्रीट लाइट बंद
+    why_en: Street lights go out in a power cut, so the street may need the power back rather than new lamps.
+    why_hi: बिजली कटौती में स्ट्रीट लाइट भी बंद हो जाती है, इसलिए नई लाइट की नहीं, बिजली की ज़रूरत हो सकती है।
+
+# Several people's own cases (never merged with each other) at the same office in a short time: a possible delay.
+backlogs:
+  - id: PENSION-BACKLOG
+    category: pensions_welfare
+    min_cases: 3
+    window_days: 14
+    label_en: Several pension cases at one office
+    label_hi: एक ही दफ़्तर में कई पेंशन मामले
+    why_en: Each case stays separate, but several in a short time at the same office may mean a processing delay worth checking.
+    why_hi: हर मामला अलग रहता है, पर कम समय में एक ही दफ़्तर में कई मामले किसी देरी की ओर इशारा कर सकते हैं।

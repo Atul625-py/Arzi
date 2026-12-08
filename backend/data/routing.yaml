@@ -1,39 +1,273 @@
-# Routing table: category x subcategory x area type -> offices, best first.
-# The most specific matching row wins (a named subcategory beats '*', a named area beats '*').
-# The LLM never invents an office: it can only choose among offices listed here.
-# 'why' is shown to reviewers next to each suggestion.
+# Responsibility rules (v0.5): which office owns a problem, and why.
+#
+# A rule matches a problem type (category, subcategory), an area (urban, rural or *) and, since v0.5, facts the
+# citizen said or answered (when:), such as the kind of road. The most specific matching rule wins: a fact
+# condition beats a named subcategory, which beats a named area. The AI never invents an office: it reads facts,
+# and these rules choose. Each rule has an id, the reason officers see (why), what it rests on (basis), and whether
+# that basis is a public source that says so (verified). review: true means a person confirms before it is sent.
+# When a fact that would change the office is not known (the kind of road), Arzi can ask the citizen one question
+# (data/questions.yaml), and only if the answer changes the office, the priority or the lane.
+# These are working rules for a district demo, written from public sources. They are not government orders.
 
 district: Lucknow
 fallback_office: dgc_lko
 
 rows:
-  - {category: water_supply, subcategory: '*', area: urban, offices: [jalkal_lko], why: "City drinking water is supplied by Jal Kal Vibhag of the Nagar Nigam"}
-  - {category: water_supply, subcategory: handpump, area: rural, offices: [gp_rural, jjm_lko], why: "Village hand pumps are maintained locally"}
-  - {category: water_supply, subcategory: '*', area: rural, offices: [jjm_lko, gp_rural], why: "Rural piped water is under Jal Jeevan Mission"}
+  # ---------------------------------------------------------------- water
+  - id: WATER-CITY
+    category: water_supply
+    subcategory: '*'
+    area: urban
+    offices: [jalkal_lko]
+    why: City drinking water is supplied by Jal Kal Vibhag of the Nagar Nigam
+    basis: "Jal Kal Vibhag's sources in the office list (NGT OA 403/2024 reply; Allahabad High Court order; LMC's City Development Plan)"
+    verified: true
+  - id: WATER-VILLAGE-HANDPUMP
+    category: water_supply
+    subcategory: handpump
+    area: rural
+    offices: [gp_rural, jjm_lko]
+    why: Village hand pumps are looked after by the Gram Panchayat
+    basis: "U.P. Panchayat Raj Act, 1947, section 15: public wells and tanks for drinking water are a Gram Panchayat function"
+    verified: false
+    note: Section 15 does not name hand pumps.
+  - id: WATER-VILLAGE
+    category: water_supply
+    subcategory: '*'
+    area: rural
+    offices: [jjm_lko, gp_rural]
+    why: Rural piped water is under Jal Jeevan Mission
+    basis: "jjm.up.gov.in district dashboard for Lucknow: complaint line 18001212164"
+    verified: true
 
-  - {category: electricity, subcategory: '*', area: '*', offices: [mvvnl_lko], why: "MVVNL distributes electricity in Lucknow district"}
+  # ---------------------------------------------------------------- electricity and street lights
+  - id: POWER
+    category: electricity
+    subcategory: '*'
+    area: '*'
+    offices: [mvvnl_lko]
+    why: MVVNL distributes electricity in Lucknow district
+    basis: "mvvnl.in, with 1912 as the complaint line"
+    verified: true
+  - id: STREETLIGHT-CITY
+    category: street_lighting
+    subcategory: '*'
+    area: urban
+    offices: [nn_lko_streetlight, nn_lko_engineering]
+    why: Street lights in the city are the Nagar Nigam's
+    basis: "LMC's City Development Plan summary: LMC 'is responsible body to look after the implementation and O&M services for street lights'"
+    verified: true
+  - id: STREETLIGHT-VILLAGE
+    category: street_lighting
+    subcategory: '*'
+    area: rural
+    offices: [gp_rural]
+    why: Village street lights are the Gram Panchayat's
+    basis: "U.P. Panchayat Raj Act, 1947, section 15: lighting of public streets"
+    verified: true
 
-  - {category: street_lighting, subcategory: '*', area: urban, offices: [nn_lko_streetlight, nn_lko_engineering], why: "Street lights in the city are the Nagar Nigam's"}
-  - {category: street_lighting, subcategory: '*', area: rural, offices: [gp_rural], why: "Village street lights are the Gram Panchayat's"}
+  # ---------------------------------------------------------------- sanitation, drains and sewers
+  - id: SANITATION-CITY
+    category: sanitation
+    subcategory: '*'
+    area: urban
+    offices: [nn_lko_sanitation]
+    why: City garbage and cleaning are the Nagar Nigam's
+    basis: "LMC's City Development Plan summary: 'sanitation part is looked after by LMC'"
+    verified: true
+  - id: SANITATION-VILLAGE
+    category: sanitation
+    subcategory: '*'
+    area: rural
+    offices: [gp_rural]
+    why: Village sanitation is the Gram Panchayat's
+    basis: "U.P. Panchayat Raj Act, 1947, section 15: promoting rural sanitation"
+    verified: true
+  - id: SEWER-CITY
+    category: drainage_sewer
+    subcategory: sewer_overflow
+    area: urban
+    offices: [jalkal_lko, nn_lko_engineering]
+    why: City sewer lines are Jal Kal's
+    basis: "LMC's City Development Plan summary: sewers are Jal Kal's, drains are LMC's"
+    verified: true
+  - id: MANHOLE-CITY
+    category: drainage_sewer
+    subcategory: open_manhole
+    area: urban
+    offices: [jalkal_lko, nn_lko_engineering]
+    why: Manholes belong to the sewer system
+    basis: "LMC's City Development Plan summary: sewers are Jal Kal's"
+    verified: false
+    note: The cover of a storm-drain chamber may be the Nagar Nigam's.
+  - id: DRAIN-CITY
+    category: drainage_sewer
+    subcategory: '*'
+    area: urban
+    offices: [nn_lko_engineering, jalkal_lko]
+    why: City drains are cleaned by the Nagar Nigam
+    basis: "LMC's City Development Plan summary: LMC 'is responsible body for construction and maintenance of drainage system in Lucknow'"
+    verified: true
+  - id: DRAIN-VILLAGE
+    category: drainage_sewer
+    subcategory: '*'
+    area: rural
+    offices: [gp_rural]
+    why: Village drain cleaning is a panchayat duty
+    basis: "U.P. Panchayat Raj Act, 1947, section 15: promoting rural sanitation"
+    verified: false
+    note: Section 15 does not name drains.
 
-  - {category: sanitation, subcategory: '*', area: urban, offices: [nn_lko_sanitation], why: "City garbage and cleaning are the Nagar Nigam's"}
-  - {category: sanitation, subcategory: '*', area: rural, offices: [gp_rural], why: "Village sanitation is the Gram Panchayat's"}
+  # ---------------------------------------------------------------- roads: who owns a road depends on what kind of road it is
+  - id: ROAD-NATIONAL-HIGHWAY
+    category: roads
+    subcategory: '*'
+    area: '*'
+    when: {road_type: national_highway}
+    offices: [nhai_lko, pwd_lko]
+    why: National highways are NHAI's (the state PWD maintains some stretches for the Ministry)
+    basis: "Lok Sabha answer, 8 Aug 2024 (MoRTH): works on national highways in UP are executed through the Ministry's agencies, NHAI among them. NHAI's 24x7 helpline 1033 takes pothole reports on national highways. MoRTH notices (2025) describe Kisan Path in Lucknow as NHAI land"
+    verified: true
+  - id: ROAD-STATE-HIGHWAY
+    category: roads
+    subcategory: '*'
+    area: '*'
+    when: {road_type: state_highway}
+    offices: [pwd_lko]
+    why: State highways and district roads are PWD's
+    basis: "Invest UP (May 2024): PWD is mandated for the state highways, district and tertiary roads. CAG Report 4 of 2017: works on state highways, district roads and village roads are executed by PWD"
+    verified: true
+  - id: ROAD-HIGHWAY
+    category: roads
+    subcategory: '*'
+    area: '*'
+    when: {road_type: highway}
+    offices: [nhai_lko, pwd_lko]
+    review: true
+    why: A highway is NHAI's if it is a national highway and PWD's if it is a state highway, so a person checks which
+    basis: "The sources of ROAD-NATIONAL-HIGHWAY and ROAD-STATE-HIGHWAY"
+    verified: true
+  - id: ROAD-VILLAGE-LINK
+    category: roads
+    subcategory: '*'
+    area: '*'
+    when: {road_type: village_road}
+    offices: [pwd_lko, gp_rural]
+    why: Roads to and between villages are PWD's (village and district roads)
+    basis: "CAG Report 4 of 2017: village roads are among the roads whose works PWD executes; the lucknow.nic.in directory lists a PWD village link-road division in Lucknow"
+    verified: true
+    note: Some rural roads are built by the Rural Engineering Department.
+  - id: ROAD-CITY-LANE
+    category: roads
+    subcategory: '*'
+    area: urban
+    when: {road_type: lane}
+    offices: [nn_lko_engineering, pwd_lko]
+    why: Lanes and colony roads inside the city are the Nagar Nigam's
+    basis: "Constitution of India, Twelfth Schedule (Article 243W), item 4: roads and bridges are a municipal function. LMC's City Development Plan: 'for city roads PWD and LMC is responsible'"
+    verified: false
+    note: Which city roads are the Nagar Nigam's and which are PWD's is settled road by road; colonies built by LDA or Awas Vikas and not yet handed over may still be theirs.
+  - id: ROAD-CITY-MAIN
+    category: roads
+    subcategory: '*'
+    area: urban
+    when: {road_type: main_road}
+    offices: [nn_lko_engineering, pwd_lko]
+    why: A main road in the city may be the Nagar Nigam's or PWD's
+    basis: "LMC's City Development Plan: 'for city roads PWD and LMC is responsible'"
+    verified: false
+    note: Which city roads are the Nagar Nigam's and which are PWD's is settled road by road.
+  - id: ROAD-CITY
+    category: roads
+    subcategory: '*'
+    area: urban
+    offices: [nn_lko_engineering, pwd_lko]
+    why: Most roads inside the city are the Nagar Nigam's; main roads may be PWD's and highways NHAI's
+    basis: "Constitution of India, Twelfth Schedule, item 4; LMC's City Development Plan: 'for city roads PWD and LMC is responsible'"
+    verified: false
+    note: The kind of road decides the office; Arzi asks when the complaint does not say.
+  - id: ROAD-VILLAGE-LANE
+    category: roads
+    subcategory: '*'
+    area: rural
+    when: {road_type: lane}
+    offices: [gp_rural, pwd_lko]
+    why: Lanes and brick paths inside a village are the Gram Panchayat's
+    basis: "U.P. Panchayat Raj Act, 1947, section 15: village roads and culverts are a Gram Panchayat function; Constitution of India, Eleventh Schedule, item 13"
+    verified: true
+  - id: ROAD-RURAL
+    category: roads
+    subcategory: '*'
+    area: rural
+    offices: [pwd_lko, gp_rural]
+    why: Roads in rural areas are mostly PWD's; lanes inside a village are the Gram Panchayat's
+    basis: "CAG Report 4 of 2017 (PWD executes works on district and village roads); U.P. Panchayat Raj Act, 1947, section 15"
+    verified: true
 
-  - {category: drainage_sewer, subcategory: sewer_overflow, area: urban, offices: [jalkal_lko, nn_lko_engineering], why: "City sewer lines are maintained with the water system"}
-  - {category: drainage_sewer, subcategory: open_manhole, area: urban, offices: [jalkal_lko, nn_lko_engineering], why: "Manholes belong to the sewer system"}
-  - {category: drainage_sewer, subcategory: '*', area: urban, offices: [nn_lko_engineering, jalkal_lko], why: "City drains are cleaned by the Nagar Nigam"}
-  - {category: drainage_sewer, subcategory: '*', area: rural, offices: [gp_rural], why: "Village drain cleaning is a panchayat duty"}
-
-  - {category: roads, subcategory: '*', area: urban, offices: [nn_lko_engineering, pwd_lko], why: "City lanes are the Nagar Nigam's; major roads are PWD's"}
-  - {category: roads, subcategory: '*', area: rural, offices: [pwd_lko, gp_rural], why: "Rural roads are PWD's; village lanes are the panchayat's"}
-
-  - {category: ration_pds, subcategory: '*', area: '*', offices: [dso_lko], why: "Ration shops are supervised by the District Supply Officer"}
-
-  - {category: pensions_welfare, subcategory: widow, area: '*', offices: [dpo_lko, dswo_lko], why: "Widow pension is handled by the women welfare department"}
-  - {category: pensions_welfare, subcategory: disability, area: '*', offices: [ddeo_lko, dswo_lko], why: "Disability pension is handled by the Divyangjan department"}
-  - {category: pensions_welfare, subcategory: '*', area: '*', offices: [dswo_lko], why: "Old age pension and scholarships are handled by Social Welfare"}
-
-  - {category: land_revenue, subcategory: '*', area: '*', offices: [tehsil_lko], why: "Land records and certificates are issued by the tehsil"}
-
-  - {category: public_health, subcategory: vector, area: '*', offices: [dmo_lko, cmo_lko], why: "Mosquito control is the District Malaria Officer's"}
-  - {category: public_health, subcategory: '*', area: '*', offices: [cmo_lko], why: "Health facilities report to the Chief Medical Officer"}
+  # ---------------------------------------------------------------- rations, pensions, land, health
+  - id: RATION
+    category: ration_pds
+    subcategory: '*'
+    area: '*'
+    offices: [dso_lko]
+    why: Ration shops are supervised by the District Supply Officer
+    basis: "NITI for States report on UP's ration-system computerisation: the District Supply Officer issues fair price shop allotments"
+    verified: true
+  - id: PENSION-WIDOW
+    category: pensions_welfare
+    subcategory: widow
+    area: '*'
+    offices: [dpo_lko, dswo_lko]
+    why: Widow pension is handled by the women welfare department
+    basis: "mksy.up.gov.in (Directorate of Women Welfare) and myscheme.gov.in: UP's widow pension is administered by the Women Welfare Department"
+    verified: true
+  - id: PENSION-DISABILITY
+    category: pensions_welfare
+    subcategory: disability
+    area: '*'
+    offices: [ddeo_lko, dswo_lko]
+    why: Disability pension is handled by the Divyangjan department
+    basis: "State disability pension guideline: the Divyangjan Sashaktikaran Vibhag runs the pension"
+    verified: true
+  - id: PENSION-OLD-AGE
+    category: pensions_welfare
+    subcategory: old_age
+    area: '*'
+    offices: [dswo_lko]
+    why: Old age pension is handled by Social Welfare
+    basis: "mau.nic.in (old age pension): applications go to the District Social Welfare Officer; sspy-up.gov.in is the state pension portal"
+    verified: true
+  - id: SCHOLARSHIP
+    category: pensions_welfare
+    subcategory: '*'
+    area: '*'
+    offices: [dswo_lko]
+    why: Scholarships are handled by Social Welfare
+    basis: "The Social Welfare office's source in the office list"
+    verified: false
+    note: Scholarships are split between Social Welfare, Backward Class Welfare and Minority Welfare.
+  - id: LAND
+    category: land_revenue
+    subcategory: '*'
+    area: '*'
+    offices: [tehsil_lko]
+    why: Land records and certificates are issued by the tehsil
+    basis: "U.P. Revenue Code, 2006, section 24 and the Revenue Code Rules, 2016"
+    verified: true
+  - id: HEALTH-MOSQUITO
+    category: public_health
+    subcategory: vector
+    area: '*'
+    offices: [dmo_lko, cmo_lko]
+    why: Mosquito control is the District Malaria Officer's
+    basis: "The lucknow.nic.in directory lists the District Malaria Officer's office"
+    verified: false
+    note: In the city, fogging may be done by the Nagar Nigam's health wing.
+  - id: HEALTH
+    category: public_health
+    subcategory: '*'
+    area: '*'
+    offices: [cmo_lko]
+    why: Health facilities report to the Chief Medical Officer
+    basis: "SIHFW Uttar Pradesh guidebook: Chief Medical Officers are the district's public health administrators"
+    verified: true

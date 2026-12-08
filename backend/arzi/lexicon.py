@@ -18,6 +18,7 @@ class SubCategory:
     ask_en: str
     ask_hi: str
     phrases: list[Phrase]
+    individual: bool = False     # one person's own case (their pension): never merged with other people's
 
 
 @dataclass
@@ -68,6 +69,25 @@ VULNERABLE_PHRASES = {
     'pregnant': ["garbhvati", "गर्भवती", "pregnant"],
     'sick': ["beemar", "bimar", "बीमार", "sick", "ill", "mareez", "mariz", "मरीज", "मरीज़", "bukhar", "बुखार", "fever"],
 }
+# The kind of road decides who owns it (routing.yaml). First match wins, most specific first.
+ROAD_TYPE_PHRASES = {
+    'national_highway': ["national highway", "rashtriya rajmarg", "राष्ट्रीय राजमार्ग", "nh", "एनएच", "kisan path",
+                         "किसान पथ"],
+    'state_highway': ["state highway", "rajya rajmarg", "राज्य राजमार्ग", "स्टेट हाईवे"],
+    'highway': ["highway", "हाईवे", "हाइवे", "rajmarg", "राजमार्ग"],
+    'village_road': ["gaon ki sadak", "गाँव की सड़क", "गांव की सड़क", "gaon ki road", "gaon ka rasta", "village road",
+                     "road to the village", "sampark marg", "संपर्क मार्ग", "link road", "लिंक रोड", "gaon tak"],
+    'main_road': ["main road", "मेन रोड", "mukhya sadak", "मुख्य सड़क", "mukhya marg", "मुख्य मार्ग", "badi sadak",
+                  "बड़ी सड़क"],
+    'lane': ["gali", "गली", "galiyon", "गलियों", "colony ki sadak", "कॉलोनी की सड़क", "colony road", "colony ki road",
+             "mohalle ki sadak", "मोहल्ले की सड़क", "andar ki sadak", "अंदर की सड़क", "kharanja", "खड़ंजा", "lane",
+             "internal road"],
+}
+# words that make a personal-case complaint (a pension) a shared problem: a camp not held, everyone's pension
+COLLECTIVE_PHRASES = ["camp", "कैंप", "shivir", "शिविर", "sabhi log*", "सभी लोग*", "sab log*", "सब लोग*", "kai log*",
+                      "कई लोग*", "logon ki", "लोगों की", "logon ka", "लोगों का", "sabki", "सबकी", "sabka", "सबका",
+                      "everyone", "many people", "all pensioners", "pensioners", "पेंशनधारी", "laabharthi", "लाभार्थी",
+                      "beneficiaries", "poore gaon", "पूरे गाँव", "पूरे गांव", "whole village"]
 NUMBER_WORDS = {'ek': 1, 'do': 2, 'teen': 3, 'tin': 3, 'char': 4, 'chaar': 4, 'panch': 5, 'paanch': 5, 'chhah': 6,
                 'chhe': 6, 'che': 6, 'saat': 7, 'sat': 7, 'aath': 8, 'nau': 9, 'das': 10, 'pandrah': 15, 'bees': 20,
                 'tees': 30, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8,
@@ -92,14 +112,16 @@ class Lexicon:
         self.categories: dict[str, Category] = {}
         for cid, c in cats.items():
             subs = [SubCategory(sid, s['label_en'], s['label_hi'], s['ask_en'], s['ask_hi'],
-                                [compile_phrase(p) for p in s['phrases']]) for sid, s in c['subcategories'].items()]
+                                [compile_phrase(p) for p in s['phrases']], bool(s.get('individual')))
+                    for sid, s in c['subcategories'].items()]
             kws = [(compile_phrase(k[0]), float(k[1])) for k in c['keywords']]
             self.categories[cid] = Category(cid, c['label_en'], c['label_hi'], bool(c.get('essential')),
                                             float(c.get('long_after_days', 7)), kws, subs)
         em = yaml.safe_load((data_dir / 'emergency.yaml').read_text(encoding='utf-8'))
         self.contacts: dict = {str(k): v for k, v in em['contacts'].items()}
         self.p0 = [RuleSet(k, v['label_en'], v['label_hi'], [compile_phrase(p) for p in v['phrases']],
-                           {'contacts': [str(c) for c in v['contacts']], 'category_hint': v.get('category_hint')})
+                           {'contacts': [str(c) for c in v['contacts']], 'category_hint': v.get('category_hint'),
+                            'risk_en': v.get('risk_en', v['label_en']), 'risk_hi': v.get('risk_hi', v['label_hi'])})
                    for k, v in em['p0'].items()]
         self.hazards = [RuleSet(k, v['label_en'], v.get('label_hi', v['label_en']), [compile_phrase(p) for p in v['phrases']])
                         for k, v in em['p1_hazards'].items()]
@@ -109,6 +131,8 @@ class Lexicon:
         self.scale = {k: [compile_phrase(p) for p in v] for k, v in SCALE_PHRASES.items()}
         self.vulnerable = {k: [compile_phrase(p) for p in v] for k, v in VULNERABLE_PHRASES.items()}
         self.relative_days = [(compile_phrase(k), v) for k, v in RELATIVE_DAYS.items()]
+        self.road_types = {k: [compile_phrase(p) for p in v] for k, v in ROAD_TYPE_PHRASES.items()}
+        self.collective = [compile_phrase(p) for p in COLLECTIVE_PHRASES]
 
     def emergency_label(self, etype: str | None, hindi: bool = False) -> str:
         """Name of an emergency type for screens ("Fire", "आग"); used when the complaint has no department
@@ -118,6 +142,8 @@ class Lexicon:
             return r.label_hi if hindi else r.label_en
         if etype == 'ai_flagged':
             return 'संभावित आपात स्थिति' if hindi else 'Possible emergency'
+        if etype == 'citizen_reported':
+            return 'नागरिक ने बताया: अभी ख़तरा' if hindi else 'Danger reported by the citizen'
         return 'आपात स्थिति' if hindi else 'Emergency'
 
     @staticmethod
@@ -189,6 +215,22 @@ class Lexicon:
             if hit:
                 return level, hit[0]
         return 'unknown', None
+
+    def road_type_of(self, tokens, lo=0, hi=None):
+        """('national_highway' | 'state_highway' | 'highway' | 'village_road' | 'main_road' | 'lane', span) or (None, None)."""
+        for kind, phrases in self.road_types.items():
+            hit = self.first(tokens, phrases, lo, hi)
+            if hit:
+                return kind, hit[0]
+        return None, None
+
+    def is_individual(self, category: str | None, subcategory: str | None) -> bool:
+        c = self.categories.get(category) if category else None
+        s = c.sub(subcategory) if c else None
+        return bool(s and s.individual)
+
+    def collective_hit(self, tokens):
+        return self.first(tokens, self.collective)
 
     def vulnerable_of(self, tokens, lo=0, hi=None) -> list[tuple[str, tuple]]:
         out = []

@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { useData } from '../data.js'
 import { usePoll } from '../hooks.js'
 import { Icon } from '../icons.jsx'
+import { Asked, EvidenceText, Facts, RuleCard } from '../evidence.jsx'
+import { IncidentCard } from './Incidents.jsx'
 import { Chip, Loading, Masked, Pr, StatusChip, useToast } from '../ui.jsx'
 import { ago, AREA, CHANNEL_ICON, clock, hoursLabel, LANG, num, shortOffice, STATUS } from '../format.js'
 
@@ -16,6 +18,9 @@ export default function Issue() {
   const [text, setText] = useState('')
   const [status, setStatus] = useState('in_progress')
   const [busy, setBusy] = useState(false)
+  const [clearing, setClearing] = useState(false)
+  const [reason, setReason] = useState('')
+  const nav = useNavigate()
 
   if (!d) return <Loading error={error} />
 
@@ -42,6 +47,27 @@ export default function Issue() {
       setText('')
       reload()
       refreshAll()
+    } catch (e) {
+      toast(e.message, 'err')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function clearEmergency() {
+    if (reason.trim().length < 10) {
+      toast('Write why this is not an emergency (at least 10 characters).', 'err')
+      return
+    }
+    setBusy(true)
+    try {
+      const r = await api.clearEmergency(d.id, reason.trim())
+      toast(r.sent_to_review ? 'Not an emergency: sent to review, still urgent (P1). Logged.' : 'Not an emergency: kept urgent (P1) with its office. Logged.')
+      setClearing(false)
+      setReason('')
+      refreshAll()
+      if (r.status === 'cleared') nav(r.review_items?.length ? `/review?item=${r.review_items[0]}` : '/review')
+      else reload()
     } catch (e) {
       toast(e.message, 'err')
     } finally {
@@ -84,7 +110,38 @@ export default function Issue() {
               <b>Emergency: confirm it and act.</b> The citizen was told to call{' '}
               {(d.emergency_contacts || []).map((c) => `${c.number} (${c.label_en})`).join(', ') || '112'} at once. Arzi's alert
               to the duty officer is simulated in this version.
+              {!clearing && (
+                <div style={{ marginTop: 8 }}>
+                  <button className="btn b-out" onClick={() => setClearing(true)}>
+                    Not an emergency…
+                  </button>
+                </div>
+              )}
+              {clearing && (
+                <div style={{ marginTop: 10 }}>
+                  <textarea
+                    className="inp"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    placeholder="Why is this not an emergency? For example: called the citizen back, the fire is already out"
+                    aria-label="Reason for clearing the emergency"
+                    autoFocus
+                  />
+                  <div className="row wrap gap6" style={{ marginTop: 8 }}>
+                    <button className="btn b-out" onClick={() => setClearing(false)}>Cancel</button>
+                    <button className="btn b-al" disabled={busy} onClick={clearEmergency}>Clear the emergency</button>
+                    <span className="sm">
+                      Only a person can do this. It stays urgent (P1), and your reason goes in the audit log, not to the citizen.
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
+          </div>
+        )}
+        {d.emergency_cleared && !d.emergency && (
+          <div className="note gy" style={{ marginBottom: 12 }}>
+            <b>Not an emergency</b>, decided by {d.emergency_cleared.by} ({clock(d.emergency_cleared.at)}): {d.emergency_cleared.reason}
           </div>
         )}
 
@@ -135,6 +192,32 @@ export default function Issue() {
           </table>
         </div>
 
+        {d.incidents?.length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <div className="sec-t">Possibly connected to problems in other offices</div>
+            <div className="stack">
+              {d.incidents.map((inc) => (
+                <IncidentCard key={inc.id} inc={inc} onDone={reload} compact />
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="card pad" style={{ marginBottom: 14 }}>
+          <div className="sec-t">How Arzi read each complaint</div>
+          {d.members.map((m, k) => (
+            <details key={m.item_id} className="evd" open={d.members.length === 1 || k === d.members.length - 1}>
+              <summary>
+                <span className="mono sm">{m.ticket_no}</span> · {m.problem_en}
+                {m.place_name ? `, ${m.place_name}` : ''} · {ago(m.created_at)}
+              </summary>
+              <EvidenceText text={m.text_masked} ex={m.extraction} place={m.place} safety={m.safety} />
+              <Facts ex={m.extraction} place={m.place} safety={m.safety} problem={m.problem_en} asked={m.asked} />
+              <Asked asked={m.asked} />
+            </details>
+          ))}
+        </div>
+
         {d.status !== 'resolved' && !form && (
           <div className="row wrap gap6">
             <button className="btn b-pri" onClick={() => openForm('update')}>
@@ -182,6 +265,26 @@ export default function Issue() {
 
       <aside className="rail">
         <div className="card pad">
+          <div className="sec-t">Why this priority</div>
+          {d.raised_by_reports && (
+            <div className="note sa" style={{ marginBottom: 8 }}>
+              Raised one level because {d.member_count} people reported it. On its own it is {d.own_priority}, so it never goes
+              ahead of an issue that is {d.priority} on its own.
+            </div>
+          )}
+          {d.why.length === 0 && <div className="sm slate">No rule or signal raised it.</div>}
+          <ul className="why">
+            {d.why.map((w, k) => (
+              <li key={k} className={/^Not an emergency/.test(w) ? 'muted' : /^(Safety rule|Urgent risk|Danger to people|The citizen said someone)/.test(w) ? 'alarm-t' : ''}>
+                {w}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <RuleCard rule={d.rule} />
+
+        <div className="card pad">
           <div className="sec-t">Why these are linked</div>
           <div className="kv">
             <div><span>Category</span><b>{d.why_linked.category}</b></div>
@@ -189,6 +292,12 @@ export default function Issue() {
             <div><span>Meaning</span><b>{d.why_linked.meaning}</b></div>
             <div><span>Time</span><b>{d.why_linked.time}</b></div>
           </div>
+          {d.personal_case && (
+            <div className="note gy" style={{ marginTop: 10 }}>
+              A person's own case (such as their pension). It is never merged with other people's cases, because two
+              of them are not the same problem.
+            </div>
+          )}
           {d.why_linked.kept_apart?.length > 0 && (
             <div className="note gy" style={{ marginTop: 10 }}>
               <b>Kept apart:</b>{' '}

@@ -7,12 +7,13 @@ import { Icon, LogoMark } from './icons.jsx'
 import { ToastProvider } from './ui.jsx'
 import Audit from './pages/Audit.jsx'
 import Demo from './pages/Demo.jsx'
+import Incidents from './pages/Incidents.jsx'
 import Issue from './pages/Issue.jsx'
 import MapPage from './pages/MapPage.jsx'
 import Queue from './pages/Queue.jsx'
 import Review from './pages/Review.jsx'
 
-const CRUMBS = { '/': 'Priority queue', '/map': 'Hotspot map', '/review': 'Human review', '/audit': 'Audit log', '/demo': 'Demo tools' }
+const CRUMBS = { '/': 'Priority queue', '/map': 'Hotspot map', '/review': 'Human review', '/incidents': 'Connected problems', '/audit': 'Audit log', '/demo': 'Demo tools' }
 
 function initials(name) {
   return (name || '?')
@@ -49,7 +50,7 @@ export default function App() {
     <ToastProvider>
       <DataCtx.Provider value={value}>
         <div className="shell">
-          <Sidebar reviewCount={review.data?.length || 0} officer={officer} />
+          <Sidebar reviewCount={review.data?.length || 0} incidentCount={queue.data?.incidents_suggested || 0} officer={officer} />
           <div className="main">
             <TopBar health={health.data} officer={officer} onOfficer={updateOfficer} />
             <main className="page">
@@ -58,6 +59,7 @@ export default function App() {
                 <Route path="/issues/:id" element={<Issue />} />
                 <Route path="/map" element={<MapPage />} />
                 <Route path="/review" element={<Review />} />
+                <Route path="/incidents" element={<Incidents />} />
                 <Route path="/audit" element={<Audit />} />
                 <Route path="/demo" element={<Demo />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
@@ -70,7 +72,7 @@ export default function App() {
   )
 }
 
-function Sidebar({ reviewCount, officer }) {
+function Sidebar({ reviewCount, incidentCount, officer }) {
   const { pathname } = useLocation()
   const on = ({ isActive }) => (isActive ? 'active' : '')
   return (
@@ -93,6 +95,11 @@ function Sidebar({ reviewCount, officer }) {
           <Icon name="scale" />
           Human review
           {reviewCount > 0 && <span className="badge">{reviewCount}</span>}
+        </NavLink>
+        <NavLink to="/incidents" className={on}>
+          <Icon name="layers" />
+          Connected problems
+          {incidentCount > 0 && <span className="badge">{incidentCount}</span>}
         </NavLink>
         <NavLink to="/audit" className={on}>
           <Icon name="shield" />

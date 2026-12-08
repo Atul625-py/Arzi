@@ -22,6 +22,8 @@ WIRE = 'Charbagh ke paas sadak par bijli ka taar gira hua hai, log wahan se guza
 FIRE = 'Gomti Nagar mein aag lag gayi hai, jaldi aao'
 NOPLACE = 'Teen din se bijli nahi hai, bachche pareshan hain'
 COURT = 'Mere bhai ka high court mein case chal raha hai, uski tareekh jaldi lagwa dijiye'
+RISK = 'Aliganj mein deewar kabhi bhi gir sakti hai, bachche paas mein khelte hain'
+ROADQ = 'Aliganj mein sadak toot gayi hai, bade bade gaddhe hain'
 
 
 def api(path, body=None, officer=False):
@@ -121,6 +123,19 @@ with sync_playwright() as p:
     print('fire:', pg.locator('.calls').inner_text().replace('\n', ' '), '|', pg.locator('.em-filed').inner_text())
     pg.screenshot(path=f'{OUT}/c08b_fire.png', full_page=True)
 
+    # 3c. a possible danger (v0.5): Arzi asks "is anyone in danger right now?" with buttons; "yes" files an emergency
+    start_typed(pg, RISK)
+    pg.get_by_role('button', name='आगे बढ़ें').click()
+    pg.wait_for_selector('.qcard.danger')
+    pg.wait_for_timeout(300)
+    print('danger question:', pg.locator('.qcard').inner_text().replace('\n', ' | '))
+    pg.screenshot(path=f'{OUT}/c08c_danger_question.png', full_page=True)
+    pg.locator('.qcard').get_by_role('button', name=re.compile('हाँ')).click()
+    pg.wait_for_selector('.em-filed')
+    pg.wait_for_timeout(400)
+    print('danger confirmed:', pg.locator('.em-filed').inner_text())
+    pg.screenshot(path=f'{OUT}/c08d_danger_yes.png', full_page=True)
+
     # 4. missing place: one question, answered from the place list
     start_typed(pg, NOPLACE)
     pg.get_by_role('button', name='आगे बढ़ें').click()
@@ -136,6 +151,22 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='हाँ, सही है').click()
     pg.wait_for_selector('.ticket')
     print('question path filed:', pg.locator('.ticket').inner_text())
+
+    # 4b. (v0.5) a decision question: the kind of road decides the office; the answer is read back with why it was asked
+    start_typed(pg, ROADQ)
+    pg.get_by_role('button', name='आगे बढ़ें').click()
+    pg.wait_for_selector('.qcard')
+    pg.wait_for_timeout(300)
+    print('road question:', pg.locator('.qcard').inner_text().replace('\n', ' | '))
+    pg.screenshot(path=f'{OUT}/c09b_road_question.png', full_page=True)
+    pg.locator('.qcard').get_by_role('button', name=re.compile('गली')).click()
+    pg.wait_for_selector('.told')
+    pg.wait_for_timeout(300)
+    print('told:', pg.locator('.told').inner_text().replace('\n', ' | '))
+    pg.screenshot(path=f'{OUT}/c09c_road_answered.png', full_page=True)
+    pg.get_by_role('button', name='हाँ, सही है').click()
+    pg.wait_for_selector('.ticket')
+    print('road filed:', pg.locator('.ticket').inner_text())
 
     # 5. another channel: suggested, filed only when the citizen insists
     start_typed(pg, COURT)
@@ -232,6 +263,14 @@ with sync_playwright() as p:
         desk.wait_for_timeout(400)
         print('fire issue:', desk.locator('h1').first.inner_text(), '|', desk.locator('.alarm').first.inner_text().replace('\n', ' '))
         desk.screenshot(path=f'{OUT}/c18_console_fire.png', full_page=True)
+        # 12. (v0.5) only a person clears an emergency, with a reason; it goes to review, still P1
+        desk.get_by_role('button', name='Not an emergency…').click()
+        desk.fill('textarea[aria-label="Reason for clearing the emergency"]', 'Called the citizen back: it was a small garbage fire, already out')
+        desk.get_by_role('button', name='Clear the emergency').click()
+        desk.wait_for_selector('.note >> text=Was an emergency; an officer cleared it.')
+        desk.wait_for_timeout(400)
+        print('cleared:', desk.locator('.note', has_text='Was an emergency').first.inner_text().replace('\n', ' '))
+        desk.screenshot(path=f'{OUT}/c19_console_cleared.png', full_page=True)
     b.close()
 
 print('console errors', errors)

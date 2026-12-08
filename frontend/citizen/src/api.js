@@ -34,6 +34,7 @@ const where = (gps) => ({ lat: gps ? gps.lat : null, lon: gps ? gps.lon : null }
 export const api = {
   preview: (text, gps) => req('/preview', { method: 'POST', json: { text, ...where(gps) } }),
   places: () => req('/places'),
+  health: () => req('/health'),
   draftText: (text, gps) => req('/drafts/text', { method: 'POST', json: { text, ...where(gps) } }),
   draftMedia: (file, kind, gps) => {
     const f = new FormData()
@@ -45,6 +46,8 @@ export const api = {
     return req('/drafts', { method: 'POST', form: f })
   },
   answer: (draftId, field, answer) => req(`/drafts/${enc(draftId)}/answer`, { method: 'POST', json: { field, answer } }),
+  question: (draftId, questionId, answer) =>
+    req(`/drafts/${enc(draftId)}/question`, { method: 'POST', json: { question_id: questionId, answer } }),
   confirm: (draftId, body = {}) => req(`/drafts/${enc(draftId)}/confirm`, { method: 'POST', json: body }),
   track: (ticket, key) => req(`/track/${enc(ticket)}?k=${enc(key || '')}`),
   feedback: (ticket, key, resolved, comment) =>

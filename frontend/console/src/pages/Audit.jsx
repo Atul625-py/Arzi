@@ -18,6 +18,15 @@ const ACTIONS = {
   pii_viewed: 'Contact details viewed',
   contact_added: 'Citizen added a phone number',
   citizen_feedback: 'Citizen said whether it was fixed',
+  draft_question_answered: "Citizen answered Arzi's question",
+  emergency_cleared: 'Officer cleared an emergency',
+  emergency_linked: 'Emergency linked to an issue',
+  vault_minimised: 'Unneeded identifiers deleted',
+  contact_deleted: 'Phone number deleted (retention)',
+  incident_suggested: 'Connected problems suggested',
+  incident_grew: 'Another problem joined a suggestion',
+  incident_confirmed: 'Officer confirmed connected problems',
+  incident_rejected: 'Officer marked problems not related',
 }
 
 function details(d) {

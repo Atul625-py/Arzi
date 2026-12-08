@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example department portal (simulated) · calls Arzi's API</title>
+<style>
+  :root { --ink: #1f2937; --muted: #6b7280; --line: #d9dee7; --bg: #f3f4f6; --card: #fff; --ok: #0f766e; --amber: #b45309;
+          --red: #b91c1c; --blue: #1d4ed8; --gray: #4b5563; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; color: var(--ink); background: var(--bg); }
+  .banner { background: #fef3c7; border-bottom: 1px solid #f2d27a; padding: 10px 18px; font-size: 13px; }
+  .banner b { color: #7c4a03; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 14px 18px 6px; }
+  header h1 { font-size: 19px; margin: 0; font-weight: 650; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(420px, 1.05fr) minmax(420px, 1fr); gap: 14px; padding: 8px 18px 24px; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  .pad { padding: 12px 14px; }
+  h2 { font-size: 14px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; border-top: none; }
+  tr.row { cursor: pointer; } tr.row:hover { background: #f8fafc; } tr.sel { background: #eef2ff; }
+  .ref { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .clip { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .muted { color: var(--muted); } .small { font-size: 12px; }
+  button { font: inherit; border-radius: 6px; border: 1px solid var(--line); background: #fff; padding: 7px 12px; cursor: pointer; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button:disabled { opacity: .55; cursor: default; }
+  textarea, input { font: inherit; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  textarea { min-height: 80px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; }
+  .b-auto_route { background: var(--ok); } .b-clarification_required { background: var(--amber); }
+  .b-human_review { background: var(--gray); } .b-safety_alert { background: var(--red); } .b-redirect { background: var(--blue); }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 4px 10px; margin-top: 8px; }
+  .kv span { color: var(--muted); }
+  .alert { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; border-radius: 6px; padding: 8px 10px; margin-top: 10px; }
+  .ask { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 10px; margin-top: 10px; }
+  .ask .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .note { background: #f1f5f9; border-radius: 6px; padding: 8px 10px; margin-top: 10px; font-size: 13px; }
+  .ok { color: var(--ok); } .warn { color: var(--amber); }
+  pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 6px; overflow: auto; max-height: 360px; font-size: 11.5px; }
+  .problem { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 10px; }
+  .chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 12px; margin: 2px 4px 2px 0; }
+  footer { padding: 0 18px 24px; color: var(--muted); font-size: 12px; }
+  .replay { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 6px; padding: 6px 10px; margin-top: 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="banner" role="note">
+  <b>Simulated example, built for the Arzi demo.</b> This page is a made-up department portal. It is not a government
+  website and is not connected to IGRS (Jansunwai), CPGRAMS or any real system. It shows how an existing system could
+  call Arzi's API (<code>POST /api/v1/analyze</code>) and keep its own records. All complaints here are synthetic.
+</div>
+<header>
+  <h1>Complaint register (example)</h1>
+  <span>Each row is this portal's own record. "Ask Arzi" sends the complaint to Arzi; you decide what to save.</span>
+</header>
+<main>
+  <section class="card pad">
+    <h2>Our complaints</h2>
+    <table aria-label="Complaint register">
+      <thead><tr><th>Reference</th><th>Complaint</th><th>Department</th><th>Priority</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer">New complaint</summary>
+      <div style="margin-top:8px">
+        <label class="small muted" for="newText">Complaint as received (Hindi, Hinglish or English)</label>
+        <textarea id="newText" placeholder="For example: Aliganj mein street light kharab hai"></textarea>
+        <label class="small muted" for="newPlace">Place, if the caller gave one (optional)</label>
+        <input id="newPlace" placeholder="For example: Aliganj">
+        <div class="row-actions"><button id="addBtn">Add to register</button></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card pad" id="detail" aria-live="polite">
+    <h2>Selected complaint</h2>
+    <p class="muted">Choose a complaint on the left.</p>
+  </section>
+</main>
+<footer>
+  Uses the demo API key (<code>arzi-demo-key</code>), which works only while the server has no keys of its own set
+  (<code>ARZI_PARTNER_KEYS</code>). In a real deployment each calling system gets its own key and rate limit.
+</footer>
+
+<script>
+const KEY = 'arzi-demo-key'
+const DECISION = {
+  auto_route: 'Arzi can route it',
+  clarification_required: 'Ask the citizen one question',
+  human_review: 'An officer should check it',
+  safety_alert: 'Emergency: act now',
+  redirect: 'Belongs to another channel',
+}
+let seq = 107
+const records = [
+  { ref: 'DEPT-2026-0101', text: 'Aliganj mein sadak toot gayi hai, bade bade gaddhe hain', place: '' },
+  { ref: 'DEPT-2026-0102', text: 'Alambagh ke paas NH 27 (Kanpur road) par bade gaddhe hain', place: '' },
+  { ref: 'DEPT-2026-0103', text: 'Gomti Nagar mein paani nahi aa raha', place: '' },
+  { ref: 'DEPT-2026-0104', text: 'Charbagh ke paas bijli ka taar sadak par gira hua hai', place: '' },
+  { ref: 'DEPT-2026-0105', text: 'Mere bhai ka high court mein case chal raha hai, tareekh jaldi lagwa dijiye', place: '' },
+  { ref: 'DEPT-2026-0106', text: 'Meri vidhwa pension chhah mahine se nahi aayi, Rajajipuram', place: '' },
+].map((r) => ({ ...r, dept: '—', priority: '—', status: 'New', answers: {}, last: null }))
+let selected = null
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+function renderRows() {
+  document.getElementById('rows').innerHTML = records.map((r) => `
+    <tr class="row ${selected === r ? 'sel' : ''}" data-ref="${r.ref}" tabindex="0">
+      <td class="ref">${esc(r.ref)}</td><td class="clip" title="${esc(r.text)}">${esc(r.text)}</td>
+      <td>${esc(r.dept)}</td><td>${esc(r.priority)}</td><td>${esc(r.status)}</td></tr>`).join('')
+  document.querySelectorAll('tr.row').forEach((tr) => {
+    const pick = () => { selected = records.find((r) => r.ref === tr.dataset.ref); renderRows(); renderDetail() }
+    tr.addEventListener('click', pick)
+    tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick() })
+  })
+}
+
+async function askArzi(rec, again = false) {
+  const body = { external_reference: rec.ref, source: 'example_portal', complaint: rec.text,
+                 location: rec.place ? { place: rec.place } : null, answers: rec.answers }
+  const res = await fetch('/api/v1/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Arzi-Key': KEY },
+                                               body: JSON.stringify(body) })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : `Arzi answered ${res.status}`)
+  rec.last = data
+  rec.replayShown = again && data.idempotent_replay
+  renderDetail()
+}
+
+function problemHtml(p) {
+  const o = p.suggested_office
+  const rule = p.rule
+  return `<div class="problem">
+    <b>${esc(p.label_en)}</b> <span class="muted">(${esc(p.label_hi)})</span>
+    <div class="kv">
+      <span>Suggested office</span><div>${o ? `${esc(o.name_en)}${o.helpline ? ` · helpline ${esc(o.helpline)}` : ''}
+        <div class="small ${o.verified ? 'ok' : 'warn'}">${o.verified ? 'Office confirmed from a public source' : 'Office not yet confirmed from a public source'}</div>` : 'None yet'}</div>
+      <span>Rule</span><div>${rule ? `<span class="ref">${esc(rule.id)}</span>: ${esc(rule.why)}
+        <div class="small ${rule.verified ? 'ok' : 'warn'}">${rule.verified ? 'Rests on a public source' : 'Not yet confirmed from a public source'}${rule.review ? ' · a person confirms it' : ''}</div>` : '—'}</div>
+      <span>Priority</span><div>${esc(p.priority)} ${p.priority_reasons.map((r) => `<span class="chip">${esc(r)}</span>`).join('')}</div>
+      <span>Routes by itself?</span><div>${p.routes_automatically ? 'Yes' : 'No'}: <span class="muted">${esc(p.routing_reason || '')}</span></div>
+      <span>Place</span><div>${esc(p.place.name || 'Not recognised')}${p.place.area_type && p.place.area_type !== 'unknown' ? ` (${esc(p.place.area_type)})` : ''}</div>
+      ${p.missing_information.length ? `<span>Missing</span><div>${p.missing_information.map(esc).join(', ')}</div>` : ''}
+      ${p.possible_duplicate_of ? `<span>Open issue</span><div>${esc(p.possible_duplicate_of.issue_id)}, ${p.possible_duplicate_of.member_count} complaint(s), similarity ${p.possible_duplicate_of.similarity}${p.possible_duplicate_of.would_join ? ' (same problem)' : ' (possibly related)'}</div>` : ''}
+      ${p.redirect ? `<span>Right channel</span><div>${esc(p.redirect.channel_en)}</div>` : ''}
+    </div></div>`
+}
+
+function questionHtml(q) {
+  if (!q) return ''
+  if (q.free_text) {
+    return `<div class="ask"><b>Arzi needs:</b> ${esc(q.text_en)} <div class="small muted">${esc(q.text_hi)}</div>
+      <div class="row-actions"><input id="freeAnswer" placeholder="Answer from the citizen" style="flex:1"><button id="freeSend">Send to Arzi</button></div></div>`
+  }
+  return `<div class="ask"><b>Ask the citizen:</b> ${esc(q.text_en)} <div class="small muted">${esc(q.text_hi)}</div>
+    <div class="small" style="margin-top:4px"><b>Why Arzi asks:</b> ${esc(q.why_en)}</div>
+    <div class="opts">${q.options.map((o) => `<button data-opt="${esc(o.id)}">${esc(o.en)}</button>`).join('')}
+      <button data-opt="skip" class="muted">Citizen does not know</button></div></div>`
+}
+
+function renderDetail() {
+  const el = document.getElementById('detail')
+  const r = selected
+  if (!r) return
+  const d = r.last
+  el.innerHTML = `<h2>Selected complaint</h2>
+    <div class="ref">${esc(r.ref)}</div>
+    <p style="margin:6px 0 0">${esc(r.text)}</p>
+    ${r.place ? `<div class="small muted">Place given: ${esc(r.place)}</div>` : ''}
+    <div class="row-actions"><button class="primary" id="askBtn">Ask Arzi</button>
+      ${d ? '<button id="againBtn">Send the same request again</button><button id="saveBtn">Save Arzi\'s suggestion to our register</button>' : ''}</div>
+    <div id="err"></div>
+    ${d ? `<div style="margin-top:12px"><span class="badge b-${esc(d.decision)}">${esc(DECISION[d.decision] || d.decision)}</span>
+      <span class="small muted"> · ${d.problems.length} problem(s) · reading by ${esc(d.engine.extractor === 'llm' ? 'the AI model' : 'keyword rules')} · rules ${esc(d.policy_version)} · revision ${esc(d.revision ?? '')}</span></div>
+      ${r.replayShown ? '<div class="replay">Repeat call: Arzi returned the same answer without analysing it again (<code>idempotent_replay: true</code>).</div>' : ''}
+      ${d.reasons.length ? `<div class="note">${d.reasons.map(esc).join('<br>')}</div>` : ''}
+      ${d.emergency ? `<div class="alert"><b>${esc(d.emergency.label_en)}.</b> ${esc(d.emergency.guidance_en)}<br>
+        <span class="small">${esc(d.emergency.duty_alert)}</span></div>` : ''}
+      ${questionHtml(d.question)}
+      ${d.problems.map(problemHtml).join('')}
+      <div class="note"><b>Masked text Arzi worked on:</b> ${esc(d.masked_text)}</div>
+      <details style="margin-top:10px"><summary style="cursor:pointer">The JSON Arzi returned</summary><pre>${esc(JSON.stringify(d, null, 2))}</pre></details>`
+      : '<p class="muted small">Arzi has not been asked yet.</p>'}`
+  const busy = (on) => el.querySelectorAll('button').forEach((b) => (b.disabled = on))
+  const run = async (fn) => {
+    busy(true)
+    try { await fn() } catch (e) { el.querySelector('#err').innerHTML = `<div class="alert">${esc(e.message)}</div>` } finally { busy(false) }
+  }
+  el.querySelector('#askBtn').onclick = () => run(() => askArzi(r))
+  if (d) {
+    el.querySelector('#againBtn').onclick = () => run(() => askArzi(r, true))
+    el.querySelector('#saveBtn').onclick = () => saveSuggestion(r)
+    el.querySelectorAll('[data-opt]').forEach((b) => {
+      b.onclick = () => run(() => { r.answers = { ...r.answers, [d.question.id]: b.dataset.opt }; return askArzi(r) })
+    })
+    const fs = el.querySelector('#freeSend')
+    if (fs) fs.onclick = () => run(() => { r.place = el.querySelector('#freeAnswer').value.trim(); return askArzi(r) })
+  }
+}
+
+function saveSuggestion(r) {
+  const d = r.last
+  const p = d.problems[0] || {}
+  r.dept = p.suggested_office ? p.suggested_office.name_en.replace(/,? Lucknow.*$/, '') : '—'
+  r.priority = p.priority || '—'
+  r.status = { auto_route: `Sent to ${r.dept}`, clarification_required: 'Waiting for the citizen', human_review: 'With an officer',
+               safety_alert: 'Emergency: our duty process', redirect: 'Citizen told the right channel' }[d.decision] || 'Saved'
+  renderRows()
+  renderDetail()
+  document.getElementById('err').innerHTML = '<div class="note">Saved in this page only (simulated register).</div>'
+}
+
+document.getElementById('addBtn').onclick = () => {
+  const text = document.getElementById('newText').value.trim()
+  if (text.length < 3) return
+  const rec = { ref: `DEPT-2026-0${seq++}`, text, place: document.getElementById('newPlace').value.trim(), dept: '—',
+                priority: '—', status: 'New', answers: {}, last: null }
+  records.unshift(rec)
+  selected = rec
+  document.getElementById('newText').value = ''
+  document.getElementById('newPlace').value = ''
+  renderRows()
+  renderDetail()
+}
+renderRows()
+</script>
+</body>
+</html>

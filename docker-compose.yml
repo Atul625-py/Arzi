@@ -1,0 +1,24 @@
+# Arzi on one machine:  docker compose up --build
+# Then open http://localhost:8000/app (citizen app), http://localhost:8000/console (officers) and
+# http://localhost:8000/partner (a SIMULATED partner portal: not a government website, not connected to any).
+#
+# Status (8 Dec 2026): this file passes `docker compose config`; the image has not been built yet (see Dockerfile).
+# Settings come from backend/.env if it exists (copy .env.example); the OpenAI key is read at run time and never
+# copied into the image.
+services:
+  arzi:
+    build: .
+    image: arzi:0.5
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      ARZI_SEED_DEMO: "1"          # load the synthetic demo complaints on first start
+    volumes:
+      - arzi-data:/data            # database, caches and the development vault key survive restarts
+    restart: unless-stopped
+
+volumes:
+  arzi-data:

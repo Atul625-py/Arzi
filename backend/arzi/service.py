@@ -13,14 +13,16 @@ from datetime import datetime, timedelta
 import numpy as np
 from sqlalchemy import func, select
 
-from .cluster import attach, detach, find_best, issue_priority
+from .cluster import BIG_ISSUE, attach, detach, find_best, issue_priority, own_priority
 from .config import DATA_DIR, Settings, settings as default_settings
 from .pii import mask
 from .pipeline import Engine
+from . import incidents as INC
+from . import questions as Q
 from .prompts import PROMPT_VERSION
 from .schemas import ProcessedComplaint
-from .store import (AuditLog, Complaint, Example, Feedback, Issue, IssueUpdate, Item, Message, ReviewEvent, VaultEntry, audit,
-                    make_session_factory, now, verify_audit_chain)
+from .store import (AuditLog, Complaint, Example, Feedback, Incident, Issue, IssueUpdate, Item, Message, ReviewEvent, VaultEntry,
+                    audit, make_session_factory, now, verify_audit_chain)
 from .triage import ORDER, VULNERABLE_HI
 
 ACTIVE_ISSUE = ('open', 'assigned', 'in_progress')
@@ -39,6 +41,8 @@ class Forbidden(Exception):
 
 
 MOBILE = re.compile(r'^(?:\+?91|0)?([6-9]\d{9})$')
+VAULT_TYPES = {'PHONE'}     # the only identifier Arzi keeps (sealed), because an officer may need to call back.
+                            # Aadhaar, PAN and e-mail are masked in the text and never stored (data minimisation).
 EMERGENCY_CAT = 'emergency'   # problem type given to emergencies no department category covers (fire, missing child)
 DUTY_OFFICE = 'duty_lko'      # their office: the duty officer's desk (the alert itself is simulated in the MVP)
 
@@ -67,6 +71,9 @@ class ArziService:
             examples = [e.as_dict() for e in db.scalars(select(Example).where(Example.active))]
         self.engine.memory.load(examples)
         self._link_orphan_emergencies()
+        self._minimise_vault()
+        self._last_purge = None
+        self.purge_expired_contacts()
 
     # ================================================================ helpers
     def _vault(self):
@@ -99,6 +106,13 @@ class ArziService:
             return self._label(x.category, x.subcategory, hindi)
         if tri.lane == 'emergency':
             return self.lex.emergency_label(tri.emergency_type, hindi)
+        sd = tri.safety or {}           # a danger no department category covers ("deewar gir sakti hai")
+        hit = next((h for h in sd.get('hits', []) if h['context'] == 'possible'), None)
+        if hit:
+            return (hit.get('risk_hi') or hit['label_hi']) if hindi else (hit.get('risk_en') or hit['label_en'])
+        haz = next(iter(sd.get('hazards', [])), None)
+        if haz:
+            return (haz.get('label_hi') or haz['label_en']) if hindi else haz['label_en']
         return self._label(None, None, hindi) if unknown else None
 
     def _emergency_office(self, p) -> str | None:
@@ -255,6 +269,36 @@ class ArziService:
                         'message_en': f'This looks like an emergency. Call {" or ".join(p.triage.contacts)} now. The duty officer is being alerted.'}
         return None
 
+    def _question(self, c: Complaint, pc: ProcessedComplaint) -> dict | None:
+        """The one question Arzi wants answered before filing, if any: never once filed or in an emergency, at
+        most MAX_QUESTIONS per complaint, never the same one twice."""
+        answers = c.payload.get('answers') or {}
+        if c.ticket_no or pc.lane == 'emergency' or Q.asked_count(answers) >= Q.MAX_QUESTIONS:
+            return None
+        for p in pc.issues:
+            if p.triage.ask and p.triage.ask not in answers:
+                if p.triage.ask == 'danger_now':
+                    return Q.payload('danger_now', **self._question_why(p, p.triage.safety or {}))
+                why = p.triage.ask_why or {}
+                q = Q.payload(p.triage.ask, why.get('en'), why.get('hi'), area=p.place.area_type)
+                q['effects'] = p.triage.ask_effects
+                return q
+        return None
+
+    @staticmethod
+    def _question_why(p, safety: dict) -> dict:
+        if not safety:
+            return {}
+        hit = next((h for h in safety.get('hits', []) if h['context'] != 'current'), None)
+        if hit:
+            said = hit.get('marker') or hit['quote']
+            return {'why_en': f'You wrote "{said}". Tell us if anyone is in danger right now, and we will treat it as an emergency.',
+                    'why_hi': f'आपने लिखा: "{said}"। अगर अभी किसी को ख़तरा है तो बताइए, हम इसे आपात स्थिति मानेंगे।'}
+        if safety.get('people'):
+            return {'why_en': f'You mention "{safety["people"]}" near a hazard. If anyone is in danger right now, we treat it as an emergency.',
+                    'why_hi': f'आपने ख़तरे के पास "{safety["people"]}" का ज़िक्र किया है। अगर अभी किसी को ख़तरा है तो हम इसे आपात स्थिति मानेंगे।'}
+        return {}
+
     def _draft_response(self, c: Complaint) -> dict:
         pc = ProcessedComplaint.model_validate(c.payload)
         followup = next((p.triage.followup for p in pc.issues if p.triage.followup), None)
@@ -263,12 +307,64 @@ class ArziService:
                 'priority': c.priority, 'language': pc.language, 'extraction_source': pc.extraction_source,
                 'text_masked': pc.text_masked, 'pii': pc.pii, 'readback': self._readback(pc),
                 'emergency': self._emergency_info(pc), 'followup': followup, 'redirect': redirect,
+                'question': self._question(c, pc), 'answers': c.payload.get('answers') or {},
+                'asked': c.payload.get('asked') or [],
                 'complaint': pc.model_dump(), 'notes': c.notes}
 
     def _save_vault(self, db, c: Complaint, items: list[dict]) -> None:
+        """Seal what an officer may need (a phone number to call back). Everything else masked in the text
+        (Aadhaar, PAN, e-mail) is dropped here: it is never written anywhere."""
         for it in items:
-            db.add(VaultEntry(complaint_id=c.id, token=it['token'], type=it['type'],
-                              value_enc=self.fernet.encrypt(it['value'].encode()).decode()))
+            if it['type'] in VAULT_TYPES:
+                db.add(VaultEntry(complaint_id=c.id, token=it['token'], type=it['type'],
+                                  value_enc=self.fernet.encrypt(it['value'].encode()).decode()))
+
+    def _minimise_vault(self) -> None:
+        """Before v0.5 every masked identifier was sealed, Aadhaar and PAN included, though nothing ever read them.
+        Delete those once, at start-up, and log it."""
+        with self.lock, self.Session() as db:
+            rows = db.scalars(select(VaultEntry).where(VaultEntry.type.not_in(VAULT_TYPES))).all()
+            if rows:
+                kinds = sorted({r.type for r in rows})
+                for r in rows:
+                    db.delete(r)
+                audit(db, 'system', 'vault_minimised', 'vault', '-', {'deleted': len(rows), 'types': kinds})
+                db.commit()
+
+    def purge_expired_contacts(self, at: datetime | None = None) -> int:
+        """Delete sealed phone numbers once every problem in the complaint has been resolved for
+        contact_retention_days. Each deletion is logged. Returns how many complaints lost their number."""
+        t = at or now()
+        cutoff = t - timedelta(days=self.s.contact_retention_days)
+        n = 0
+        with self.lock, self.Session() as db:
+            ids = [r for (r,) in db.execute(select(VaultEntry.complaint_id).distinct())]
+            for cid in ids:
+                c = db.get(Complaint, cid)
+                if c is None or not c.ticket_no:
+                    continue
+                closed = []
+                for it in c.items:
+                    if it.status == 'split':
+                        continue
+                    if it.issue is not None and it.issue.status == 'resolved' and it.issue.resolved_at:
+                        closed.append(it.issue.resolved_at)
+                    else:
+                        closed = None
+                        break
+                if not closed or max(closed) > cutoff:
+                    continue
+                rows = db.scalars(select(VaultEntry).where(VaultEntry.complaint_id == cid)).all()
+                for r in rows:
+                    db.delete(r)
+                audit(db, 'system', 'contact_deleted', 'complaint', c.ticket_no,
+                      {'reason': 'retention', 'days_after_resolved': self.s.contact_retention_days,
+                       'resolved_at': _iso(max(closed)), 'fields': sorted({r.type for r in rows})})
+                n += 1
+            if n:
+                db.commit()
+        self._last_purge = t
+        return n
 
     def create_draft(self, text: str, channel: str = 'web', lat: float | None = None, lon: float | None = None,
                      synthetic: bool = False, at: datetime | None = None) -> dict:
@@ -281,8 +377,9 @@ class ArziService:
             c = Complaint(draft_id=str(uuid.uuid4()), status='draft', lane=pc.lane, priority=Engine.top_priority(pc),
                           channel=channel, language=pc.language, case_type=pc.case_type,
                           extraction_source=pc.extraction_source, text_masked=pc.text_masked, district=self.s.district,
-                          payload={**pc.model_dump(), 'knn_texts': a.knn_texts}, notes=a.notes, synthetic=synthetic,
-                          created_at=at or now())
+                          payload={**pc.model_dump(), 'knn_texts': a.knn_texts, 'geo': {'lat': lat, 'lon': lon},
+                                   'answers': {}},
+                          notes=a.notes, synthetic=synthetic, created_at=at or now())
             db.add(c)
             db.flush()
             self._save_vault(db, c, a.mask.items)
@@ -318,15 +415,52 @@ class ArziService:
                 items.append({**it, 'token': new_tok})
             label = {'place': 'जगह', 'problem': 'समस्या'}.get(field, 'जानकारी')
             new_text = f'{c.text_masked}\n{label}: {masked_answer}'
-            a = self.engine.analyse(new_text, c.channel)
+            geo, answers = c.payload.get('geo') or {}, c.payload.get('answers') or {}
+            a = self.engine.analyse(new_text, c.channel, geo.get('lat'), geo.get('lon'), answers=answers)
             pc = a.complaint
             pc.pii = c.payload.get('pii', []) + [{'token': i['token'], 'type': i['type']} for i in items]
             c.text_masked, c.lane, c.priority, c.case_type = pc.text_masked, pc.lane, Engine.top_priority(pc), pc.case_type
             c.extraction_source, c.language = pc.extraction_source, pc.language
-            c.payload = {**pc.model_dump(), 'knn_texts': a.knn_texts}
+            c.payload = {**pc.model_dump(), 'knn_texts': a.knn_texts, 'geo': geo, 'answers': answers,
+                         'asked': c.payload.get('asked') or []}
             c.notes = (c.notes or []) + a.notes + [f'citizen answered: {field}']
             self._save_vault(db, c, items)
             audit(db, 'citizen', 'draft_answered', 'complaint', draft_id, {'field': field, 'lane': pc.lane})
+            db.commit()
+        if pc.lane == 'emergency':
+            self.confirm_draft(draft_id, auto=True)
+        with self.Session() as db:
+            return self._draft_response(self._get_complaint(db, draft_id=draft_id))
+
+    def answer_question(self, draft_id: str, question_id: str, answer: str) -> dict:
+        """The citizen answers one of Arzi's questions with a button (or skips it). The answer becomes a fact and
+        the complaint is read again with it; an answer that makes it an emergency files it at once."""
+        answer = str(answer or '').strip()
+        if not Q.valid_answer(question_id, answer):
+            raise ValueError(f'unknown question or answer: {question_id}={answer}')
+        with self.lock, self.Session() as db:
+            c = self._get_complaint(db, draft_id=draft_id)
+            if c.ticket_no:
+                raise Conflict('already filed')
+            asked_now = self._question(c, ProcessedComplaint.model_validate(c.payload))
+            qid, _ = Q.split_key(question_id)
+            record = {'id': question_id, 'question': qid, 'answer': answer,
+                      'text_hi': Q.bank()[qid]['text_hi'], 'text_en': Q.bank()[qid]['text_en'],
+                      'answer_hi': Q.label(qid, answer, True), 'answer_en': Q.label(qid, answer),
+                      'why_hi': asked_now['why_hi'] if asked_now and asked_now['id'] == question_id else '',
+                      'why_en': asked_now['why_en'] if asked_now and asked_now['id'] == question_id else ''}
+            asked = [a for a in (c.payload.get('asked') or []) if a['id'] != question_id] + [record]
+            answers = {**(c.payload.get('answers') or {}), question_id: answer}
+            geo = c.payload.get('geo') or {}
+            a = self.engine.analyse(c.text_masked, c.channel, geo.get('lat'), geo.get('lon'), answers=answers)
+            pc = a.complaint
+            pc.pii = c.payload.get('pii', [])           # the text was masked when the draft was made
+            c.lane, c.priority, c.case_type = pc.lane, Engine.top_priority(pc), pc.case_type
+            c.extraction_source, c.language = pc.extraction_source, pc.language
+            c.payload = {**pc.model_dump(), 'knn_texts': a.knn_texts, 'geo': geo, 'answers': answers, 'asked': asked}
+            c.notes = (c.notes or []) + a.notes + [f'citizen answered {question_id}: {answer}']
+            audit(db, 'citizen', 'draft_question_answered', 'complaint', draft_id,
+                  {'question': question_id, 'answer': answer, 'lane': pc.lane, 'priority': c.priority})
             db.commit()
         if pc.lane == 'emergency':
             self.confirm_draft(draft_id, auto=True)
@@ -401,6 +535,9 @@ class ArziService:
                                               self.s.district_code, at=t)
                     if iss and not iss.office_id:
                         iss.office_id = office_id
+                    if iss:      # related problems in other departments: a suggestion for an officer, never a merge
+                        INC.suggest_for(db, iss, self.s, self.router.offices,
+                                        personal=bool((it.extraction or {}).get('personal_case')))
                     p.issue_id, p.cluster_action, p.similarity = it.issue_id, action, sim
                 else:
                     best, sim = find_best(db, it, vec, self.s, emb.name)
@@ -417,7 +554,8 @@ class ArziService:
             statuses = {i.status for i in c.items}
             c.status = 'emergency' if 'emergency' in statuses else ('needs_review' if statuses == {'needs_review'} else 'filed')
             pc.ticket_no = c.ticket_no
-            c.payload = {**pc.model_dump(), 'knn_texts': knn_texts}
+            c.payload = {**pc.model_dump(), 'knn_texts': knn_texts, 'geo': c.payload.get('geo') or {},
+                         'answers': c.payload.get('answers') or {}, 'asked': c.payload.get('asked') or []}
             db.flush()
             self._msg(db, c, 'ack', self._ack_text(db, c))
             audit(db, 'citizen' if not auto else 'system', 'complaint_filed', 'complaint', c.ticket_no,
@@ -523,7 +661,66 @@ class ArziService:
             return {'ticket_no': c.ticket_no, 'resolved': resolved, 'reopened': reopened}
 
     # ================================================================ officers: queue, issues, map
-    def _issue_row(self, iss: Issue, t: datetime) -> dict:
+    def _incident_dict(self, db, inc: Incident, with_issues: bool = True) -> dict:
+        rule = INC.rule_of(inc)
+        out = {'id': inc.id, 'kind': inc.kind, 'link_id': inc.link_id, 'label_en': rule.get('label_en', inc.link_id),
+               'label_hi': rule.get('label_hi', ''), 'why_en': rule.get('why_en', ''), 'why_hi': rule.get('why_hi', ''),
+               'status': inc.status, 'place_name': inc.place_name, 'evidence': inc.evidence,
+               'created_at': _iso(inc.created_at), 'updated_at': _iso(inc.updated_at), 'decided_by': inc.decided_by,
+               'decided_at': _iso(inc.decided_at), 'reason': inc.reason,
+               'basis': 'A suggestion from links the team wrote down (data/incident_links.yaml), not a finding'}
+        if with_issues:
+            out['issues'] = []
+            for iid in inc.issue_ids:
+                i = db.get(Issue, iid)
+                if i:
+                    o = self._office(i.office_id)
+                    out['issues'].append({'id': i.id, 'label': self._label(i.category, i.subcategory),
+                                          'place_name': i.place_name, 'office': o['short_en'] if o else None,
+                                          'office_name': o['name_en'] if o else None, 'priority': i.priority,
+                                          'status': i.status, 'member_count': i.member_count,
+                                          'created_at': _iso(i.created_at)})
+        return out
+
+    def _incidents_by_issue(self, db) -> dict:
+        out: dict = {}
+        for inc in db.scalars(select(Incident).where(Incident.status != 'rejected').order_by(Incident.seq)):
+            for iid in inc.issue_ids:
+                out.setdefault(iid, inc)
+        return out
+
+    def incidents(self, status: str = 'open') -> dict:
+        """Incident suggestions for officers. 'open' = suggested or confirmed."""
+        with self.Session() as db:
+            q = select(Incident).order_by(Incident.seq.desc())
+            if status == 'open':
+                q = q.where(Incident.status.in_(('suggested', 'confirmed')))
+            elif status != 'all':
+                q = q.where(Incident.status == status)
+            rows = [self._incident_dict(db, i) for i in db.scalars(q)]
+            counts = {s: n for s, n in db.execute(select(Incident.status, func.count(Incident.id)).group_by(Incident.status))}
+            return {'incidents': rows, 'counts': counts,
+                    'note': 'Suggestions only: an officer confirms or rejects; issues are never merged and no cause is claimed.'}
+
+    def decide_incident(self, incident_id: str, officer: str, action: str, reason: str = '') -> dict:
+        reason = (reason or '').strip()
+        if action not in ('confirm', 'reject'):
+            raise ValueError('action must be confirm or reject')
+        if action == 'reject' and len(reason) < 5:
+            raise ValueError('say briefly why they are not related (at least 5 characters)')
+        with self.lock, self.Session() as db:
+            inc = db.get(Incident, incident_id)
+            if not inc:
+                raise NotFound('incident not found')
+            if inc.status != 'suggested':
+                raise Conflict(f'this suggestion is already {inc.status}')
+            inc.status = 'confirmed' if action == 'confirm' else 'rejected'
+            inc.decided_by, inc.decided_at, inc.reason, inc.updated_at = officer, now(), reason or None, now()
+            audit(db, officer, f'incident_{inc.status}', 'incident', inc.id, {'issues': inc.issue_ids, 'reason': reason})
+            db.commit()
+            return self._incident_dict(db, inc)
+
+    def _issue_row(self, iss: Issue, t: datetime, incident: Incident | None = None) -> dict:
         o = self._office(iss.office_id)
         confs = [(m.route or {}).get('confidence', 0) for m in iss.items]
         top = max(iss.items, key=lambda m: ORDER.index(m.priority), default=None)
@@ -539,9 +736,17 @@ class ArziService:
                 'route_confidence': round(sum(confs) / len(confs), 2) if confs else None,
                 'why': (top.triage or {}).get('reasons', []) if top else [],
                 'summary_en': iss.summary_en, 'summary_hi': iss.summary_hi,
+                'rule': (top.route or {}).get('rule') if top else None,
+                'own_priority': own_priority(iss),
+                'personal_case': any((m.extraction or {}).get('personal_case') for m in iss.items),
+                'raised_by_reports': iss.priority != own_priority(iss),
                 'emergency': any(m.status == 'emergency' for m in iss.items),
+                'emergency_cleared': next(((m.triage or {}).get('emergency_cleared') for m in iss.items
+                                           if (m.triage or {}).get('emergency_cleared')), None),
                 'emergency_contacts': self._emergency_contacts(iss),
-                'reopened': iss.status != 'resolved' and bool(self._feedback_counts(iss)['not_fixed'])}
+                'reopened': iss.status != 'resolved' and bool(self._feedback_counts(iss)['not_fixed']),
+                'incident': ({'id': incident.id, 'status': incident.status, 'label_en': INC.rule_of(incident).get('label_en')}
+                             if incident else None)}
 
     @staticmethod
     def _feedback_counts(iss: Issue) -> dict:
@@ -554,14 +759,24 @@ class ArziService:
 
     def queue(self, limit: int = 100) -> dict:
         t = now()
+        if self._last_purge is None or (t - self._last_purge) > timedelta(minutes=10):
+            self.purge_expired_contacts(t)
         with self.Session() as db:
             issues = db.scalars(select(Issue).where(Issue.status.in_(ACTIVE_ISSUE))).all()
-            issues.sort(key=lambda i: (-ORDER.index(i.priority), -i.member_count, -i.vulnerable_count, i.created_at))
+            # fairness: a problem raised one level only because many people reported it never goes ahead of one
+            # that is as urgent on its own (a single report from a village with few phones is not buried)
+            issues.sort(key=lambda i: (-ORDER.index(i.priority), -ORDER.index(own_priority(i)), -i.member_count,
+                                       -i.vulnerable_count, i.created_at))
             unplaced = db.scalars(select(Item).where(Item.status == 'emergency', Item.issue_id.is_(None))).all()
-            return {'issues': [self._issue_row(i, t) for i in issues[:limit]],
+            inc = self._incidents_by_issue(db)
+            return {'issues': [self._issue_row(i, t, inc.get(i.id)) for i in issues[:limit]],
+                    'incidents_suggested': sum(1 for x in {v.id: v for v in inc.values()}.values() if x.status == 'suggested'),
                     'emergencies_without_place': [{'item_id': i.id, 'ticket_no': i.complaint.ticket_no,
                                                    'summary_en': i.summary_en, 'priority': i.priority} for i in unplaced],
-                    'stats': self._stats(db, t), 'order_rule': 'Safety first, then people affected, vulnerable people and time open.'}
+                    'stats': self._stats(db, t),
+                    'order_rule': ('Safety first. Then urgency of the problem itself: an issue raised one level because '
+                                   f'{BIG_ISSUE} or more people reported it never goes ahead of one as urgent on its own. '
+                                   'Then people affected, vulnerable people and time open.')}
 
     def _stats(self, db, t: datetime) -> dict:
         day = t - timedelta(hours=24)
@@ -591,7 +806,8 @@ class ArziService:
             mem = [{'item_id': m.id, 'ticket_no': m.complaint.ticket_no, 'language': m.complaint.language,
                     'channel': m.complaint.channel, 'text_masked': m.complaint.text_masked, 'summary_en': m.summary_en,
                     'place_name': m.place_name, 'created_at': _iso(m.created_at), 'similarity': m.similarity,
-                    'priority': m.priority, 'vulnerable': (m.extraction or {}).get('vulnerable', [])} for m in members]
+                    'priority': m.priority, 'vulnerable': (m.extraction or {}).get('vulnerable', []),
+                    **self._evidence(m)} for m in members]
             # complaints per 4 hours since the first report (for the issue chart)
             start = members[0].created_at if members else iss.created_at
             buckets = max(1, int((t - start).total_seconds() // (4 * 3600)) + 1)
@@ -621,7 +837,19 @@ class ArziService:
             feedback = {**self._feedback_counts(iss),
                         'comments': [{'at': _iso(f.created_at), 'resolved': f.resolved, 'text': f.comment_masked}
                                      for f in fb if f.comment_masked][:10]}
-            return {**row, 'members': mem, 'series_4h': series, 'why_linked': why, 'updates': updates, 'feedback': feedback}
+            related = [self._incident_dict(db, x) for x in db.scalars(select(Incident).where(Incident.status != 'rejected'))
+                       if iss.id in x.issue_ids]
+            return {**row, 'members': mem, 'series_4h': series, 'why_linked': why, 'updates': updates, 'feedback': feedback,
+                    'incidents': related}
+
+    def _evidence(self, it: Item) -> dict:
+        """What the officer needs to see why Arzi decided what it did: the facts with the words behind them, how
+        danger words were read, the responsibility rule, and what the citizen answered."""
+        payload = it.complaint.payload or {}
+        return {'extraction': it.extraction, 'place': it.place, 'safety': (it.triage or {}).get('safety'),
+                'rule': (it.route or {}).get('rule'), 'signals': (it.route or {}).get('signals'),
+                'triage_reasons': (it.triage or {}).get('reasons', []), 'asked': payload.get('asked') or [],
+                'problem_en': self._label(it.category, it.subcategory)}
 
     def post_update(self, issue_id: str, officer: str, text: str, status: str) -> dict:
         if status not in ('assigned', 'in_progress', 'resolved'):
@@ -649,6 +877,51 @@ class ArziService:
             audit(db, officer, 'issue_update', 'issue', iss.id, {'status': status, 'notified': len(notified)})
             db.commit()
             return {'issue_id': iss.id, 'status': iss.status, 'notified_citizens': len(notified)}
+
+    def clear_emergency(self, issue_id: str, officer: str, reason: str) -> dict:
+        """An officer decides an emergency is not one. Only a person can do this, with a written reason, and it
+        is logged. The complaints stay urgent (P1). Those with a department stay with it; those that only had the
+        duty officer go to review, where a person chooses the office."""
+        reason = (reason or '').strip()
+        if len(reason) < 10:
+            raise ValueError('write a reason (at least 10 characters) for clearing the emergency')
+        with self.lock, self.Session() as db:
+            iss = db.get(Issue, issue_id)
+            if not iss:
+                raise NotFound('issue not found')
+            ems = [m for m in iss.items if m.status == 'emergency']
+            if not ems:
+                raise Conflict('this issue has no emergency to clear')
+            stamp = {'by': officer, 'reason': reason, 'at': _iso(now())}
+            to_review = []
+            for m in ems:
+                m.triage = {**(m.triage or {}), 'emergency_cleared': stamp}
+                m.priority = 'P1'
+                if m.category == EMERGENCY_CAT or not m.office_id or m.office_id == DUTY_OFFICE:
+                    m.status, m.lane = 'needs_review', 'review'
+                    to_review.append(m)
+                else:
+                    m.status, m.lane = 'routed', 'route'
+            for m in to_review:
+                detach(db, m)
+                m.category = m.subcategory = None
+                m.office_id = None
+            db.flush()
+            db.refresh(iss)
+            if iss.member_count == 0:
+                iss.status = 'cleared'
+            else:
+                iss.priority = issue_priority(iss)
+            for c in {m.complaint for m in ems}:
+                st = {i.status for i in c.items}
+                c.status = 'emergency' if 'emergency' in st else ('needs_review' if st == {'needs_review'} else 'filed')
+            db.add(IssueUpdate(issue_id=iss.id, officer='system', status_after=iss.status,
+                               text='Checked by an officer: handled as an urgent problem, not an emergency.'))
+            audit(db, officer, 'emergency_cleared', 'issue', iss.id,
+                  {'reason': reason, 'items': [m.id for m in ems], 'sent_to_review': len(to_review)})
+            db.commit()
+            return {'issue_id': iss.id, 'status': iss.status, 'priority': iss.priority,
+                    'sent_to_review': len(to_review), 'review_items': [m.id for m in to_review], 'logged': True}
 
     def map_data(self, days: float = 7) -> dict:
         t = now()
@@ -679,6 +952,8 @@ class ArziService:
                             'confidence': route.get('confidence'),
                             'top3': route.get('top3', []), 'triage_reasons': tri.get('reasons', []),
                             'followup': tri.get('followup'), 'redirect': tri.get('redirect'),
+                            'emergency_cleared': tri.get('emergency_cleared'), 'safety': tri.get('safety'),
+                            'rule': route.get('rule'), 'asked': (it.complaint.payload or {}).get('asked') or [],
                             'suggested_issue_id': it.suggested_issue_id, 'similarity': it.similarity,
                             'similar_decisions': similar})
             return out
@@ -707,6 +982,9 @@ class ArziService:
                                  (self._office(office_id) or {}).get('sla_days', 15), self.s.district_code)
             if iss and not iss.office_id:
                 iss.office_id = office_id
+            if iss:
+                INC.suggest_for(db, iss, self.s, self.router.offices,
+                                personal=bool((it.extraction or {}).get('personal_case')))
         elif it.issue:
             it.issue.office_id = it.issue.office_id or office_id
 
@@ -812,7 +1090,10 @@ class ArziService:
                       'examples': db.scalar(select(func.count(Example.id))) or 0}
         return {'ok': True, 'llm': self.engine.llm.available, 'llm_model': self.s.llm_model if self.engine.llm.available else None,
                 'embedder': self.engine.embedder.name, 'district': self.s.district, 'counts': counts,
-                'llm_stats': self.engine.llm.stats}
+                'llm_stats': self.engine.llm.stats,
+                'privacy': {'contact_retention_days': self.s.contact_retention_days, 'stored_identifiers': sorted(VAULT_TYPES),
+                            'voice_and_photos_kept': False},
+                'integration': {'api': '/api/v1/analyze', 'demo_key_enabled': not self.s.partner_keys and self.s.partner_demo_key}}
 
     def reset(self) -> None:
         from .store import Base

@@ -99,6 +99,9 @@ export const STR = {
     question: 'एक सवाल',
     answer: 'जवाब दें',
     skipQuestion: 'नहीं पता, ऐसे ही भेजें',
+    whyAsk: 'क्यों पूछ रहे हैं:',
+    youTold: 'आपने बताया',
+    skipThis: 'यह सवाल छोड़ें',
     redirectTitle: 'यह मामला किसी और जगह का लगता है',
     redirectGo: (ch) => `सही जगह: ${ch}`,
     fileAnyway: 'फिर भी दर्ज करें',
@@ -150,11 +153,12 @@ export const STR = {
     somethingWrong: 'कुछ गड़बड़ हुई। फिर से कोशिश करें।',
 
     privacyTitle: 'हम क्या लेते हैं और क्यों',
-    privacyItems: [
+    privacyItems: (days) => [
       'आपकी शिकायत (लिखी, बोली या फ़ोटो): समस्या समझकर सही विभाग तक भेजने के लिए।',
-      'आवाज़ और फ़ोटो को लिखे शब्दों में बदलने के लिए AI सेवा (OpenAI) को भेजा जाता है। उसके बाद नंबर और नाम छिपाकर ही आगे कुछ भेजा जाता है।',
+      'आवाज़ और फ़ोटो को लिखे शब्दों में बदलने के लिए AI सेवा (OpenAI) को भेजा जाता है, अगर AI चालू है। रिकॉर्डिंग, फ़ोटो और उनसे बना कच्चा पाठ रखा नहीं जाता; नंबर और नाम छिपाकर ही कुछ सहेजा या आगे भेजा जाता है।',
       'लोकेशन, अगर आप दें: जगह पहचानने के लिए।',
-      'मोबाइल नंबर, अगर आप दें: SMS से जानकारी देने के लिए। यह ताले में रहता है; अधिकारी कारण लिखकर ही इसे देख सकते हैं, और हर बार रिकॉर्ड होता है।',
+      `मोबाइल नंबर, अगर आप दें: SMS से जानकारी देने के लिए। यह ताले में रहता है; अधिकारी कारण लिखकर ही इसे देख सकते हैं, और हर बार रिकॉर्ड होता है। समस्या हल होने के ${days} दिन बाद नंबर मिटा दिया जाता है।`,
+      'शिकायत में लिखा आधार, पैन या ईमेल छिपा दिया जाता है और कहीं रखा नहीं जाता।',
       'अधिकारी आपकी शिकायत बिना नंबर और नाम के देखते हैं।',
       'यह डेमो है: इसमें दिखाया गया सारा डेटा नमूना है और कोई असल SMS नहीं भेजा जाता।',
     ],
@@ -258,6 +262,9 @@ export const STR = {
     question: 'One question',
     answer: 'Answer',
     skipQuestion: "Don't know, send it as it is",
+    whyAsk: 'Why we ask:',
+    youTold: 'You told us',
+    skipThis: 'Skip this question',
     redirectTitle: 'This looks like a matter for another channel',
     redirectGo: (ch) => `The right place: ${ch}`,
     fileAnyway: 'File it anyway',
@@ -309,11 +316,12 @@ export const STR = {
     somethingWrong: 'Something went wrong. Please try again.',
 
     privacyTitle: 'What we collect and why',
-    privacyItems: [
+    privacyItems: (days) => [
       'Your complaint (typed, spoken or photographed): to understand it and send it to the right office.',
-      'Voice notes and photos are sent to an AI service (OpenAI) to turn them into text. After that, only text with numbers and names hidden is sent on.',
+      'Voice notes and photos are sent to an AI service (OpenAI) to turn them into text, when the AI is switched on. The recording, the photo and that raw text are not kept; only text with numbers and names hidden is saved or sent on.',
       'Your location, if you share it: to find the place.',
-      'Your mobile number, if you give it: to send you updates. It is kept locked; an officer can see it only by writing a reason, and every view is recorded.',
+      `Your mobile number, if you give it: to send you updates. It is kept locked; an officer can see it only by writing a reason, and every view is recorded. It is deleted ${days} days after your problem is solved.`,
+      'An Aadhaar, PAN or e-mail written in a complaint is hidden and never stored.',
       'Officers see your complaint without your number or name.',
       'This is a demo: the data shown is synthetic and no real SMS is sent.',
     ],

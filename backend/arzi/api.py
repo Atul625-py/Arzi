@@ -16,6 +16,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from . import partner as P
 from .config import settings
 from .llm import LLMError
 from .service import ArziService, Conflict, Forbidden, NotFound
@@ -33,7 +34,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title='Arzi API', version='0.4.2', lifespan=lifespan,
+app = FastAPI(title='Arzi API', version='0.5.0', lifespan=lifespan,
               description='Universal Intake, Triage & Routing Engine. All demo data is synthetic.')
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get('ARZI_CORS_ORIGINS', '*').split(','),
                    allow_methods=['*'], allow_headers=['*'])
@@ -91,6 +92,51 @@ class RateLimit:
             q.append(t)
 
 
+class PartnerRateLimit:
+    """Calls per partner (not per address) per minute; a batch counts each complaint in it."""
+
+    def __init__(self, window: float = 60):
+        self.window, self.hits, self.lock = window, defaultdict(deque), threading.Lock()
+
+    def check(self, name: str, n: int, weight: int = 1) -> None:
+        if not settings.rate_limit:
+            return
+        t = time.monotonic()
+        with self.lock:
+            q = self.hits[name]
+            while q and t - q[0] > self.window:
+                q.popleft()
+            if len(q) + weight > n:
+                raise HTTPException(429, f'Rate limit: {n} complaints per minute for this API key. Try again in a minute.')
+            q.extend([t] * weight)
+
+
+limit_partner = PartnerRateLimit()
+
+
+def partner_keys() -> dict[str, str]:
+    """key -> partner name, from ARZI_PARTNER_KEYS ("name:key,name2:key2"). With none set, the demo key works,
+    unless ARZI_PARTNER_DEMO_KEY=0."""
+    keys = {}
+    for part in (settings.partner_keys or '').split(','):
+        if ':' in part:
+            name, key = part.split(':', 1)
+            if key.strip():
+                keys[key.strip()] = name.strip() or 'partner'
+    if not keys and settings.partner_demo_key:
+        keys['arzi-demo-key'] = 'demo'
+    return keys
+
+
+def partner(x_arzi_key: str | None = Header(default=None, description='API key for systems that call Arzi')) -> str:
+    import hmac as _hmac
+    given = (x_arzi_key or '').strip()
+    name = next((n for k, n in partner_keys().items() if given and _hmac.compare_digest(k, given)), None)
+    if not name:
+        raise HTTPException(401, 'X-Arzi-Key header missing or not recognised')
+    return name
+
+
 limit_drafts = RateLimit(10, 60)       # new complaints
 limit_steps = RateLimit(30, 60)        # answering the question and confirming
 limit_preview = RateLimit(90, 60)      # chips while typing (debounced by the app)
@@ -114,6 +160,11 @@ class Answer(BaseModel):
 class Confirm(BaseModel):
     insist: bool = False
     phone: str | None = None
+
+
+class QuestionAnswer(BaseModel):
+    question_id: str
+    answer: str                      # one of the question's option ids, or "skip"
 
 
 class Preview(BaseModel):
@@ -159,6 +210,13 @@ def create_text_draft(body: TextDraft, s: ArziService = Depends(service), _: Non
 @app.post('/api/drafts/{draft_id}/answer', tags=['citizen'], summary='Answer the follow-up question')
 def answer(draft_id: str, body: Answer, s: ArziService = Depends(service), _: None = Depends(limit_steps)):
     return _run(s.answer_draft, draft_id, body.field, body.answer)
+
+
+@app.post('/api/drafts/{draft_id}/question', tags=['citizen'],
+          summary="Answer Arzi's question with a button (or skip it); the complaint is read again with the answer")
+def answer_question(draft_id: str, body: QuestionAnswer, s: ArziService = Depends(service),
+                    _: None = Depends(limit_steps)):
+    return _run(s.answer_question, draft_id, body.question_id, body.answer)
 
 
 @app.post('/api/drafts/{draft_id}/confirm', tags=['citizen'], summary='Confirm the read-back and file the complaint')
@@ -208,6 +266,15 @@ class ContactRequest(BaseModel):
     reason: str
 
 
+class IncidentDecision(BaseModel):
+    action: str                      # confirm | reject
+    reason: str = ''                 # required to reject
+
+
+class ClearEmergency(BaseModel):
+    reason: str                      # at least 10 characters; kept in the audit log, not shown to citizens
+
+
 @app.get('/api/queue', tags=['officer'], summary='Issues ranked by priority')
 def queue(s: ArziService = Depends(service), who: str = Depends(officer)):
     return s.queue()
@@ -221,6 +288,27 @@ def issue(issue_id: str, s: ArziService = Depends(service), who: str = Depends(o
 @app.post('/api/issues/{issue_id}/update', tags=['officer'], summary='Post one update to every linked citizen')
 def issue_update(issue_id: str, body: UpdateBody, s: ArziService = Depends(service), who: str = Depends(officer)):
     return _run(s.post_update, issue_id, who, body.text, body.status)
+
+
+@app.post('/api/issues/{issue_id}/clear-emergency', tags=['officer'],
+          summary='A person decides it is not an emergency (reason required, logged); it stays urgent (P1)')
+def clear_emergency(issue_id: str, body: ClearEmergency, s: ArziService = Depends(service),
+                    who: str = Depends(officer)):
+    return _run(s.clear_emergency, issue_id, who, body.reason)
+
+
+@app.get('/api/incidents', tags=['officer'],
+         summary='Suggested incidents: open issues, often in different departments, that may be connected')
+def incidents(status: str = Query('open', description='open (suggested or confirmed), suggested, confirmed, rejected or all'),
+              s: ArziService = Depends(service), who: str = Depends(officer)):
+    return s.incidents(status)
+
+
+@app.post('/api/incidents/{incident_id}/decision', tags=['officer'],
+          summary='Confirm or reject a suggested incident (a reason is needed to reject); issues are never merged')
+def incident_decision(incident_id: str, body: IncidentDecision, s: ArziService = Depends(service),
+                      who: str = Depends(officer)):
+    return _run(s.decide_incident, incident_id, who, body.action, body.reason)
 
 
 @app.get('/api/review', tags=['officer'], summary='Complaints waiting for a person to choose the office')
@@ -247,6 +335,36 @@ def map_data(days: float = 7, s: ArziService = Depends(service), who: str = Depe
 @app.get('/api/audit', tags=['officer'])
 def audit_log(n: int = 50, s: ArziService = Depends(service), who: str = Depends(officer)):
     return s.audit_tail(n)
+
+
+# ---------------------------------------------------------------- Arzi as an engine for existing systems (v0.5)
+@app.post('/api/v1/analyze', tags=['integration'],
+          summary="Read a complaint another system already holds: office, rule, priority, emergency, the question worth asking",
+          description='Stateless: nothing about the complaint is stored except the masked response for 24 hours, so a '
+                      'repeated call (same key, reference and content) returns the same answer. Send answers to '
+                      "Arzi's question in `answers`, with the same external_reference.")
+def analyze(body: P.AnalyzeRequest, s: ArziService = Depends(service), who: str = Depends(partner)):
+    limit_partner.check(who, settings.partner_rate_per_min)
+    return _run(P.analyze_once, s, body, who)
+
+
+@app.post('/api/v1/analyze/batch', tags=['integration'], summary=f'Up to {P.MAX_BATCH} complaints in one call (old records, imports)')
+def analyze_batch(body: P.BatchRequest, s: ArziService = Depends(service), who: str = Depends(partner)):
+    limit_partner.check(who, settings.partner_rate_per_min, weight=len(body.items))
+    results = []
+    for req in body.items:
+        try:
+            results.append(P.analyze_once(s, req, who))
+        except (ValueError, LLMError) as e:
+            results.append({'external_reference': req.external_reference, 'error': str(e)})
+    return {'api_version': P.API_VERSION, 'count': len(results), 'results': results}
+
+
+@app.get('/api/v1/handoff/{ticket_no}', tags=['integration'],
+         summary='A complaint filed in Arzi, as a record another system can import (masked, no contact details)')
+def handoff(ticket_no: str, s: ArziService = Depends(service), who: str = Depends(partner)):
+    limit_partner.check(who, settings.partner_rate_per_min)
+    return _run(P.handoff, s, ticket_no)
 
 
 # ---------------------------------------------------------------- reference and admin
@@ -286,6 +404,7 @@ def seed_demo(s: ArziService = Depends(service), _=Depends(_admin_allowed)):
 # cd frontend/citizen && npm run build   -> citizens at http://localhost:8000/app/   (restart the API after building)
 CONSOLE_DIST = Path(__file__).resolve().parents[2] / 'frontend' / 'console' / 'dist'
 CITIZEN_DIST = Path(__file__).resolve().parents[2] / 'frontend' / 'citizen' / 'dist'
+PARTNER_DIR = Path(__file__).resolve().parents[2] / 'frontend' / 'partner'   # a simulated portal; no build step
 
 
 @app.get('/', include_in_schema=False)
@@ -297,3 +416,5 @@ if CONSOLE_DIST.exists():
     app.mount('/console', StaticFiles(directory=CONSOLE_DIST, html=True), name='console')
 if CITIZEN_DIST.exists():
     app.mount('/app', StaticFiles(directory=CITIZEN_DIST, html=True), name='citizen')
+if PARTNER_DIR.exists():
+    app.mount('/partner', StaticFiles(directory=PARTNER_DIR, html=True), name='partner')

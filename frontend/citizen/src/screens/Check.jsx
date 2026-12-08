@@ -66,6 +66,35 @@ function PhoneBox({ value, onChange, error }) {
   )
 }
 
+// Arzi asks only when the answer changes what happens to the complaint (the office, how urgent it is, or whether
+// it is an emergency). Buttons, not typing; always skippable.
+function QuestionCard({ q, busy, onAnswer }) {
+  const { t, lang } = useT()
+  const danger = q.id === 'danger_now'
+  return (
+    <div className={`card ask qcard ${danger ? 'danger' : ''}`} role="group" aria-label={lang === 'hi' ? q.text_hi : q.text_en}>
+      <b className="qtitle">
+        {danger && <Icon name="alert" size={18} />} {lang === 'hi' ? q.text_hi : q.text_en}
+      </b>
+      <div className="qopts">
+        {q.options.map((o) => (
+          <button key={o.id} className={`btn ${danger && o.id === 'yes' ? 'alarm-btn' : 'outline'} qopt`} disabled={busy} onClick={() => onAnswer(o.id)}>
+            {lang === 'hi' ? o.hi : o.en}
+          </button>
+        ))}
+      </div>
+      <p className="small muted qwhy">
+        <b>{t.whyAsk}</b> {lang === 'hi' ? q.why_hi : q.why_en}
+      </p>
+      {q.skippable && (
+        <button className="textbtn" disabled={busy} onClick={() => onAnswer('skip')}>
+          {t.skipThis}
+        </button>
+      )}
+    </div>
+  )
+}
+
 function ReadBack({ d }) {
   const { t, lang } = useT()
   const nav = useNavigate()
@@ -116,6 +145,19 @@ function ReadBack({ d }) {
     }
   }
 
+  async function sendChoice(id) {
+    setBusy(true)
+    setErr('')
+    try {
+      const next = await api.question(d.draft_id, d.question.id, id)
+      app.setDraft(next)
+    } catch (e) {
+      setErr(errorText(e, t))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function file(insist = false) {
     const p = cleanPhone(phone)
     if (p && !MOBILE.test(p)) {
@@ -150,6 +192,8 @@ function ReadBack({ d }) {
         </details>
       )}
 
+      {d.question && !d.ticket_no && <QuestionCard q={d.question} busy={busy} onAnswer={sendChoice} />}
+
       {items.length > 1 && <p className="note-strong">{t.nProblems(items.length)}</p>}
       {items.map((it, k) => (
         <div className="card rb" key={k}>
@@ -175,6 +219,19 @@ function ReadBack({ d }) {
           </div>
         </div>
       ))}
+
+      {(d.asked || []).filter((a) => a.answer !== 'skip').length > 0 && (
+        <div className="card told">
+          <b>{t.youTold}</b>
+          {d.asked.filter((a) => a.answer !== 'skip').map((a) => (
+            <div key={a.id} className="told-row">
+              <span>{lang === 'hi' ? a.text_hi : a.text_en}</span>
+              <b>{lang === 'hi' ? a.answer_hi : a.answer_en}</b>
+              {(lang === 'hi' ? a.why_hi : a.why_en) && <p className="small muted">{lang === 'hi' ? a.why_hi : a.why_en}</p>}
+            </div>
+          ))}
+        </div>
+      )}
 
       <button className="listen" onClick={listen}>
         <Icon name="speaker" size={20} />

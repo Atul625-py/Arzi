@@ -10,6 +10,7 @@ jalkal_lko:
   name_en: Jal Kal Vibhag, Lucknow Nagar Nigam
   name_hi: जलकल विभाग, नगर निगम लखनऊ
   short_en: Jal Kal Vibhag
+  short_hi: जल कल विभाग
   department: Nagar Nigam (Urban Development)
   officer_role: Executive Engineer, Jal Kal
   sla_days: 15
@@ -22,6 +23,7 @@ jjm_lko:
   name_en: Jal Jeevan Mission (rural drinking water), Lucknow
   name_hi: जल जीवन मिशन (ग्रामीण पेयजल), लखनऊ
   short_en: Jal Jeevan Mission
+  short_hi: जल जीवन मिशन
   department: Namami Gange and Rural Water Supply
   officer_role: District unit, State Water and Sanitation Mission
   sla_days: 15
@@ -34,6 +36,7 @@ mvvnl_lko:
   name_en: Madhyanchal Vidyut Vitaran Nigam (MVVNL), Lucknow
   name_hi: मध्यांचल विद्युत वितरण निगम (MVVNL), लखनऊ
   short_en: MVVNL
+  short_hi: बिजली विभाग (MVVNL)
   department: Energy (UPPCL)
   officer_role: Executive Engineer, distribution division
   sla_days: 15
@@ -46,6 +49,7 @@ nn_lko_streetlight:
   name_en: Lucknow Nagar Nigam, street lighting
   name_hi: नगर निगम लखनऊ, मार्ग प्रकाश
   short_en: Nagar Nigam, lighting
+  short_hi: नगर निगम (स्ट्रीट लाइट)
   department: Nagar Nigam (Urban Development)
   officer_role: Zonal engineer, street lighting
   sla_days: 15
@@ -58,6 +62,7 @@ nn_lko_sanitation:
   name_en: Lucknow Nagar Nigam, sanitation
   name_hi: नगर निगम लखनऊ, सफ़ाई
   short_en: Nagar Nigam, sanitation
+  short_hi: नगर निगम (सफ़ाई)
   department: Nagar Nigam (Urban Development)
   officer_role: Zonal sanitation officer
   sla_days: 15
@@ -70,6 +75,7 @@ nn_lko_engineering:
   name_en: Lucknow Nagar Nigam, engineering (roads and drains)
   name_hi: नगर निगम लखनऊ, अभियंत्रण (सड़क और नाली)
   short_en: Nagar Nigam, engineering
+  short_hi: नगर निगम (सड़क और नाली)
   department: Nagar Nigam (Urban Development)
   officer_role: Zonal executive engineer
   sla_days: 15
@@ -82,6 +88,7 @@ pwd_lko:
   name_en: Lok Nirman Vibhag (PWD), Lucknow
   name_hi: लोक निर्माण विभाग, लखनऊ
   short_en: PWD
+  short_hi: लोक निर्माण विभाग (PWD)
   department: Public Works
   officer_role: Executive Engineer, provincial division
   sla_days: 15
@@ -90,10 +97,24 @@ pwd_lko:
   source: "LMC's City Development Plan summary (lmc.up.nic.in): 'for city roads PWD and LMC is responsible'. The lucknow.nic.in office directory lists PWD divisions at 96 M.G. Marg, Hazratganj, including a village link-road division"
   note: "Which roads are PWD's and which are the Nagar Nigam's or the panchayat's has to be confirmed road by road."
 
+nhai_lko:
+  name_en: NHAI Project Implementation Unit, Lucknow
+  name_hi: भारतीय राष्ट्रीय राजमार्ग प्राधिकरण (NHAI), परियोजना कार्यान्वयन इकाई, लखनऊ
+  short_en: NHAI
+  short_hi: NHAI (राष्ट्रीय राजमार्ग प्राधिकरण)
+  department: National Highways Authority of India (Ministry of Road Transport and Highways)
+  officer_role: Project Director, PIU Lucknow
+  sla_days: 15
+  helpline: '1033'
+  verified: true
+  source: "MoRTH public notices (Nov 2024 to Jan 2026, morth.gov.in) give the address of NHAI's Project Implementation Unit, Lucknow: 2/5 Vikrant Khand, Gomti Nagar, phone 0522-4571399. NHAI's 24x7 helpline 1033 (since 2018) takes reports of accidents, potholes and toll problems on national highways (India TV, July 2025; All India Radio, Sept 2026)"
+  note: "Lucknow has more than one NHAI office (the Regional Office, West UP is at 3/248 Vishal Khand), and some national highway stretches are maintained by the state PWD for the Ministry: which unit owns a stretch has to be confirmed."
+
 gp_rural:
   name_en: Gram Panchayat, through the Block Development Office
   name_hi: ग्राम पंचायत, खंड विकास कार्यालय के माध्यम से
   short_en: Gram Panchayat
+  short_hi: ग्राम पंचायत
   department: Panchayati Raj
   officer_role: Gram Panchayat secretary; Assistant Development Officer (Panchayat)
   sla_days: 15
@@ -106,6 +127,7 @@ dso_lko:
   name_en: District Supply Office, Lucknow
   name_hi: ज़िला पूर्ति कार्यालय, लखनऊ
   short_en: District Supply Office
+  short_hi: ज़िला पूर्ति कार्यालय
   department: Food and Civil Supplies
   officer_role: District Supply Officer
   sla_days: 15
@@ -118,6 +140,7 @@ dswo_lko:
   name_en: District Social Welfare Office, Lucknow
   name_hi: ज़िला समाज कल्याण कार्यालय, लखनऊ
   short_en: Social Welfare
+  short_hi: ज़िला समाज कल्याण कार्यालय
   department: Social Welfare
   officer_role: District Social Welfare Officer
   sla_days: 15
@@ -130,6 +153,7 @@ dpo_lko:
   name_en: District Probation Office (women welfare), Lucknow
   name_hi: ज़िला प्रोबेशन कार्यालय (महिला कल्याण), लखनऊ
   short_en: Women Welfare
+  short_hi: ज़िला प्रोबेशन कार्यालय (महिला कल्याण)
   department: Women Welfare
   officer_role: District Probation Officer
   sla_days: 15
@@ -142,6 +166,7 @@ ddeo_lko:
   name_en: District Divyangjan Empowerment Office, Lucknow
   name_hi: ज़िला दिव्यांगजन सशक्तिकरण कार्यालय, लखनऊ
   short_en: Divyangjan Office
+  short_hi: दिव्यांगजन सशक्तिकरण कार्यालय
   department: Divyangjan Empowerment
   officer_role: District Divyangjan Empowerment Officer
   sla_days: 15
@@ -154,6 +179,7 @@ tehsil_lko:
   name_en: Tehsil office (revenue), Lucknow district
   name_hi: तहसील कार्यालय (राजस्व), लखनऊ
   short_en: Tehsil
+  short_hi: तहसील
   department: Revenue
   officer_role: Tehsildar
   sla_days: 15
@@ -166,6 +192,7 @@ cmo_lko:
   name_en: Chief Medical Officer, Lucknow
   name_hi: मुख्य चिकित्सा अधिकारी, लखनऊ
   short_en: CMO
+  short_hi: मुख्य चिकित्सा अधिकारी
   department: Medical Health and Family Welfare
   officer_role: Chief Medical Officer
   sla_days: 15
@@ -178,6 +205,7 @@ dmo_lko:
   name_en: District Malaria Officer, Lucknow
   name_hi: ज़िला मलेरिया अधिकारी, लखनऊ
   short_en: District Malaria Officer
+  short_hi: ज़िला मलेरिया अधिकारी
   department: Medical Health and Family Welfare
   officer_role: District Malaria Officer
   sla_days: 15
@@ -190,6 +218,7 @@ bsa_lko:
   name_en: Basic Shiksha Adhikari (school premises), Lucknow
   name_hi: बेसिक शिक्षा अधिकारी (विद्यालय परिसर), लखनऊ
   short_en: Basic Shiksha
+  short_hi: बेसिक शिक्षा अधिकारी
   department: Basic Education
   officer_role: Basic Shiksha Adhikari
   sla_days: 15
@@ -202,6 +231,7 @@ duty_lko:
   name_en: Duty officer, district control room
   name_hi: ड्यूटी अधिकारी, ज़िला नियंत्रण कक्ष
   short_en: Duty officer
+  short_hi: ड्यूटी अधिकारी
   department: District administration
   officer_role: Duty officer
   sla_days: 1
@@ -214,6 +244,7 @@ dgc_lko:
   name_en: District grievance cell, Lucknow
   name_hi: ज़िला शिकायत प्रकोष्ठ, लखनऊ
   short_en: District grievance cell
+  short_hi: ज़िला शिकायत प्रकोष्ठ
   department: District administration
   officer_role: Nodal officer
   sla_days: 15

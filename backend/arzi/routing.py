@@ -1,5 +1,8 @@
-"""Routing: a closed table chooses the office; two independent signals must agree before routing
-happens automatically. Otherwise a person picks from the top three suggestions."""
+"""Routing: closed responsibility rules choose the office; two independent signals must agree before routing
+happens automatically. Otherwise a person picks from the top three suggestions.
+
+v0.5: a rule can depend on facts the citizen said or answered (the kind of road), and every decision carries the
+rule's id, its reason, what it rests on and whether that is a public source (data/routing.yaml)."""
 from __future__ import annotations
 
 from functools import lru_cache
@@ -19,10 +22,15 @@ class Router:
         self.rows: list[dict] = rt['rows']
         self.fallback: str = rt['fallback_office']
         self.office_category: dict[str, str] = {}
+        ids = set()
         for r in self.rows:
+            assert r.get('id') and r['id'] not in ids, f'routing.yaml: every rule needs a unique id ({r})'
+            ids.add(r['id'])
+            r.setdefault('when', {})
             for oid in r['offices']:
                 assert oid in self.offices, f'routing.yaml names unknown office {oid}'
                 self.office_category.setdefault(oid, r['category'])
+        self.rules = {r['id']: r for r in self.rows}
 
     def office(self, oid: str, reason: str = '', category: str | None = None) -> OfficeChoice:
         o = self.offices[oid]
@@ -42,19 +50,46 @@ class Router:
                         out.append(oid)
         return out
 
-    def lookup(self, category: str | None, subcategory: str | None, area: str) -> tuple[list[str], str]:
+    def match(self, category: str | None, subcategory: str | None, area: str, facts: dict | None = None) -> dict | None:
+        """The most specific rule for this problem, area and set of known facts."""
         if not category or area not in ('urban', 'rural'):
-            return [], ''
+            return None
+        facts = facts or {}
         best, best_rank = None, -1
         for r in self.rows:
             if r['category'] != category:
                 continue
             if r['subcategory'] not in ('*', subcategory) or r['area'] not in ('*', area):
                 continue
-            rank = (r['subcategory'] != '*') * 2 + (r['area'] != '*')
+            if any(facts.get(k) != v for k, v in r['when'].items()):
+                continue
+            rank = len(r['when']) * 4 + (r['subcategory'] != '*') * 2 + (r['area'] != '*')
             if rank > best_rank:
                 best, best_rank = r, rank
-        return (best['offices'], best['why']) if best else ([], '')
+        return best
+
+    def lookup(self, category: str | None, subcategory: str | None, area: str,
+               facts: dict | None = None) -> tuple[list[str], str]:
+        r = self.match(category, subcategory, area, facts)
+        return (r['offices'], r['why']) if r else ([], '')
+
+    def depends_on(self, category: str | None, subcategory: str | None, area: str, facts: dict | None = None) -> list[str]:
+        """Facts that some rule for this problem depends on and that are not known yet (e.g. the kind of road)."""
+        facts, out = facts or {}, []
+        for r in self.rows:
+            if r['category'] == category and r['subcategory'] in ('*', subcategory) and r['area'] in ('*', area):
+                for k in r['when']:
+                    if facts.get(k) is None and k not in out:
+                        out.append(k)
+        return out
+
+    @staticmethod
+    def facts(issue: IssueX) -> dict:
+        return {'road_type': getattr(issue, 'road_type', None)}
+
+    def rule_info(self, r: dict, depends: list[str] | None = None) -> dict:
+        return {'id': r['id'], 'why': r['why'], 'basis': r.get('basis'), 'verified': bool(r.get('verified')),
+                'review': bool(r.get('review')), 'note': r.get('note'), 'depends_on': depends or []}
 
     def decide(self, issue: IssueX, place: PlaceMatch, knn: dict, threshold: float, labels: dict,
                extractor: str = 'llm') -> RouteDecision:
@@ -66,9 +101,12 @@ class Router:
         area = place.area_type if place.area_type in ('urban', 'rural') else 'unknown'
         place_score = place.score if area != 'unknown' else 0.0
         conf = round(min(p_model, p_knn) * place_score, 3)
-        offices, why = self.lookup(cat, issue.subcategory, area)
+        facts = self.facts(issue)
+        row = self.match(cat, issue.subcategory, area, facts)
+        offices, why = (row['offices'], row['why']) if row else ([], '')
         chosen = self.office(offices[0], why, cat) if offices else None
-        auto = agree and chosen is not None and conf >= threshold
+        needs_person = bool(row and row.get('review'))
+        auto = agree and chosen is not None and conf >= threshold and not needs_person
 
         lab = lambda c: labels.get(c, c or 'unclear')  # noqa: E731
         if not cat:
@@ -80,6 +118,8 @@ class Router:
                       f"similar past complaints say {lab(knn_top)}")
         elif conf < threshold:
             reason = f'Confidence {conf:.2f} is below the threshold {threshold:.2f}'
+        elif needs_person:
+            reason = f"Rule {row['id']} needs a person to confirm: {row['why']}"
         else:
             reason = f"Both signals say {lab(cat)}; place matched: {place.name} ({area})"
 
@@ -94,7 +134,7 @@ class Router:
 
         areas = [area] if area != 'unknown' else ['urban', 'rural']
         for a in areas:
-            offs, w = self.lookup(cat, issue.subcategory, a)
+            offs, w = self.lookup(cat, issue.subcategory, a, facts)
             for oid in offs:
                 add(oid, w if len(areas) == 1 else f'{w} (if {a})', cat)
         if knn_top and knn_top != cat:
@@ -113,8 +153,9 @@ class Router:
                    'p_knn': round(p_knn, 3), 'knn_top_share': round(knn_top_share, 3),
                    'knn_neighbours': knn.get('n', 0), 'place': place.name,
                    'place_score': round(place_score, 3), 'area_type': area, 'agree': agree, 'threshold': threshold}
+        rule = self.rule_info(row, self.depends_on(cat, issue.subcategory, area, facts)) if row else None
         return RouteDecision(auto=auto, confidence=conf, reason=reason, signals=signals,
-                             chosen=chosen if auto else None, top3=cands)
+                             chosen=chosen if auto else None, top3=cands, rule=rule)
 
 
 @lru_cache(maxsize=1)

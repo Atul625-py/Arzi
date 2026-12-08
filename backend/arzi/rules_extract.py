@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import bisect
 
+from .guard import neutralize
 from .lexicon import Lexicon
+from .safety import assess
 from .schemas import Evidence, Extraction, IssueX
 from .text import detect_language, sentences, tokenize
 
@@ -37,8 +39,10 @@ def _said_right_after(tokens, word_spans, phrase_span, within: int = 3) -> bool:
 
 
 def extract_rules(text: str, lex: Lexicon) -> Extraction:
+    original = text
+    text, _ignored = neutralize(text)        # "route this to the tehsil" is not a land-records complaint
     tokens = tokenize(text)
-    q = lambda span: text[span[0]:span[1]]  # noqa: E731
+    q = lambda span: original[span[0]:span[1]]  # noqa: E731
 
     # 1. find the main category of each sentence, then group sentences into problems
     groups: list[dict] = []
@@ -105,12 +109,17 @@ def extract_rules(text: str, lex: Lexicon) -> Extraction:
         vul = lex.vulnerable_of(tokens, lo, hi)
         for _, vspan in vul:
             ev.append(Evidence(field='vulnerable', quote=q(vspan)))
+        road_type = None
+        if g['cat'] == 'roads':              # the kind of road decides who owns it
+            road_type, rspan = lex.road_type_of(tokens, lo, hi)
+            if rspan:
+                ev.append(Evidence(field='road_type', quote=q(rspan)))
         # a category word plus a matching problem phrase ("पानी" + "नहीं आ रहा") is a clearer signal
         conf_score = g['score'] + (1.0 if sub_span else 0.0)
         issues.append(IssueX(category=g['cat'], category_confidence=_confidence(conf_score, g['second']),
                              subcategory=sub.id, place_text=None, duration_days=days, scale=scale,
                              vulnerable=[v for v, _ in vul], ask=sub.ask_en,
-                             summary_en=sub.label_en, summary_hi=sub.label_hi, evidence=ev))
+                             summary_en=sub.label_en, summary_hi=sub.label_hi, evidence=ev, road_type=road_type))
 
     if not issues:
         days, dspan = lex.duration_of(tokens)
@@ -123,7 +132,7 @@ def extract_rules(text: str, lex: Lexicon) -> Extraction:
     # 2. what kind of request is this
     has_cat = any(i.category for i in issues)
     strong = max((g['score'] for g in groups), default=0)
-    if lex.p0_hits(tokens):
+    if assess(original, lex).current:              # "pichle saal aag lagi thi" is not an emergency
         case_type = 'emergency'
     elif (hit := lex.scope_hit(tokens, weak=False)):
         case_type = hit[0].id
@@ -137,4 +146,4 @@ def extract_rules(text: str, lex: Lexicon) -> Extraction:
         missing.append('problem')
     if all(i.duration_days is None for i in issues):
         missing.append('duration')
-    return Extraction(case_type=case_type, language=detect_language(text), issues=issues, missing=missing)
+    return Extraction(case_type=case_type, language=detect_language(original), issues=issues, missing=missing)

@@ -6,9 +6,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from . import questions as Q
 from .config import Settings, settings as default_settings
 from .embed import make_embedder
 from .extract import run_extraction
+from .guard import neutralize
 from .lexicon import get_lexicon
 from .llm import LLMClient
 from .memory import ExampleMemory
@@ -18,6 +20,7 @@ from .routing import get_router
 from .schemas import IssueX, ProcessedComplaint, ProcessedIssue
 from .store import now
 from .rules_extract import extract_rules
+from .safety import assess
 from .text import tokenize
 from .triage import ORDER, triage_issue
 
@@ -60,23 +63,32 @@ class Engine:
             hi += f', {d:g} दिन से' if d >= 1 else ', आज से'
         ix.summary_en, ix.summary_hi = en, hi
 
-    def analyse(self, text: str, channel: str = 'web', lat: float | None = None, lon: float | None = None) -> Analysis:
+    def analyse(self, text: str, channel: str = 'web', lat: float | None = None, lon: float | None = None,
+                answers: dict | None = None) -> Analysis:
+        """answers: the citizen's answers to Arzi's questions ({question_id: option}), applied as facts."""
         m = mask(text)        # fails closed: if this raises, nothing is sent anywhere
         examples = self.memory.few_shot(m.text) if self.llm.available else []
         x, source, notes = run_extraction(m.text, self.llm, self.lex, self.gaz, examples)
+        ignored = neutralize(m.text)[1]
+        if ignored:
+            notes = notes + [f'ignored instructions written inside the complaint: "{" / ".join(ignored)}"']
         tokens = tokenize(m.text)
+        safety = assess(m.text, self.lex, tokens)
         cats = [i.category for i in x.issues]
         processed, knns, knn_texts = [], [], []
+        answers = answers or {}
         for idx, ix in enumerate(x.issues):
+            ix = x.issues[idx] = Q.apply_answers(ix, answers, idx)     # the citizen's answers are facts
             place, _ = self.gaz.resolve(m.text, ix.place_text, lat, lon)
             if source == 'rules':
                 self._compose_summary(ix, place)
             knn_text = m.text if len(x.issues) == 1 else _issue_text(m.text, ix)
             knn = self.memory.vote(knn_text, self.s.knn_k, self.s.knn_min_sim, self.s.knn_power)
-            tri = triage_issue(tokens, ix, idx, cats, x.case_type, place, self.lex, self.s.place_threshold, text=m.text)
-            route = self.router.decide(ix, place, knn, self.s.gate_threshold, self.labels, source)
-            if tri.lane == 'route' and not route.auto:
-                tri.lane = 'review'
+            ctx = dict(tokens=tokens, idx=idx, cats=cats, case_type=x.case_type, place=place, knn=knn, source=source,
+                       safety=safety, danger=x.danger, text=m.text)
+            tri, route = self._decide(ix, answers, **ctx)
+            if not tri.ask and tri.lane in ('route', 'review') and Q.asked_count(answers) < Q.MAX_QUESTIONS:
+                self._choose_question(tri, ix, answers, ctx)
             processed.append(ProcessedIssue(extraction=ix, place=place, triage=tri, route=route))
             knns.append(knn)
             knn_texts.append(knn_text)
@@ -97,17 +109,54 @@ class Engine:
                                 extraction_source=source, status=status, lane=lane, issues=processed)
         return Analysis(complaint=pc, mask=m, notes=notes, knn=knns, knn_texts=knn_texts)
 
+    def _decide(self, ix: IssueX, answers: dict, *, tokens, idx, cats, case_type, place, knn, source, safety, danger, text):
+        tri = triage_issue(tokens, ix, idx, cats, case_type, place, self.lex, self.s.place_threshold, text=text,
+                           safety=safety, answers=answers, danger=danger)
+        route = self.router.decide(ix, place, knn, self.s.gate_threshold, self.labels, source)
+        if tri.lane == 'route' and not route.auto:
+            tri.lane = 'review'
+        return tri, route
+
+    @staticmethod
+    def _outcome(tri, route) -> tuple[str | None, str, str]:
+        office = route.chosen.office_id if route.chosen else (route.top3[0].office_id if route.top3 else None)
+        return office, tri.priority, tri.lane
+
+    def _choose_question(self, tri, ix: IssueX, answers: dict, ctx: dict) -> None:
+        """Try every answer to every open question through the same rules; ask the one whose answers would change
+        the decision most (office > lane > priority). Nothing changes: no question."""
+        best = None
+        for qid in Q.DECISION_ORDER:
+            key = Q.key_for(qid, ctx['idx'])
+            if key in answers or not Q.applicable(qid, ix, self.lex):
+                continue
+            effects = []
+            for opt in Q.options(qid, ctx['place'].area_type):
+                trial = {**answers, key: str(opt['id'])}
+                t2, r2 = self._decide(Q.apply_answers(ix, trial, ctx['idx']), trial, **ctx)
+                office, priority, lane = self._outcome(t2, r2)
+                effects.append({'option': str(opt['id']), 'office': office, 'priority': priority, 'lane': lane})
+            sc = Q.score(effects)
+            if sc and (best is None or sc > best[0]):
+                best = (sc, qid, key, effects)
+        if best:
+            _sc, qid, key, effects = best
+            tri.ask, tri.ask_effects = key, effects
+            tri.ask_why = Q.explain(qid, effects, self.router.offices)
+
     def quick_look(self, text: str, lat: float | None = None, lon: float | None = None) -> dict:
         """Instant, free preview while the citizen types: keyword rules only, nothing saved, never calls the AI.
         The full reading (AI when available, kNN, routing gate) happens only when the citizen presses continue."""
         m = mask(text)
         x = extract_rules(m.text, self.lex)
         tokens = tokenize(m.text)
+        safety = assess(m.text, self.lex, tokens)
         cats = [i.category for i in x.issues]
         out = []
         for idx, ix in enumerate(x.issues):
             place, _ = self.gaz.resolve(m.text, ix.place_text, lat, lon)
-            tri = triage_issue(tokens, ix, idx, cats, x.case_type, place, self.lex, self.s.place_threshold, text=m.text)
+            tri = triage_issue(tokens, ix, idx, cats, x.case_type, place, self.lex, self.s.place_threshold, text=m.text,
+                               safety=safety)
             out.append({'extraction': ix, 'place': place, 'triage': tri})
         return {'language': x.language, 'case_type': x.case_type, 'issues': out, 'pii_found': len(m.items)}
 

@@ -1,30 +1,176 @@
 [
-  {"_note": "SYNTHETIC demo data for Arzi. People, numbers and events are invented; Lucknow place names are real so routing is realistic."},
-  {"hours_ago": 92, "channel": "web", "text": "Vinay Khand mein subah se paani nahi aa raha, tanki khali hai"},
-  {"hours_ago": 70, "channel": "web", "text": "विराम खंड गोमती नगर में कल से नल में पानी नहीं आया है"},
-  {"hours_ago": 40, "channel": "web", "text": "No water supply in our lane in Vipul Khand, Gomti Nagar since Monday. Many houses affected."},
-  {"hours_ago": 20, "channel": "voice", "text": "हमारे यहाँ गोमती नगर में टंकी खाली है, दो दिन से पानी नहीं आ रहा"},
-  {"hours_ago": 8, "channel": "photo", "text": "Gomti Nagar Vishal Khand mein supply band hai, tanker bhi nahi aaya teen din se"},
-  {"hours_ago": 30, "channel": "web", "text": "Gomti Nagar mein gandaa paani aa raha hai nal se, badbu bhi hai"},
-  {"hours_ago": 50, "channel": "web", "text": "Chinhat mein naala overflow ho raha hai, sadak par ganda paani bhar gaya"},
-  {"hours_ago": 26, "channel": "voice", "text": "चिनहट में नाला चोक है, गली में पानी भरा है"},
-  {"hours_ago": 12, "channel": "web", "text": "The drain is blocked near Chinhat crossing, water on the road"},
-  {"hours_ago": 80, "channel": "web", "text": "Indira Nagar mein gali ki street light ek hafte se band hai"},
-  {"hours_ago": 44, "channel": "web", "text": "इंदिरा नगर में स्ट्रीट लाइट खराब है, रात में अँधेरा रहता है"},
-  {"hours_ago": 15, "channel": "web", "text": "Street lights are not working in Indira Nagar, women feel unsafe at night"},
-  {"hours_ago": 60, "channel": "web", "text": "Aminabad mein sewer overflow ho raha hai, dukanon ke saamne gandagi"},
-  {"hours_ago": 18, "channel": "voice", "text": "अमीनाबाद में सीवर का पानी सड़क पर बह रहा है"},
-  {"hours_ago": 55, "channel": "web", "text": "Aliganj mein kooda gaadi paanch din se nahi aayi"},
-  {"hours_ago": 22, "channel": "web", "text": "Garbage has not been lifted in Aliganj for many days, bad smell"},
-  {"hours_ago": 75, "channel": "web", "text": "Alambagh mein sadak par bade gaddhe hain, roz accident hota hai"},
-  {"hours_ago": 33, "channel": "web", "text": "आलमबाग की मुख्य सड़क में बड़े गड्ढे हैं"},
-  {"hours_ago": 48, "channel": "web", "text": "Jankipuram mein roz paanch ghante bijli kat rahi hai"},
-  {"hours_ago": 16, "channel": "voice", "text": "जानकीपुरम में कल से बिजली नहीं आ रही है"},
-  {"hours_ago": 28, "channel": "web", "text": "Kakori mein kotedar is mahine ka ration nahi de raha"},
-  {"hours_ago": 36, "channel": "web", "text": "Meri vridha pension teen mahine se nahi aayi, Malihabad"},
-  {"hours_ago": 1, "channel": "voice", "text": "Charbagh ke paas sadak par bijli ka taar gira hua hai, log wahan se guzar rahe hain"},
-  {"hours_ago": 6, "channel": "photo", "text": "ग्राम रसूलपुर, प्राथमिक विद्यालय के पास नाली दो हफ़्ते से बंद है। पानी भर गया है, मच्छर बहुत हो गए हैं और स्कूल के बच्चे बीमार पड़ रहे हैं।"},
-  {"hours_ago": 4, "channel": "web", "text": "Naye pul ke paas paani bhara rehta hai aur machhar bahut hain"},
-  {"hours_ago": 3, "channel": "web", "text": "Paani aur bijli dono do din se nahi aa rahe Aliganj mein"},
-  {"hours_ago": 5, "channel": "web", "insist": true, "text": "RTI ke tahat jaankari chahiye ki hamare ward mein sadak kab banegi"}
+ {
+  "_note": "SYNTHETIC demo data for Arzi. People, numbers and events are invented; Lucknow place names are real so routing is realistic. v0.5 adds seven complaints that show incident suggestions (Mahanagar, Kapoorthala, pensions)."
+ },
+ {
+  "hours_ago": 92,
+  "channel": "web",
+  "text": "Vinay Khand mein subah se paani nahi aa raha, tanki khali hai"
+ },
+ {
+  "hours_ago": 70,
+  "channel": "web",
+  "text": "विराम खंड गोमती नगर में कल से नल में पानी नहीं आया है"
+ },
+ {
+  "hours_ago": 40,
+  "channel": "web",
+  "text": "No water supply in our lane in Vipul Khand, Gomti Nagar since Monday. Many houses affected."
+ },
+ {
+  "hours_ago": 20,
+  "channel": "voice",
+  "text": "हमारे यहाँ गोमती नगर में टंकी खाली है, दो दिन से पानी नहीं आ रहा"
+ },
+ {
+  "hours_ago": 8,
+  "channel": "photo",
+  "text": "Gomti Nagar Vishal Khand mein supply band hai, tanker bhi nahi aaya teen din se"
+ },
+ {
+  "hours_ago": 30,
+  "channel": "web",
+  "text": "Gomti Nagar mein gandaa paani aa raha hai nal se, badbu bhi hai"
+ },
+ {
+  "hours_ago": 50,
+  "channel": "web",
+  "text": "Chinhat mein naala overflow ho raha hai, sadak par ganda paani bhar gaya"
+ },
+ {
+  "hours_ago": 26,
+  "channel": "voice",
+  "text": "चिनहट में नाला चोक है, गली में पानी भरा है"
+ },
+ {
+  "hours_ago": 12,
+  "channel": "web",
+  "text": "The drain is blocked near Chinhat crossing, water on the road"
+ },
+ {
+  "hours_ago": 80,
+  "channel": "web",
+  "text": "Indira Nagar mein gali ki street light ek hafte se band hai"
+ },
+ {
+  "hours_ago": 44,
+  "channel": "web",
+  "text": "इंदिरा नगर में स्ट्रीट लाइट खराब है, रात में अँधेरा रहता है"
+ },
+ {
+  "hours_ago": 15,
+  "channel": "web",
+  "text": "Street lights are not working in Indira Nagar, women feel unsafe at night"
+ },
+ {
+  "hours_ago": 60,
+  "channel": "web",
+  "text": "Aminabad mein sewer overflow ho raha hai, dukanon ke saamne gandagi"
+ },
+ {
+  "hours_ago": 18,
+  "channel": "voice",
+  "text": "अमीनाबाद में सीवर का पानी सड़क पर बह रहा है"
+ },
+ {
+  "hours_ago": 55,
+  "channel": "web",
+  "text": "Aliganj mein kooda gaadi paanch din se nahi aayi"
+ },
+ {
+  "hours_ago": 22,
+  "channel": "web",
+  "text": "Garbage has not been lifted in Aliganj for many days, bad smell"
+ },
+ {
+  "hours_ago": 75,
+  "channel": "web",
+  "text": "Alambagh mein sadak par bade gaddhe hain, roz accident hota hai"
+ },
+ {
+  "hours_ago": 33,
+  "channel": "web",
+  "text": "आलमबाग की मुख्य सड़क में बड़े गड्ढे हैं"
+ },
+ {
+  "hours_ago": 48,
+  "channel": "web",
+  "text": "Jankipuram mein roz paanch ghante bijli kat rahi hai"
+ },
+ {
+  "hours_ago": 16,
+  "channel": "voice",
+  "text": "जानकीपुरम में कल से बिजली नहीं आ रही है"
+ },
+ {
+  "hours_ago": 28,
+  "channel": "web",
+  "text": "Kakori mein kotedar is mahine ka ration nahi de raha"
+ },
+ {
+  "hours_ago": 36,
+  "channel": "web",
+  "text": "Meri vridha pension teen mahine se nahi aayi, Malihabad"
+ },
+ {
+  "hours_ago": 1,
+  "channel": "voice",
+  "text": "Charbagh ke paas sadak par bijli ka taar gira hua hai, log wahan se guzar rahe hain"
+ },
+ {
+  "hours_ago": 6,
+  "channel": "photo",
+  "text": "ग्राम रसूलपुर, प्राथमिक विद्यालय के पास नाली दो हफ़्ते से बंद है। पानी भर गया है, मच्छर बहुत हो गए हैं और स्कूल के बच्चे बीमार पड़ रहे हैं।"
+ },
+ {
+  "hours_ago": 4,
+  "channel": "web",
+  "text": "Naye pul ke paas paani bhara rehta hai aur machhar bahut hain"
+ },
+ {
+  "hours_ago": 3,
+  "channel": "web",
+  "text": "Paani aur bijli dono do din se nahi aa rahe Aliganj mein"
+ },
+ {
+  "hours_ago": 5,
+  "channel": "web",
+  "insist": true,
+  "text": "RTI ke tahat jaankari chahiye ki hamare ward mein sadak kab banegi"
+ },
+ {
+  "hours_ago": 10,
+  "channel": "web",
+  "text": "Mahanagar mein kal raat se bijli nahi hai, poore mohalle mein andhera hai"
+ },
+ {
+  "hours_ago": 7,
+  "channel": "voice",
+  "text": "महानगर में सुबह से पानी नहीं आया, मोटर नहीं चल रही"
+ },
+ {
+  "hours_ago": 14,
+  "channel": "web",
+  "text": "Kapoorthala mein sewer ka ganda paani sadak par beh raha hai"
+ },
+ {
+  "hours_ago": 9,
+  "channel": "web",
+  "text": "Kapoorthala mein nal se badbudar ganda paani aa raha hai, bachche bimar pad rahe hain"
+ },
+ {
+  "hours_ago": 30,
+  "channel": "web",
+  "text": "Meri vridha pension teen mahine se nahi aayi, Telibagh"
+ },
+ {
+  "hours_ago": 20,
+  "channel": "photo",
+  "text": "Mere pita ji ki budhapa pension band ho gayi hai, Aashiana"
+ },
+ {
+  "hours_ago": 12,
+  "channel": "web",
+  "text": "मेरी वृद्धावस्था पेंशन चार महीने से नहीं मिली, आलमबाग"
+ }
 ]

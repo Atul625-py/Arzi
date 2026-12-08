@@ -3,7 +3,7 @@
  "info": {
   "title": "Arzi API",
   "description": "Universal Intake, Triage & Routing Engine. All demo data is synthetic.",
-  "version": "0.4.2"
+  "version": "0.5.0"
  },
  "paths": {
   "/api/drafts": {
@@ -107,6 +107,56 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/Answer"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/drafts/{draft_id}/question": {
+   "post": {
+    "tags": [
+     "citizen"
+    ],
+    "summary": "Answer Arzi's question with a button (or skip it); the complaint is read again with the answer",
+    "operationId": "answer_question_api_drafts__draft_id__question_post",
+    "parameters": [
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Draft Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QuestionAnswer"
        }
       }
      }
@@ -525,6 +575,197 @@
     }
    }
   },
+  "/api/issues/{issue_id}/clear-emergency": {
+   "post": {
+    "tags": [
+     "officer"
+    ],
+    "summary": "A person decides it is not an emergency (reason required, logged); it stays urgent (P1)",
+    "operationId": "clear_emergency_api_issues__issue_id__clear_emergency_post",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Issue Id"
+      }
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Arzi-Officer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClearEmergency"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/incidents": {
+   "get": {
+    "tags": [
+     "officer"
+    ],
+    "summary": "Suggested incidents: open issues, often in different departments, that may be connected",
+    "operationId": "incidents_api_incidents_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "open (suggested or confirmed), suggested, confirmed, rejected or all",
+       "default": "open",
+       "title": "Status"
+      },
+      "description": "open (suggested or confirmed), suggested, confirmed, rejected or all"
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Arzi-Officer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/incidents/{incident_id}/decision": {
+   "post": {
+    "tags": [
+     "officer"
+    ],
+    "summary": "Confirm or reject a suggested incident (a reason is needed to reject); issues are never merged",
+    "operationId": "incident_decision_api_incidents__incident_id__decision_post",
+    "parameters": [
+     {
+      "name": "incident_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Incident Id"
+      }
+     },
+     {
+      "name": "x-arzi-officer",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Arzi-Officer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IncidentDecision"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/review": {
    "get": {
     "tags": [
@@ -818,6 +1059,183 @@
     }
    }
   },
+  "/api/v1/analyze": {
+   "post": {
+    "tags": [
+     "integration"
+    ],
+    "summary": "Read a complaint another system already holds: office, rule, priority, emergency, the question worth asking",
+    "description": "Stateless: nothing about the complaint is stored except the masked response for 24 hours, so a repeated call (same key, reference and content) returns the same answer. Send answers to Arzi's question in `answers`, with the same external_reference.",
+    "operationId": "analyze_api_v1_analyze_post",
+    "parameters": [
+     {
+      "name": "x-arzi-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "API key for systems that call Arzi",
+       "title": "X-Arzi-Key"
+      },
+      "description": "API key for systems that call Arzi"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalyzeRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analyze/batch": {
+   "post": {
+    "tags": [
+     "integration"
+    ],
+    "summary": "Up to 50 complaints in one call (old records, imports)",
+    "operationId": "analyze_batch_api_v1_analyze_batch_post",
+    "parameters": [
+     {
+      "name": "x-arzi-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "API key for systems that call Arzi",
+       "title": "X-Arzi-Key"
+      },
+      "description": "API key for systems that call Arzi"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BatchRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/handoff/{ticket_no}": {
+   "get": {
+    "tags": [
+     "integration"
+    ],
+    "summary": "A complaint filed in Arzi, as a record another system can import (masked, no contact details)",
+    "operationId": "handoff_api_v1_handoff__ticket_no__get",
+    "parameters": [
+     {
+      "name": "ticket_no",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Ticket No"
+      }
+     },
+     {
+      "name": "x-arzi-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "API key for systems that call Arzi",
+       "title": "X-Arzi-Key"
+      },
+      "description": "API key for systems that call Arzi"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/offices": {
    "get": {
     "tags": [
@@ -916,6 +1334,66 @@
  },
  "components": {
   "schemas": {
+   "AnalyzeRequest": {
+    "properties": {
+     "external_reference": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "External Reference",
+      "description": "The calling system's own id"
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 48,
+      "title": "Source",
+      "default": "partner_portal"
+     },
+     "complaint": {
+      "type": "string",
+      "maxLength": 5000,
+      "minLength": 3,
+      "title": "Complaint"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 12
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language",
+      "description": "A hint only; Arzi detects the language itself"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PartnerLocation"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "answers": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Answers",
+      "description": "Answers to Arzi's questions, keyed as asked"
+     }
+    },
+    "type": "object",
+    "required": [
+     "external_reference",
+     "complaint"
+    ],
+    "title": "AnalyzeRequest"
+   },
    "Answer": {
     "properties": {
      "field": {
@@ -933,6 +1411,24 @@
      "answer"
     ],
     "title": "Answer"
+   },
+   "BatchRequest": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AnalyzeRequest"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "BatchRequest"
    },
    "Body_create_draft_api_drafts_post": {
     "properties": {
@@ -1001,6 +1497,19 @@
     },
     "type": "object",
     "title": "Body_create_draft_api_drafts_post"
+   },
+   "ClearEmergency": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "title": "ClearEmergency"
    },
    "Confirm": {
     "properties": {
@@ -1156,6 +1665,77 @@
     "type": "object",
     "title": "HTTPValidationError"
    },
+   "IncidentDecision": {
+    "properties": {
+     "action": {
+      "type": "string",
+      "title": "Action"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "action"
+    ],
+    "title": "IncidentDecision"
+   },
+   "PartnerLocation": {
+    "properties": {
+     "district": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 48
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "District"
+     },
+     "place": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place",
+      "description": "A place name the calling system already knows"
+     },
+     "lat": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lat"
+     },
+     "lon": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lon"
+     }
+    },
+    "type": "object",
+    "title": "PartnerLocation"
+   },
    "Preview": {
     "properties": {
      "text": {
@@ -1190,6 +1770,24 @@
      "text"
     ],
     "title": "Preview"
+   },
+   "QuestionAnswer": {
+    "properties": {
+     "question_id": {
+      "type": "string",
+      "title": "Question Id"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question_id",
+     "answer"
+    ],
+    "title": "QuestionAnswer"
    },
    "TextDraft": {
     "properties": {

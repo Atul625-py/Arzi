@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run both browser checks, each against its own fresh database with the demo seeded.
+# Run the browser checks (console, citizen app, simulated partner portal), each against its own fresh database
+# with the demo seeded.
 # Needs once: pip install playwright && python -m playwright install chromium
 # Usage: frontend/e2e/run_checks.sh          (or: make browser-check)
 set -euo pipefail
@@ -32,4 +33,5 @@ run_one() {
 
 run_one console
 run_one citizen
-echo "Both checks passed. Screenshots are in frontend/e2e/shots/"
+run_one partner
+echo "All three checks passed. Screenshots are in frontend/e2e/shots/"
